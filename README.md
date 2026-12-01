@@ -52,6 +52,8 @@ Leia nesta ordem:
 6. [`Docs/DESIGN_DECISIONS.md`](Docs/DESIGN_DECISIONS.md) — decisões registradas do Q&A, alternativas descartadas e questões em aberto.
 7. [`Docs/PHASE_0_1_GUIDE.md`](Docs/PHASE_0_1_GUIDE.md) — guia de montagem da primeira fatia (Fase 0 + Fase 1).
 8. [`Docs/HEX_ROOM.md`](Docs/HEX_ROOM.md) — sala hexagonal, assets usados, materiais URP e layout do laboratório.
+9. [`Docs/COMPONENTS_3D.md`](Docs/COMPONENTS_3D.md) — modelos low-poly dos 10 componentes primários, fontes no Blender e exportação FBX.
+10. [`Docs/MCP_SETUP.md`](Docs/MCP_SETUP.md) — conexão do OpenCode com Unity e Blender via MCP.
 
 ## Estrutura do repositório
 
@@ -64,6 +66,7 @@ Assets/
   VRTemplateAssets/           # assets do template; reutilizar com cuidado
   XR/ XRI/                    # configurações de XR e XR Interaction Toolkit
   FullironAlchemist/          # scripts, editor, dados, prefabs, materiais e cena do projeto
+Blender/                      # cena-fonte e script dos modelos dos componentes
 Docs/                         # documentação de design, mecânicas e arquitetura
 Packages/                     # manifesto de pacotes Unity
 ProjectSettings/              # configurações do projeto

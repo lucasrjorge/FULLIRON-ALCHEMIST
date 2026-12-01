@@ -12,6 +12,7 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 6. `Docs/DESIGN_DECISIONS.md` — decisões do Q&A, alternativas descartadas e questões em aberto.
 7. `Docs/PHASE_0_1_GUIDE.md` — guia de montagem da Fase 0+1 (scripts, cena, prefabs e assets).
 8. `Docs/HEX_ROOM.md` — sala hexagonal, dimensões, assets e layout do laboratório.
+9. `Docs/COMPONENTS_3D.md` — modelos low-poly dos 10 componentes primários, fonte no Blender e exportação FBX.
 
 ## Fatos do projeto
 
@@ -24,6 +25,8 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - A implementação começou em `Assets/FullironAlchemist/` com os scripts da Fase 0+1 (núcleo, itens, estantes, bandeja e log) e um construtor de cena do protótipo. A fatia vertical atual inclui **Calcinatio, Mesa do Símbolo e Grimório**; Dissolutio e Sublimatio ainda não estão na cena. A cena, os prefabs e os assets podem ser gerados pelo menu `Fulliron > Prototype > Construir Fase 0+1` ou montados manualmente seguindo `Docs/PHASE_0_1_GUIDE.md`.
 - O laboratório final é uma **sala hexagonal** com 6 lados de 8 m, 5,18 m de altura, piso de lajes e área de teleporte. Ela é construída pelo menu `Fulliron > Prototype > Construir Sala Hexagonal` (`Editor/HexLabBuilder.cs`), que substitui a sala quadrada da Fase 0+1 e mantém estações, estantes e Grimório. Detalhes em `Docs/HEX_ROOM.md`.
 - Prefabs baixados usam o shader Standard (Built-in) e ficam magenta na URP. O utilitário `Editor/ImportedAssetUtility.cs` converte os materiais para URP Lit e copia os mapas; os materiais convertidos ficam em `Assets/FullironAlchemist/Materials/Imported`.
+- A máquina tem **MCP para Unity e Blender** configurado em `opencode.json`: Unity MCP v10.3.0 no `Packages/manifest.json` com servidor HTTP em `127.0.0.1:8080`; Blender MCP via `uvx mcp-for-blender` com add-on no Blender 4.5.9 LTS (`~/opt/blender`). Detalhes e o que falta configurar em `Docs/MCP_SETUP.md`.
+- Os **10 componentes primários** têm uma primeira passada de modelos low-poly no Blender em `Blender/PrimaryComponents.blend`, com FBX em `Assets/FullironAlchemist/Art/Components/Models/` e prefabs em `Assets/FullironAlchemist/Prefabs/Components/`. Enxofre, Mercúrio, Sal, Orvalho, Ferro e Ouro já estão ligados via `AlchemicalComponent.visualPrefab`; os menus `Fulliron > Prototype > Construir Prefabs dos Componentes` e `Atualizar Itens de Teste da Cena` refazem a integração. Detalhes e pendências em `Docs/COMPONENTS_3D.md`.
 - O construtor atual monta o laboratório com **modelos procedurais em escala métrica única** (bancadas, forno, estantes, púlpito e botões). Não há títulos/logs/textos flutuantes fixos: nomes de elementos e instruções de botões usam `HoverLabel` e aparecem apenas no hover/seleção; o conteúdo do Grimório fica nas páginas físicas do livro.
 - O projeto usa o novo Input System e não tem assembly definitions próprias nesta fase. O código novo deve compilar em `Assembly-CSharp`.
 - O ambiente do agente pode não ter Unity nem `Library`; não assuma que consegue compilar ou rodar Play Mode.

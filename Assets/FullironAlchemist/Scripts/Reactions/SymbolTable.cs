@@ -67,9 +67,12 @@ namespace Fulliron.Alchemy
                     }
                 }
 
-                if (resultItemPrefab != null && resultSpawn != null && recipe.result != null)
+                var spawnPrefab = recipe.result != null && recipe.result.VisualPrefab != null
+                    ? recipe.result.VisualPrefab
+                    : resultItemPrefab;
+                if (spawnPrefab != null && resultSpawn != null && recipe.result != null)
                 {
-                    var resultItem = Instantiate(resultItemPrefab, resultSpawn.position, resultSpawn.rotation);
+                    var resultItem = Instantiate(spawnPrefab, resultSpawn.position, resultSpawn.rotation);
                     resultItem.SetData(recipe.result, recipe.resultState);
                 }
 
