@@ -1,5 +1,7 @@
 # PROTOTYPE PLAN — FULLIRON ALCHEMIST
 
+> **Histórico.** Este plano descreve o sandbox do protótipo. O projeto migrou para o **jogo completo** (10 primários, falha por `DefectType`, ferramentas de correção e cadeia iniciada pela reação Árvore). Para as regras atuais, ver `GAME_DESIGN.md`, `MECHANICS.md` e `DESIGN_DECISIONS.md` §8.
+
 ## 1. Objetivo
 
 Construir um **sandbox jogável** que valide as mecânicas base:

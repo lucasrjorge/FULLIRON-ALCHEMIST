@@ -16,6 +16,14 @@ namespace Fulliron.Alchemy
         [SerializeField] ComponentState defaultState = ComponentState.Raw;
         [SerializeField] EffectTag tags = EffectTag.None;
 
+        [Header("Linhagem de processamento")]
+        [Tooltip("Família a que este componente pertence (ex.: sal.calcinatio). Vazio para primários/base.")]
+        [SerializeField] string lineageId;
+        [Tooltip("Posição do componente dentro da linhagem. 0 = cru/base; cresce com o processamento.")]
+        [SerializeField, Min(0)] int processStage;
+        [Tooltip("Processo que gerou este componente. None para primários/base.")]
+        [SerializeField] ProcessType processedBy = ProcessType.None;
+
         [Header("Resíduos (Terra)")]
         [SerializeField] AlchemicalComponent dissolutionResidue;
         [SerializeField] AlchemicalComponent calcinationResidueWeak;
@@ -38,6 +46,10 @@ namespace Fulliron.Alchemy
         public AlchemicalComponent CalcinationResidueWeak => calcinationResidueWeak;
         public AlchemicalComponent CalcinationResidueStrong => calcinationResidueStrong;
         public AlchemicalItem VisualPrefab => visualPrefab;
+        public string LineageId => string.IsNullOrWhiteSpace(lineageId) ? null : lineageId;
+        public int ProcessStage => processStage;
+        public ProcessType ProcessedBy => processedBy;
+        public bool HasLineage => !string.IsNullOrWhiteSpace(lineageId);
         public Color Tint => color;
         public Color EmissionColor => emissionColor;
         public float EmissionIntensity => emissionIntensity;

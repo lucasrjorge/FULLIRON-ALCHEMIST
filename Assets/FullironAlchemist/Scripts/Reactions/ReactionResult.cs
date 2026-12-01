@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Fulliron.Alchemy
 {
     public class ReactionResult
@@ -6,6 +8,8 @@ namespace Fulliron.Alchemy
         public ReactionRecipe recipe;
         public string message;
         public FailureProfile failure;
+        public DefectType defect = DefectType.None;
+        public List<AlchemicalElement> matchedAnchors = new List<AlchemicalElement>();
 
         public static ReactionResult Success(ReactionRecipe recipe, string message)
         {

@@ -22,6 +22,9 @@ namespace Fulliron.Alchemy
 
         public AlchemicalComponent Component => component;
         public ComponentState State => state;
+        public string LineageId => component != null ? component.LineageId : null;
+        public int ProcessStage => component != null ? component.ProcessStage : 0;
+        public ProcessType ProcessedBy => component != null ? component.ProcessedBy : ProcessType.None;
         public EffectTag Tags => (component != null ? component.Tags : EffectTag.None) | additionalTags;
         public ProcessHistory History => history;
         public bool IsEmpty => component == null;

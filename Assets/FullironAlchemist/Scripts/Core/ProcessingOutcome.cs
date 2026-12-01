@@ -11,6 +11,12 @@ namespace Fulliron.Alchemy
         public AlchemicalComponent output;
         public ComponentState outputState = ComponentState.Raw;
         [Min(0)] public int residueAmount = 1;
+
+        [Header("Sublimatio (cristalização)")]
+        [Tooltip("Componente obtido ao cristalizar este estado de gás. Opcional.")]
+        public AlchemicalComponent crystalOutput;
+        public ComponentState crystalState = ComponentState.Crystallized;
+
         [TextArea(1, 3)] public string message;
 
         public bool Matches(float progress)

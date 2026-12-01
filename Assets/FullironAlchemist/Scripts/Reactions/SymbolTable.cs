@@ -83,8 +83,9 @@ namespace Fulliron.Alchemy
             }
             else
             {
+                PrototypeLog.Log($"Símbolo: falha ({result.defect}): {result.message}");
                 grimoire?.RecordFailure(result.recipe, result.message, result.failure);
-                Feedback(result.message);
+                Feedback($"Falha ({result.defect}): {result.message}");
             }
         }
 

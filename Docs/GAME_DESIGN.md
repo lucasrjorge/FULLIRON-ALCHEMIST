@@ -53,6 +53,9 @@ O laboratório do protótipo é um bloqueio (blockout) com primitivas, materiais
 | Estante 2 | Outras fileiras de ingredientes-base e espaço de apoio para componentes processados. Reposição apenas das fileiras-base. |
 | Púlpito do Grimório | Livro/painel world-space com páginas incompletas e descobertas. |
 | Área de limpeza | Ferramentas físicas e destino para resíduos/anomalias. |
+| Fonte de água | Encher o balde d'água para apagar incêndios (falha `Overprocessed`). |
+| Parede de Correção | Papiro de Correção usado com o gesto de conjurar (falha `Underprocessed`). |
+| Suporte da Arma Varinha | Pistola com ponta de varinha que dispara magia rosa contra o golem (falha `WrongComponent`). |
 
 O layout deve permitir que o jogador veja e ouça as estações passivas enquanto trabalha em outra. Os alertas de processo usam som + luz + movimento.
 
@@ -80,7 +83,7 @@ O jogo completo tem 10 componentes primários:
 - Estanho: crescimento e expansão.
 - Chumbo: peso, densidade e tempo.
 
-O protótipo usa um subconjunto: **Enxofre, Mercúrio, Sal, Orvalho e Ferro**. As duas cadeias de reações ainda serão definidas pelo arquiteto.
+O jogo completo usa os 10 primários. A primeira cadeia concreta é a reação **Árvore** (ver seção Reações). O antigo subconjunto de protótipo (Enxofre, Mercúrio, Sal, Orvalho, Ferro) fica obsoleto.
 
 ## Componentes e recursos
 
@@ -96,6 +99,8 @@ O protótipo usa um subconjunto: **Enxofre, Mercúrio, Sal, Orvalho e Ferro**. A
 ## Processos alquímicos
 
 Todos os processos funcionam em **tempo real + pressão**. Alguns são ativos (o jogador opera), outros passivos (continuam sozinhos). Se o jogador ignorar um processo, ele chega a um resultado que não era o pedido. Remover o item ou desligar a fonte pausa/interrompe.
+
+Todos os estados de todas as bancadas são componentes válidos e permanentes. Superprocessar ou subprocessar **na estação** apenas gera outro componente; o erro só dispara **quando esse componente é usado na reação** (ver Erros, consequências e limpeza).
 
 ### Dissolutio (Água)
 
@@ -165,30 +170,47 @@ Cada componente possui tags de efeito. As tags podem ser atribuídas/alteradas c
 
 - A reação valida **componente exato e/ou tags** por âncora.
 - Cada receita referencia um template de símbolo. Se várias receitas podem compartilhar o mesmo template é uma decisão ainda em aberto; o modelo de dados suporta os dois casos.
-- **Sucesso:** a reação produz um resultado, registra no Grimório (resultado, componentes e símbolo descoberto) e pode gerar um componente sólido ou efeito. No protótipo, o foco é o resultado como componente físico; efeitos puros ficam para depois.
-- **Reação adversa:** usa o perfil de falha da receita. O perfil define consumo, bloqueio, tipo de limpeza, anomalia, efeito no jogador e duração.
+- **Sucesso:** a reação produz um resultado, registra no Grimório (resultado, componentes e posições acertadas) e pode gerar um componente sólido ou efeito.
+- **Reação adversa:** a categoria vem do **tipo de erro** (`DefectType`); a receita detalha duração, limpeza, anomalia e efeito no jogador (ver Erros, consequências e limpeza).
 - **Componente de ordem errada:** é um componente novo e permanente. Pode ser útil em outra receita. Se for usado na reação que esperava o componente “certo”, dispara um evento adverso que exige cuidado com o laboratório.
-- O jogador pode usar reações auxiliares no futuro; elas não entram no primeiro protótipo.
+- O jogador pode usar reações auxiliares na montagem do quebra-cabeça: elas geram um efeito ou um componente sólido e podem modificar componentes ou servir de etapa da reação final.
+
+### Receita concreta — Árvore
+
+Convenção: `Componente (Elemento)` = o componente vai na âncora daquele elemento.
+
+| Âncora | Componente |
+|---|---|
+| Ignis | Sal |
+| Terra | Mercúrio |
+| Aqua | Orvalho cristalizado |
+| Aer | Prata filtrada |
+
+Resultado: árvore. É a primeira cadeia concreta do jogo completo e usa os 10 primários (Prata) fora do antigo subconjunto do protótipo.
 
 ## Grimório
 
 - O Grimório começa com páginas de **uso básico das ferramentas/estações** e o **objetivo final de cada reação**.
-- O Grimório já contém **todas as páginas de receitas**, mas incompletas: mostra o resultado final e alguns componentes.
+- O Grimório já contém **todas as páginas de receitas**, mas incompletas: cada página mostra sempre o **resultado final**.
+- **Componentes** que o jogador descobre são revelados nas páginas das reações que os usam.
+- **Posições (âncoras/elementos)** de um componente só são reveladas ao **executar a reação** e acertar aquela âncora; não há revelação em tempo real durante o posicionamento.
 - Processos, ordem, tempo/temperatura, símbolo e sigilos são descobertos pelo jogador.
-- Conforme o jogador descobre, as páginas são completadas e o novo componente é adicionado às páginas das reações que o utilizam.
+- Receita completa = resultado + todos os componentes + todas as posições descobertos.
 - As últimas páginas são reservadas aos componentes: o que o jogador sabe confeccionar.
 - Falhas e resultados inesperados também são registrados como descobertas/notas.
-- Persistência entre sessões no protótipo.
+- Persistência entre sessões.
 
 ## Erros, consequências e limpeza
 
-- **Processo errado:** gera um componente diferente e permanente; não há “consertar” o componente.
-- **Processo no tempo/calor errado:** depende da estação (incompleto, superdissolvido, supercalcinado, gás errado etc.).
-- **Ordem errada:** gera um componente novo; se usado na reação que esperava outro, dispara evento adverso.
-- **Reação adversa:** perfil por receita; pode consumir componentes, bloquear a mesa/área, criar bagunça, gerar anomalia e afetar o jogador.
-- **Anomalias do protótipo:** apenas distorção da sala. Objetos flutuam; o jogador pode pegá-los e colocá-los onde quiser; o efeito some após um tempo e **não bloqueia nada**. Criatura e sigilo instável ficam para depois.
-- **Limpeza:** ferramentas físicas (pano, vassoura, extintor, giz) quando aplicável. O bloqueio e a forma de limpeza são definidos por receita.
-- **Efeitos no jogador:** vinheta/blur e alteração de cor/alucinação temporárias. Sem dano, morte ou respawn.
+A consequência é definida pelo **tipo de erro** (`DefectType`). Processar errado na estação **não** é o erro: gera apenas outro componente permanente. O erro dispara **no uso na reação**.
+
+- **`Overprocessed` (componente acima do estado-alvo):** a reação explode e o laboratório pega fogo. O jogador enche um balde d'água e joga no fogo.
+- **`Underprocessed` (componente abaixo do estado-alvo):** a reação falha e a gravidade se inverte. **Somente objetos do cenário** flutuam; o jogador não é afetado. O jogador pega um Papiro de Correção na parede e faz o gesto de conjurar perto dele.
+- **`WrongComponent` (componente/química errada):** reação adversa gera um **golem** que começa a bagunçar o laboratório. O jogador usa a **Arma Varinha** (formato de pistola com ponta de varinha, dispara magia rosa) para destruí-lo.
+- **`WrongPlacement` (componentes nas âncoras erradas):** efeito parecido, porém errado, definido pela receita. Exemplo: numa reação de árvore, a árvore aparece e, após uma pausa dramática, começa a pegar fogo. O jogador toma as medidas necessárias e limpa a mesa (ex.: apagar o fogo).
+- **`WrongOrder` / `BadTiming`:** geram um componente novo permanente que, ao ser usado na reação esperada, dispara uma das falhas acima.
+- **Prioridade** quando há mais de um defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`.
+- **Efeitos no jogador:** vinheta/blur e alteração de cor/alucinação temporárias. Sem dano, morte ou respawn. A gravidade invertida nunca afeta o jogador.
 - **Toda falha é registrada no Grimório**, mesmo que o resultado seja feio.
 
 ## Conforto e acessibilidade
@@ -198,6 +220,7 @@ Cada componente possui tags de efeito. As tags podem ser atribuídas/alteradas c
 - Teleporte e movimento contínuo alternáveis.
 - Textos grandes, contrastados e a uma distância confortável.
 - Evitar efeitos que invertam controles ou causem desorientação forte. Efeitos permitidos: vinheta/blur e cor/alucinação.
+- A falha de gravidade invertida afeta **apenas objetos do cenário**, nunca o jogador.
 - Alertas de processo por som + luz + movimento para o jogador perceber o que está acontecendo à distância.
 
 ## Progressão
@@ -205,25 +228,25 @@ Cada componente possui tags de efeito. As tags podem ser atribuídas/alteradas c
 - O jogo é uma escada: resultados e componentes de reações anteriores servem para as próximas.
 - O Grimório cresce em duas dimensões: reações descobertas e componentes que o jogador sabe confeccionar.
 - O jogador pode usar componentes “errados” como parte de outras receitas; o erro não é lixo automático.
-- Reações auxiliares (futuro) podem gerar efeitos ou componentes usados na reação principal.
+- Reações auxiliares podem gerar efeitos ou componentes usados na reação principal.
 
-## Escopo do protótipo
+## Escopo do jogo completo
 
 Entra:
 
 - Mesa do Símbolo com desenho livre, sigilos, âncoras, bandeja e gesto de conjurar.
-- Dissolutio, Calcinatio/Terra e Sublimatio em tempo real.
-- Estantes com reposição por fileira.
-- Grimório simplificado com descobertas e falhas.
-- Distorção da sala.
-- Receitas demo: uma por componente exato e uma por tags.
+- Dissolutio, Calcinatio/Terra e Sublimatio em tempo real, com todos os estados como componentes permanentes.
+- Estantes com reposição por fileira e os 10 primários.
+- Grimório com revelação por descoberta de componente e por execução/âncora.
+- Falhas por tipo de erro: fogo, gravidade invertida (só cenário), golem, efeito errado por posição.
+- Ferramentas de correção: balde d'água, Papiro de Correção e Arma Varinha.
+- Reações auxiliares como etapas/componentes do quebra-cabeça.
+- Cadeia concreta iniciada pela reação Árvore.
 
-Não entra:
+Não entra nesta etapa:
 
-- Reações auxiliares.
-- Outras anomalias (criatura, sigilo instável).
 - Hand tracking.
 - Multiplayer.
 - Arte final, animações completas e áudio definitivo.
 - Integração LAYA (interface fica pronta).
-- Conteúdo definitivo de puzzles.
+- Conteúdo completo de todas as cadeias de reações (a Árvore é a primeira).

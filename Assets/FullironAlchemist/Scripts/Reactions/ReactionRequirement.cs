@@ -14,6 +14,37 @@ namespace Fulliron.Alchemy
         public EffectTag requiredTags;
         public bool matchAllTags = true;
 
+        [Header("Classificação de defeito (opcional)")]
+        [Tooltip("Se vazio, usa a linhagem do exactComponent.")]
+        public string requiredLineageId;
+        [Tooltip("Estágio mínimo aceito. -1 usa o estágio do exactComponent.")]
+        public int requiredMinStage = -1;
+        [Tooltip("Estágio máximo aceito. -1 usa o estágio do exactComponent.")]
+        public int requiredMaxStage = -1;
+        [Tooltip("Ordem de processos esperada para detectar WrongOrder (fase posterior).")]
+        public ProcessType[] expectedProcessOrder;
+
+        public string ResolveLineageId()
+        {
+            if (!string.IsNullOrWhiteSpace(requiredLineageId))
+                return requiredLineageId;
+            return exactComponent != null ? exactComponent.LineageId : null;
+        }
+
+        public int ResolveMinStage()
+        {
+            if (requiredMinStage >= 0)
+                return requiredMinStage;
+            return exactComponent != null ? exactComponent.ProcessStage : 0;
+        }
+
+        public int ResolveMaxStage()
+        {
+            if (requiredMaxStage >= 0)
+                return requiredMaxStage;
+            return exactComponent != null ? exactComponent.ProcessStage : int.MaxValue;
+        }
+
         public bool Matches(AlchemicalItem item)
         {
             if (item == null || item.Component == null)
