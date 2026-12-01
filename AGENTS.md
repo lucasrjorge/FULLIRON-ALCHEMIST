@@ -11,6 +11,7 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 5. `Docs/PROTOTYPE_PLAN.md` — fases, escopo, simplificações e critérios de teste.
 6. `Docs/DESIGN_DECISIONS.md` — decisões do Q&A, alternativas descartadas e questões em aberto.
 7. `Docs/PHASE_0_1_GUIDE.md` — guia de montagem da Fase 0+1 (scripts, cena, prefabs e assets).
+8. `Docs/HEX_ROOM.md` — sala hexagonal, dimensões, assets e layout do laboratório.
 
 ## Fatos do projeto
 
@@ -19,7 +20,10 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - Interação do protótipo: **controles VR**. Não implementar hand tracking agora.
 - `Assets/Scenes/BasicScene.unity` já tem XR Origin (XR Rig) do Starter Assets, XR Interaction Manager, EventSystem e chão com TeleportationArea.
 - `Assets/Scenes/SampleScene.unity` é o tutorial original do template. **Não alterar.**
+- `Assets/Scenes/assetsScene.unity` é a cena de vitrine dos kits baixados (medieval voxel, BrokenVector, Placeholder-Assets). Os arquivos binários desses kits usam **Git LFS**; sem `git lfs pull` eles ficam como ponteiros e a Unity importa modelos/texturas vazios.
 - A implementação começou em `Assets/FullironAlchemist/` com os scripts da Fase 0+1 (núcleo, itens, estantes, bandeja e log) e um construtor de cena do protótipo. A fatia vertical atual inclui **Calcinatio, Mesa do Símbolo e Grimório**; Dissolutio e Sublimatio ainda não estão na cena. A cena, os prefabs e os assets podem ser gerados pelo menu `Fulliron > Prototype > Construir Fase 0+1` ou montados manualmente seguindo `Docs/PHASE_0_1_GUIDE.md`.
+- O laboratório final é uma **sala hexagonal** com 6 lados de 8 m, 5,18 m de altura, piso de lajes e área de teleporte. Ela é construída pelo menu `Fulliron > Prototype > Construir Sala Hexagonal` (`Editor/HexLabBuilder.cs`), que substitui a sala quadrada da Fase 0+1 e mantém estações, estantes e Grimório. Detalhes em `Docs/HEX_ROOM.md`.
+- Prefabs baixados usam o shader Standard (Built-in) e ficam magenta na URP. O utilitário `Editor/ImportedAssetUtility.cs` converte os materiais para URP Lit e copia os mapas; os materiais convertidos ficam em `Assets/FullironAlchemist/Materials/Imported`.
 - O construtor atual monta o laboratório com **modelos procedurais em escala métrica única** (bancadas, forno, estantes, púlpito e botões). Não há títulos/logs/textos flutuantes fixos: nomes de elementos e instruções de botões usam `HoverLabel` e aparecem apenas no hover/seleção; o conteúdo do Grimório fica nas páginas físicas do livro.
 - O projeto usa o novo Input System e não tem assembly definitions próprias nesta fase. O código novo deve compilar em `Assembly-CSharp`.
 - O ambiente do agente pode não ter Unity nem `Library`; não assuma que consegue compilar ou rodar Play Mode.
@@ -53,7 +57,7 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - Preferir referências explícitas no Inspector, componentes pequenos e responsabilidade única. Evitar singletons desnecessários, mas um log de protótipo ou um gerente de Grimório pode ser singleton se isso simplificar o sandbox.
 - Usar TextMeshPro para textos e placeholders com primitivas, materiais URP e partículas simples.
 - Não alterar `Assets/Samples`, `Assets/VRTemplateAssets` ou `Assets/Scenes/SampleScene.unity` sem pedido explícito.
-- O protótipo tem um construtor de Editor em `Assets/FullironAlchemist/Editor/PrototypeBuilder.cs`, acessível por `Fulliron > Prototype > Construir Fase 0+1`. Ele cria o sandbox da Fase 0+1. Não criar geradores de cena para outras fases sem pedido explícito; o guia manual continua em `Docs/PHASE_0_1_GUIDE.md`.
+- O protótipo tem um construtor de Editor em `Assets/FullironAlchemist/Editor/PrototypeBuilder.cs`, acessível por `Fulliron > Prototype > Construir Fase 0+1`. Ele cria o sandbox da Fase 0+1. A sala final tem um construtor separado em `Assets/FullironAlchemist/Editor/HexLabBuilder.cs`, acessível por `Fulliron > Prototype > Construir Sala Hexagonal`; ele foi autorizado como parte do laboratório final. Não criar geradores de cena para outras fases sem pedido explícito; o guia manual continua em `Docs/PHASE_0_1_GUIDE.md`.
 
 ## Estrutura de código
 
@@ -69,12 +73,16 @@ Assets/FullironAlchemist/
   Scripts/Grimoire
   Scripts/Debug
   Editor/PrototypeBuilder.cs
+  Editor/HexLabBuilder.cs
+  Editor/ImportedAssetUtility.cs
   Data/Components
   Data/Processing
   Data/Reactions
   Data/Symbols
   Prefabs
   Materials
+  Materials/Imported
+  Meshes
   Scenes/PrototypeLab.unity
 ```
 

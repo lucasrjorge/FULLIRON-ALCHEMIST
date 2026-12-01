@@ -2,7 +2,7 @@
 
 Protótipo de jogo VR de alquimia para Meta Quest. O jogador interpreta um alquimista que descobre receitas por observação e experimentação: pega ingredientes físicos, passa por processos alquímicos em tempo real, desenha símbolos e sigilos, posiciona componentes e conjura reações. Erros não são apenas falhas: viram componentes novos, pistas e, às vezes, caos mágico que precisa ser cuidado.
 
-> **Status atual:** documentação de conceito, mecânicas, arquitetura e plano do protótipo; scripts da Fase 0+1 e uma fatia vertical de **Calcinatio + Mesa do Símbolo + Grimório** usando assets provisórios. Use `Fulliron > Prototype > Construir Fase 0+1` para reconstruir dados, materiais, prefab e cena. O guia de montagem/uso está em `Docs/PHASE_0_1_GUIDE.md`. Este README e a pasta `Docs/` são a fonte de verdade para os próximos agentes e para a implementação.
+> **Status atual:** documentação de conceito, mecânicas, arquitetura e plano do protótipo; scripts da Fase 0+1 e uma fatia vertical de **Calcinatio + Mesa do Símbolo + Grimório**. O laboratório agora é uma **sala hexagonal de 8 m por lado** montada com os kits baixados; ela é gerada por `Fulliron > Prototype > Construir Sala Hexagonal`. Use `Fulliron > Prototype > Construir Fase 0+1` para reconstruir dados, materiais, prefab e a fatia jogável. O guia da fatia está em `Docs/PHASE_0_1_GUIDE.md` e o da sala em `Docs/HEX_ROOM.md`. Este README e a pasta `Docs/` são a fonte de verdade para os próximos agentes e para a implementação.
 
 ## Stack
 
@@ -51,6 +51,7 @@ Leia nesta ordem:
 5. [`Docs/PROTOTYPE_PLAN.md`](Docs/PROTOTYPE_PLAN.md) — fases, escopo, simplificações e critérios de teste.
 6. [`Docs/DESIGN_DECISIONS.md`](Docs/DESIGN_DECISIONS.md) — decisões registradas do Q&A, alternativas descartadas e questões em aberto.
 7. [`Docs/PHASE_0_1_GUIDE.md`](Docs/PHASE_0_1_GUIDE.md) — guia de montagem da primeira fatia (Fase 0 + Fase 1).
+8. [`Docs/HEX_ROOM.md`](Docs/HEX_ROOM.md) — sala hexagonal, assets usados, materiais URP e layout do laboratório.
 
 ## Estrutura do repositório
 
