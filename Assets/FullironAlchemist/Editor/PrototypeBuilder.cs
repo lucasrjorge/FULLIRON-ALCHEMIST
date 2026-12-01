@@ -210,6 +210,7 @@ namespace Fulliron.Alchemy.Editor
             EnsureFolder(ComponentsFolder);
             EnsureFolder(DataFolder + "/Processing");
             EnsureFolder(DataFolder + "/Reactions");
+            EnsureFolder(DataFolder + "/Symbols");
             EnsureFolder(MaterialsFolder);
             EnsureFolder(PrefabsFolder);
         }
@@ -523,6 +524,8 @@ namespace Fulliron.Alchemy.Editor
             database.reactionRecipes.Add(ouroReaction);
             database.reactionRecipes.Add(dissolutioTestReaction);
 
+            var symbolTemplate = CreateSymbolTemplate();
+
             EditorUtility.SetDirty(database);
             AssetDatabase.SaveAssets();
 
@@ -533,7 +536,8 @@ namespace Fulliron.Alchemy.Editor
                 Salt = salt,
                 Dew = dew,
                 Iron = iron,
-                Database = database
+                Database = database,
+                Symbol = symbolTemplate
             };
         }
 
@@ -887,6 +891,39 @@ namespace Fulliron.Alchemy.Editor
             return recipe;
         }
 
+        static SymbolTemplate CreateSymbolTemplate()
+        {
+            string path = DataFolder + "/Symbols/Symbol_Ouro.asset";
+            var template = AssetDatabase.LoadAssetAtPath<SymbolTemplate>(path);
+            if (template == null)
+            {
+                template = ScriptableObject.CreateInstance<SymbolTemplate>();
+                AssetDatabase.CreateAsset(template, path);
+            }
+
+            template.id = "ouro";
+            template.displayName = "Selo do Ouro";
+            template.anchors = new[]
+            {
+                new Vector2(0.1f, 0.5f),
+                new Vector2(0.9f, 0.5f),
+                new Vector2(0.5f, 0.1f),
+                new Vector2(0.5f, 0.9f)
+            };
+            template.anchorElements = new[]
+            {
+                AlchemicalElement.Aqua,
+                AlchemicalElement.Ignis,
+                AlchemicalElement.Terra,
+                AlchemicalElement.Aer
+            };
+            template.sigilPositionTolerance = 0.16f;
+            template.minMainLength = 0.4f;
+            template.maxSigilSize = 0.35f;
+            EditorUtility.SetDirty(template);
+            return template;
+        }
+
         static void SetLineage(AlchemicalComponent component, string lineageId, int stage, ProcessType processedBy)
         {
             if (component == null)
@@ -1093,7 +1130,7 @@ namespace Fulliron.Alchemy.Editor
             var stations = new GameObject("Stations").transform;
             stations.SetParent(root.transform, false);
 
-            BuildSymbolTable(stations, data, materials, itemPrefab, grimoire);
+            var symbolTable = BuildSymbolTable(stations, data, materials, itemPrefab, grimoire);
 
             BuildCalcinationStation(stations, data, materials, itemPrefab, grimoire);
             BuildDissolutionStation(stations, data, materials, itemPrefab, grimoire);
@@ -1101,6 +1138,7 @@ namespace Fulliron.Alchemy.Editor
 
             BuildGrimoireStation(stations, grimoire, materials);
             BuildShelves(root.transform, data, materials, itemPrefab);
+            BuildHazards(root.transform, symbolTable, materials);
 
             var log = Object.FindAnyObjectByType<PrototypeLog>();
             if (log == null)
@@ -1196,7 +1234,7 @@ namespace Fulliron.Alchemy.Editor
             CreateWallElementSymbol(room, new Vector3(3.85f, 2.3f, 0.4f), Quaternion.LookRotation(Vector3.left), AlchemicalElement.Ignis, materials);
         }
 
-        static void BuildSymbolTable(Transform stations, PrototypeData data, PrototypeMaterials materials, AlchemicalItem itemPrefab, GrimoireManager grimoire)
+        static SymbolTable BuildSymbolTable(Transform stations, PrototypeData data, PrototypeMaterials materials, AlchemicalItem itemPrefab, GrimoireManager grimoire)
         {
             var symbolTable = new GameObject("SymbolTable");
             symbolTable.transform.SetParent(stations, false);
@@ -1250,6 +1288,49 @@ namespace Fulliron.Alchemy.Editor
             resultSpawn.SetParent(table, false);
             resultSpawn.localPosition = new Vector3(0f, 1.0f, -0.1f);
 
+            var clearButton = CreateButton(table, "ClearDrawingButton", new Vector3(-0.72f, 0.9f, 0.4f), materials, "LIMPAR");
+
+            var drawingSurfaceObject = new GameObject("DrawingSurface");
+            drawingSurfaceObject.transform.SetParent(table, false);
+            drawingSurfaceObject.transform.localPosition = new Vector3(0f, 0.94f, -0.1f);
+            var drawingSurface = drawingSurfaceObject.AddComponent<SymbolDrawingSurface>();
+
+            var stylusObject = new GameObject("Stylus");
+            stylusObject.transform.SetParent(table, false);
+            stylusObject.transform.localPosition = new Vector3(0.62f, 0.99f, -0.45f);
+            var stylusBody = stylusObject.AddComponent<Rigidbody>();
+            stylusBody.useGravity = false;
+            var stylusCollider = stylusObject.AddComponent<BoxCollider>();
+            stylusCollider.size = new Vector3(0.05f, 0.3f, 0.05f);
+            var stylusGrab = stylusObject.AddComponent<XRGrabInteractable>();
+            CreateCylinder(stylusObject.transform, "Body", Vector3.zero, 0.015f, 0.28f, materials.WoodLight, false);
+            var stylusTipObject = new GameObject("Tip");
+            stylusTipObject.transform.SetParent(stylusObject.transform, false);
+            stylusTipObject.transform.localPosition = new Vector3(0f, -0.14f, 0f);
+            CreateSphere(stylusTipObject.transform, "Nib", Vector3.zero, 0.04f, materials.Symbol, false);
+
+            var surfaceSerialized = new SerializedObject(drawingSurface);
+            surfaceSerialized.FindProperty("stylusTip").objectReferenceValue = stylusTipObject.transform;
+            surfaceSerialized.FindProperty("stylusGrab").objectReferenceValue = stylusGrab;
+            surfaceSerialized.FindProperty("strokeMaterial").objectReferenceValue = materials.Symbol;
+            surfaceSerialized.FindProperty("surfaceSize").vector2Value = new Vector2(0.7f, 0.7f);
+            surfaceSerialized.FindProperty("clearButton").objectReferenceValue = clearButton;
+            surfaceSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var castZoneObject = new GameObject("CastZone");
+            castZoneObject.transform.SetParent(table, false);
+            castZoneObject.transform.localPosition = new Vector3(0f, 0.8f, 0.3f);
+            var castZoneCollider = castZoneObject.AddComponent<BoxCollider>();
+            castZoneCollider.size = new Vector3(2.2f, 1.8f, 1.6f);
+            castZoneCollider.isTrigger = true;
+
+            var gestureObject = new GameObject("CastGestureDetector");
+            gestureObject.transform.SetParent(symbolTable.transform, false);
+            var castGesture = gestureObject.AddComponent<CastGestureDetector>();
+            var gestureSerialized = new SerializedObject(castGesture);
+            gestureSerialized.FindProperty("castZone").objectReferenceValue = castZoneCollider;
+            gestureSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             var symbolTableComponent = symbolTable.AddComponent<SymbolTable>();
             var symbolSerialized = new SerializedObject(symbolTableComponent);
             symbolSerialized.FindProperty("database").objectReferenceValue = data.Database;
@@ -1258,6 +1339,11 @@ namespace Fulliron.Alchemy.Editor
             symbolSerialized.FindProperty("resultItemPrefab").objectReferenceValue = itemPrefab;
             symbolSerialized.FindProperty("resultSpawn").objectReferenceValue = resultSpawn;
             symbolSerialized.FindProperty("feedbackText").objectReferenceValue = null;
+            symbolSerialized.FindProperty("drawingSurface").objectReferenceValue = drawingSurface;
+            var symbolTemplatesArray = symbolSerialized.FindProperty("symbolTemplates");
+            symbolTemplatesArray.arraySize = 1;
+            symbolTemplatesArray.GetArrayElementAtIndex(0).objectReferenceValue = data.Symbol;
+            symbolSerialized.FindProperty("castGesture").objectReferenceValue = castGesture;
             symbolSerialized.FindProperty("symbolId").stringValue = "ouro";
             var socketArray = symbolSerialized.FindProperty("sockets");
             socketArray.arraySize = elementSockets.Length;
@@ -1268,6 +1354,8 @@ namespace Fulliron.Alchemy.Editor
             SpawnTestItem(table, itemPrefab, data.Sulfur, new Vector3(-0.9f, 0.95f, -0.4f), "TestItem_Enxofre");
             SpawnTestItem(table, itemPrefab, data.Salt, new Vector3(-0.9f, 0.95f, -0.1f), "TestItem_Sal");
             SpawnTestItem(table, itemPrefab, data.Dew, new Vector3(-0.9f, 0.95f, 0.2f), "TestItem_Orvalho");
+
+            return symbolTableComponent;
         }
 
         static void BuildCalcinationStation(Transform stations, PrototypeData data, PrototypeMaterials materials, AlchemicalItem itemPrefab, GrimoireManager grimoire)
@@ -1505,6 +1593,174 @@ namespace Fulliron.Alchemy.Editor
                 CreateHoverLabel(toggleObject.transform, "HoverLabel", label, new Vector3(0f, 0.17f, 0f), 0.025f, 28f, new Vector2(18f, 4f), materials.Hover);
 
             return toggle;
+        }
+
+        static void BuildHazards(Transform parent, SymbolTable symbolTable, PrototypeMaterials materials)
+        {
+            var hazards = new GameObject("Hazards").transform;
+            hazards.SetParent(parent, false);
+
+            var fireObject = new GameObject("FireHazard");
+            fireObject.transform.SetParent(hazards, false);
+            fireObject.transform.position = new Vector3(0f, 1.15f, 1.9f);
+            var fireCollider = fireObject.AddComponent<BoxCollider>();
+            fireCollider.size = new Vector3(0.8f, 0.6f, 0.8f);
+            fireCollider.isTrigger = true;
+
+            var fireRoot = new GameObject("FireRoot");
+            fireRoot.transform.SetParent(fireObject.transform, false);
+            CreateSphere(fireRoot.transform, "Flame_A", new Vector3(-0.12f, 0f, 0f), 0.22f, materials.Ember, false);
+            CreateSphere(fireRoot.transform, "Flame_B", new Vector3(0.1f, 0.08f, 0.05f), 0.18f, materials.Ember, false);
+            CreateSphere(fireRoot.transform, "Flame_C", new Vector3(0f, -0.05f, -0.1f), 0.16f, materials.Ember, false);
+
+            var fireLightObject = new GameObject("FireLight");
+            fireLightObject.transform.SetParent(fireObject.transform, false);
+            var fireLight = fireLightObject.AddComponent<Light>();
+            fireLight.type = LightType.Point;
+            fireLight.range = 5f;
+            fireLight.intensity = 2.5f;
+            fireLight.color = new Color(1f, 0.5f, 0.15f);
+            fireLight.shadows = LightShadows.None;
+            fireLight.enabled = false;
+
+            var fireHazard = fireObject.AddComponent<FireHazard>();
+            var fireSerialized = new SerializedObject(fireHazard);
+            fireSerialized.FindProperty("fireRoot").objectReferenceValue = fireRoot;
+            fireSerialized.FindProperty("fireLight").objectReferenceValue = fireLight;
+            fireSerialized.FindProperty("autoExtinguishAfter").floatValue = 0f;
+            fireSerialized.ApplyModifiedPropertiesWithoutUndo();
+            fireRoot.SetActive(false);
+
+            var gravityObject = new GameObject("GravityInversion");
+            gravityObject.transform.SetParent(hazards, false);
+            var gravity = gravityObject.AddComponent<GravityInversion>();
+            var gravitySerialized = new SerializedObject(gravity);
+            gravitySerialized.FindProperty("affectedLayers").intValue = ~0;
+            gravitySerialized.FindProperty("upwardAcceleration").floatValue = 2.5f;
+            gravitySerialized.FindProperty("maxDuration").floatValue = 0f;
+            gravitySerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var golemTemplate = new GameObject("GolemTemplate");
+            golemTemplate.transform.SetParent(hazards, false);
+            golemTemplate.transform.position = new Vector3(0f, 0f, 0.6f);
+            var golemBody = golemTemplate.AddComponent<Rigidbody>();
+            golemBody.isKinematic = true;
+            golemBody.useGravity = false;
+            var golemCollider = golemTemplate.AddComponent<SphereCollider>();
+            golemCollider.radius = 0.4f;
+            var golemVisual = CreateSphere(golemTemplate.transform, "Body", Vector3.zero, 0.8f, materials.StoneDark, false);
+            CreateSphere(golemTemplate.transform, "Head", new Vector3(0f, 0.5f, 0f), 0.35f, materials.Stone, false);
+            var golem = golemTemplate.AddComponent<GolemController>();
+            var golemSerialized = new SerializedObject(golem);
+            golemSerialized.FindProperty("visual").objectReferenceValue = golemVisual.transform;
+            golemSerialized.FindProperty("moveSpeed").floatValue = 1.2f;
+            golemSerialized.FindProperty("wanderRadius").floatValue = 2.5f;
+            golemSerialized.FindProperty("lifetime").floatValue = 30f;
+            golemSerialized.FindProperty("pushRadius").floatValue = 0.7f;
+            golemSerialized.FindProperty("pushForce").floatValue = 1.5f;
+            golemSerialized.ApplyModifiedPropertiesWithoutUndo();
+            golemTemplate.SetActive(false);
+
+            var spawnPoint = new GameObject("GolemSpawnPoint").transform;
+            spawnPoint.SetParent(hazards, false);
+            spawnPoint.position = new Vector3(0f, 0f, 1.3f);
+
+            var golemSpawnerObject = new GameObject("GolemSpawner");
+            golemSpawnerObject.transform.SetParent(hazards, false);
+            var golemSpawner = golemSpawnerObject.AddComponent<GolemSpawner>();
+            var golemSpawnerSerialized = new SerializedObject(golemSpawner);
+            golemSpawnerSerialized.FindProperty("template").objectReferenceValue = golem;
+            golemSpawnerSerialized.FindProperty("spawnPoint").objectReferenceValue = spawnPoint;
+            golemSpawnerSerialized.FindProperty("defaultLifetime").floatValue = 30f;
+            golemSpawnerSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var cleanupObject = new GameObject("TableCleanup");
+            cleanupObject.transform.SetParent(hazards, false);
+            var tableCleanup = cleanupObject.AddComponent<TableCleanup>();
+
+            var effectsObject = new GameObject("PlayerEffects");
+            effectsObject.transform.SetParent(hazards, false);
+            var playerEffect = effectsObject.AddComponent<PlayerEffectController>();
+
+            var directorObject = new GameObject("FailureDirector");
+            directorObject.transform.SetParent(hazards, false);
+            var director = directorObject.AddComponent<FailureDirector>();
+            var directorSerialized = new SerializedObject(director);
+            directorSerialized.FindProperty("fire").objectReferenceValue = fireHazard;
+            directorSerialized.FindProperty("gravity").objectReferenceValue = gravity;
+            directorSerialized.FindProperty("golem").objectReferenceValue = golemSpawner;
+            directorSerialized.FindProperty("tableCleanup").objectReferenceValue = tableCleanup;
+            directorSerialized.FindProperty("playerEffect").objectReferenceValue = playerEffect;
+            directorSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            if (symbolTable != null)
+            {
+                var tableSerialized = new SerializedObject(symbolTable);
+                tableSerialized.FindProperty("failureDirector").objectReferenceValue = director;
+                tableSerialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            var sourceObject = new GameObject("WaterSource");
+            sourceObject.transform.SetParent(hazards, false);
+            sourceObject.transform.position = new Vector3(-3.1f, 0.5f, -0.6f);
+            var sourceCollider = sourceObject.AddComponent<BoxCollider>();
+            sourceCollider.size = new Vector3(0.7f, 1f, 0.7f);
+            sourceCollider.isTrigger = true;
+            sourceObject.AddComponent<WaterSource>();
+            CreateCylinder(sourceObject.transform, "Basin", new Vector3(0f, -0.3f, 0f), 0.35f, 0.5f, materials.Stone, false);
+
+            var bucketObject = new GameObject("WaterBucket");
+            bucketObject.transform.SetParent(hazards, false);
+            bucketObject.transform.position = new Vector3(-2.1f, 1.0f, -1.4f);
+            var bucketBody = bucketObject.AddComponent<Rigidbody>();
+            bucketBody.mass = 1f;
+            var bucketCollider = bucketObject.AddComponent<BoxCollider>();
+            bucketCollider.size = new Vector3(0.22f, 0.22f, 0.22f);
+            bucketObject.AddComponent<XRGrabInteractable>();
+            CreateCylinder(bucketObject.transform, "Bucket", Vector3.zero, 0.1f, 0.2f, materials.Metal, false);
+            var waterVisual = CreateCylinder(bucketObject.transform, "Water", new Vector3(0f, 0.06f, 0f), 0.085f, 0.06f, materials.Glass, false);
+            var bucket = bucketObject.AddComponent<WaterBucket>();
+            var bucketSerialized = new SerializedObject(bucket);
+            bucketSerialized.FindProperty("waterVisual").objectReferenceValue = waterVisual;
+            bucketSerialized.ApplyModifiedPropertiesWithoutUndo();
+            waterVisual.SetActive(false);
+
+            var papyrusObject = new GameObject("CorrectionPapyrus");
+            papyrusObject.transform.SetParent(hazards, false);
+            papyrusObject.transform.position = new Vector3(3.7f, 1.5f, 0.2f);
+            papyrusObject.transform.rotation = Quaternion.LookRotation(Vector3.left);
+            var papyrusCollider = papyrusObject.AddComponent<BoxCollider>();
+            papyrusCollider.size = new Vector3(0.32f, 0.42f, 0.03f);
+            papyrusObject.AddComponent<XRSimpleInteractable>();
+            CreateBox(papyrusObject.transform, "Paper", Vector3.zero, new Vector3(0.32f, 0.42f, 0.03f), materials.Pages, false);
+            var papyrus = papyrusObject.AddComponent<CorrectionPapyrus>();
+            var papyrusSerialized = new SerializedObject(papyrus);
+            papyrusSerialized.FindProperty("gravity").objectReferenceValue = gravity;
+            papyrusSerialized.FindProperty("hideAfterUse").boolValue = true;
+            papyrusSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var wandObject = new GameObject("WandWeapon");
+            wandObject.transform.SetParent(hazards, false);
+            wandObject.transform.position = new Vector3(1.1f, 1.05f, 1.6f);
+            var wandBody = wandObject.AddComponent<Rigidbody>();
+            wandBody.useGravity = false;
+            var wandCollider = wandObject.AddComponent<BoxCollider>();
+            wandCollider.size = new Vector3(0.12f, 0.12f, 0.5f);
+            wandObject.AddComponent<XRGrabInteractable>();
+            var wandBarrel = CreateCylinder(wandObject.transform, "Barrel", Vector3.zero, 0.03f, 0.42f, materials.WoodLight, false);
+            wandBarrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var wandTip = CreateSphere(wandObject.transform, "Tip", new Vector3(0f, 0f, 0.24f), 0.09f, materials.Ember, false);
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(wandObject.transform, false);
+            muzzle.localPosition = new Vector3(0f, 0f, 0.3f);
+            var wand = wandObject.AddComponent<WandWeapon>();
+            var wandSerialized = new SerializedObject(wand);
+            wandSerialized.FindProperty("muzzle").objectReferenceValue = muzzle;
+            wandSerialized.FindProperty("range").floatValue = 8f;
+            wandSerialized.FindProperty("cooldown").floatValue = 0.3f;
+            wandSerialized.FindProperty("hitMask").intValue = ~0;
+            wandSerialized.ApplyModifiedPropertiesWithoutUndo();
+            wandTip.name = "WandTip";
         }
 
         static void BuildGrimoireStation(Transform stations, GrimoireManager grimoire, PrototypeMaterials materials)
@@ -2378,6 +2634,7 @@ namespace Fulliron.Alchemy.Editor
             public AlchemicalComponent Dew;
             public AlchemicalComponent Iron;
             public AlchemyDatabase Database;
+            public SymbolTemplate Symbol;
         }
     }
 }

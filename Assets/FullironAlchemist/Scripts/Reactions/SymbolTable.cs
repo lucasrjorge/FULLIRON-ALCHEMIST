@@ -13,9 +13,17 @@ namespace Fulliron.Alchemy
         [SerializeField] AlchemicalItem resultItemPrefab;
         [SerializeField] Transform resultSpawn;
         [SerializeField] TMP_Text feedbackText;
+        [SerializeField] FailureDirector failureDirector;
+
+        [Header("Símbolo")]
+        [SerializeField] SymbolDrawingSurface drawingSurface;
+        [SerializeField] SymbolTemplate[] symbolTemplates;
+        [SerializeField] CastGestureDetector castGesture;
 
         [Header("Símbolo demo")]
         [SerializeField] string symbolId = "ouro";
+
+        readonly GeometricSymbolValidator validator = new GeometricSymbolValidator();
 
         void Start()
         {
@@ -23,12 +31,16 @@ namespace Fulliron.Alchemy
                 grimoire = GrimoireManager.Instance;
             if (castButton != null)
                 castButton.OnPressed.AddListener(Cast);
+            if (castGesture != null)
+                castGesture.OnCast += Cast;
         }
 
         void OnDestroy()
         {
             if (castButton != null)
                 castButton.OnPressed.RemoveListener(Cast);
+            if (castGesture != null)
+                castGesture.OnCast -= Cast;
         }
 
         public void Cast()
@@ -39,7 +51,11 @@ namespace Fulliron.Alchemy
                 return;
             }
 
-            var request = new ReactionRequest { symbolId = symbolId };
+            string effectiveSymbol = ResolveSymbol();
+            if (effectiveSymbol == null)
+                return;
+
+            var request = new ReactionRequest { symbolId = effectiveSymbol };
             if (sockets != null)
             {
                 for (int i = 0; i < sockets.Length; i++)
@@ -49,7 +65,10 @@ namespace Fulliron.Alchemy
                         continue;
                     var item = socket.CurrentItem;
                     if (item != null)
+                    {
                         request.placements.Add(new Placement(socket.Element, item));
+                        grimoire?.DiscoverComponent(item.Component);
+                    }
                 }
             }
 
@@ -75,6 +94,7 @@ namespace Fulliron.Alchemy
 
                 grimoire?.DiscoverRecipe(recipe);
                 grimoire?.DiscoverComponent(recipe.result);
+                grimoire?.RevealPlacements(recipe, result.matchedAnchors);
                 Feedback("Reação concluída: " + recipe.displayName + ".");
                 PrototypeLog.Log("Símbolo: reação concluída: " + recipe.displayName + ".");
             }
@@ -82,8 +102,33 @@ namespace Fulliron.Alchemy
             {
                 PrototypeLog.Log($"Símbolo: falha ({result.defect}): {result.message}");
                 grimoire?.RecordFailure(result.recipe, result.message, result.failure);
+                grimoire?.RevealPlacements(result.recipe, result.matchedAnchors);
+                failureDirector?.Apply(result.failure);
                 Feedback($"Falha ({result.defect}): {result.message}");
             }
+        }
+
+        string ResolveSymbol()
+        {
+            if (drawingSurface == null || symbolTemplates == null || symbolTemplates.Length == 0)
+                return symbolId;
+
+            if (!drawingSurface.HasDrawing)
+                return symbolId;
+
+            var result = validator.Validate(drawingSurface.Capture, symbolTemplates);
+            if (result == null || !result.valid)
+            {
+                string reason = result != null ? result.reason : "desenho inválido";
+                PrototypeLog.Log("Símbolo: magia não se concentra (" + reason + ").");
+                Feedback("Magia não se concentra: " + reason);
+                drawingSurface.ClearDrawing();
+                return null;
+            }
+
+            drawingSurface.ClearDrawing();
+            PrototypeLog.Log("Símbolo: template reconhecido: " + result.template.id + ".");
+            return string.IsNullOrEmpty(result.template.id) ? symbolId : result.template.id;
         }
 
         void Feedback(string message)

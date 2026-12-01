@@ -83,19 +83,21 @@ namespace Fulliron.Alchemy
                     ? "• " + recipe.displayName + " -> " + resultName
                     : "• ??? -> " + resultName);
 
-                if (!known)
-                {
-                    builder.AppendLine("  Componentes: ???");
-                    continue;
-                }
+                if (known)
+                    builder.AppendLine("  Símbolo: " + recipe.symbolId);
 
-                builder.AppendLine("  Símbolo: " + recipe.symbolId);
+                if (recipe.requirements == null)
+                    continue;
+
                 for (int j = 0; j < recipe.requirements.Count; j++)
                 {
                     var requirement = recipe.requirements[j];
                     if (requirement == null)
                         continue;
-                    builder.AppendLine("  " + requirement.anchorElement + ": " + RequirementLabel(requirement));
+
+                    bool positionKnown = manager.IsPlacementRevealed(recipe, requirement.anchorElement);
+                    string anchor = positionKnown ? requirement.anchorElement.ToString() : "?";
+                    builder.AppendLine("  " + anchor + ": " + RequirementRevealLabel(requirement));
                 }
             }
 
@@ -127,6 +129,14 @@ namespace Fulliron.Alchemy
                 builder.AppendLine("\nÚltima falha: " + manager.LastFailure);
 
             return builder.ToString();
+        }
+
+        string RequirementRevealLabel(ReactionRequirement requirement)
+        {
+            if (requirement.exactComponent != null && manager.IsComponentDiscovered(requirement.exactComponent))
+                return RequirementLabel(requirement);
+
+            return "???";
         }
 
         static string RequirementLabel(ReactionRequirement requirement)

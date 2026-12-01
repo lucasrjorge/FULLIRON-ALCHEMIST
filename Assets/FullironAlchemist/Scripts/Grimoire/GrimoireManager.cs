@@ -8,7 +8,8 @@ namespace Fulliron.Alchemy
     {
         public static GrimoireManager Instance { get; private set; }
 
-        const string SaveKey = "fulliron.grimoire.v1";
+        const string SaveKey = "fulliron.grimoire.v2";
+        const string LegacySaveKey = "fulliron.grimoire.v1";
 
         [SerializeField] AlchemyDatabase database;
 
@@ -17,6 +18,7 @@ namespace Fulliron.Alchemy
         {
             public List<string> components = new List<string>();
             public List<string> recipes = new List<string>();
+            public List<string> placements = new List<string>();
             public string lastFailure;
         }
 
@@ -58,6 +60,56 @@ namespace Fulliron.Alchemy
                 return false;
 
             return state.recipes.Contains(RecipeKey(recipe));
+        }
+
+        public bool IsPlacementRevealed(ReactionRecipe recipe, AlchemicalElement element)
+        {
+            if (recipe == null)
+                return false;
+
+            return state.placements.Contains(PlacementKey(recipe, element));
+        }
+
+        public void RevealPlacement(ReactionRecipe recipe, AlchemicalElement element)
+        {
+            if (recipe == null)
+                return;
+
+            string key = PlacementKey(recipe, element);
+            if (string.IsNullOrEmpty(key) || state.placements.Contains(key))
+                return;
+
+            state.placements.Add(key);
+            Save();
+            Changed?.Invoke();
+            PrototypeLog.Log($"Grimório: posição revelada em {recipe.displayName}: {element}.");
+        }
+
+        public void RevealPlacements(ReactionRecipe recipe, IEnumerable<AlchemicalElement> elements)
+        {
+            if (recipe == null || elements == null)
+                return;
+
+            bool changed = false;
+            foreach (var element in elements)
+            {
+                if (element == AlchemicalElement.None)
+                    continue;
+
+                string key = PlacementKey(recipe, element);
+                if (string.IsNullOrEmpty(key) || state.placements.Contains(key))
+                    continue;
+
+                state.placements.Add(key);
+                changed = true;
+            }
+
+            if (!changed)
+                return;
+
+            Save();
+            Changed?.Invoke();
+            PrototypeLog.Log($"Grimório: posições reveladas em {recipe.displayName}.");
         }
 
         public void DiscoverComponent(AlchemicalComponent component)
@@ -107,6 +159,7 @@ namespace Fulliron.Alchemy
         {
             state = new SaveData();
             PlayerPrefs.DeleteKey(SaveKey);
+            PlayerPrefs.DeleteKey(LegacySaveKey);
             PlayerPrefs.Save();
             Changed?.Invoke();
             PrototypeLog.Log("Grimório: save resetado.");
@@ -114,10 +167,15 @@ namespace Fulliron.Alchemy
 
         void Load()
         {
-            if (!PlayerPrefs.HasKey(SaveKey))
+            string json = null;
+            if (PlayerPrefs.HasKey(SaveKey))
+                json = PlayerPrefs.GetString(SaveKey);
+            else if (PlayerPrefs.HasKey(LegacySaveKey))
+                json = PlayerPrefs.GetString(LegacySaveKey);
+
+            if (string.IsNullOrEmpty(json))
                 return;
 
-            string json = PlayerPrefs.GetString(SaveKey);
             var loaded = JsonUtility.FromJson<SaveData>(json);
             if (loaded == null)
                 return;
@@ -127,6 +185,8 @@ namespace Fulliron.Alchemy
                 state.components = new List<string>();
             if (state.recipes == null)
                 state.recipes = new List<string>();
+            if (state.placements == null)
+                state.placements = new List<string>();
         }
 
         void Save()
@@ -147,6 +207,14 @@ namespace Fulliron.Alchemy
             if (recipe == null)
                 return null;
             return string.IsNullOrWhiteSpace(recipe.id) ? recipe.name : recipe.id;
+        }
+
+        static string PlacementKey(ReactionRecipe recipe, AlchemicalElement element)
+        {
+            string recipeKey = RecipeKey(recipe);
+            if (string.IsNullOrEmpty(recipeKey))
+                return null;
+            return recipeKey + "|" + element;
         }
     }
 }

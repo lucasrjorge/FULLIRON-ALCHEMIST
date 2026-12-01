@@ -72,6 +72,7 @@ Assets/FullironAlchemist/
   Scripts/Symbols
   Scripts/Reactions
   Scripts/Grimoire
+  Scripts/Hazards
   Scripts/Debug
   Editor/PrototypeBuilder.cs
   Editor/HexLabBuilder.cs

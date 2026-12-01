@@ -44,7 +44,9 @@ namespace Fulliron.Alchemy
             if (best == null)
             {
                 DefectType defect = DefectClassifier.Analyze(closest, request);
-                return Failure(defect, closest, null);
+                var failure = Failure(defect, closest, null);
+                failure.matchedAnchors = CollectMatchedAnchors(closest, request);
+                return failure;
             }
 
             var success = ReactionResult.Success(best, "A reação se completou.");
@@ -115,7 +117,7 @@ namespace Fulliron.Alchemy
         static List<AlchemicalElement> CollectMatchedAnchors(ReactionRecipe recipe, ReactionRequest request)
         {
             var anchors = new List<AlchemicalElement>();
-            if (recipe.requirements == null)
+            if (recipe == null || recipe.requirements == null)
                 return anchors;
 
             for (int i = 0; i < recipe.requirements.Count; i++)
