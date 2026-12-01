@@ -89,6 +89,13 @@ Assets/FullironAlchemist/
       GrimoireDatabase.cs
       GrimoireState.cs
       GrimoirePersistence.cs
+    Hazards/
+      FireHazard.cs
+      WaterBucket.cs
+      GravityInversion.cs
+      CorrectionPapyrus.cs
+      GolemController.cs
+      WandWeapon.cs
     Debug/
       AlchemyDebugHud.cs
       LabReset.cs
@@ -130,6 +137,17 @@ public enum ComponentState
 }
 
 public enum ProcessType { None, Dissolutio, Calcinatio, Sublimatio }
+
+public enum DefectType
+{
+    None,
+    Overprocessed,
+    Underprocessed,
+    WrongComponent,
+    WrongPlacement,
+    WrongOrder,
+    BadTiming
+}
 
 [Flags]
 public enum EffectTag
@@ -198,15 +216,18 @@ SymbolTemplate
   float sigilPositionTolerance
 
 FailureProfile
+  DefectType defectType            // categoria da falha (ver MECHANICS §7.4)
   bool consumeComponents
-  BlockTarget blockTarget
+  BlockTarget blockTarget          // None, Table, Area, Lab
   float blockDuration
-  CleanupType cleanupType
-  AnomalyType anomalyType
-  PlayerEffectFlags playerEffect
+  CleanupType cleanupType          // None, WaterBucket, CorrectionPapyrus, WandBlast, TableCleanup
+  AnomalyType anomalyType          // None, Fire, GravityInversion, Golem
+  PlayerEffectFlags playerEffect   // None, VignetteBlur, ColorHallucination
   float playerEffectDuration
   bool recordInGrimoire
 ```
+
+A categoria da consequência vem do `DefectType`; a receita detalha os parâmetros. A prioridade de classificação (quando há mais de um defeito) é `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`.
 
 ## 5. Runtime
 
@@ -354,7 +375,9 @@ public static ReactionResult Resolve(
 `GrimoireManager`:
 
 - Carrega/salva `GrimoireState`.
-- Expõe `DiscoverReaction`, `DiscoverComponent`, `RecordFailure`.
+- Expõe `DiscoverReaction`, `DiscoverComponent`, `RevealPlacement`, `RecordFailure`.
+- `DiscoverComponent` propaga a revelação para todas as páginas de receita que usam aquele componente.
+- `RevealPlacement` só é chamado na execução da reação, por âncora acertada.
 - Atualiza `GrimoireBoard` e persiste via `PlayerPrefs`/JSON.
 - Chave sugerida: `fulliron.grimoire.v1`.
 
@@ -368,9 +391,19 @@ public static ReactionResult Resolve(
 
 - `PrototypeLog`: log no Console e em um TMP world-space opcional.
 - `AlchemyDebugHud`: estado do item, progresso da estação, símbolo reconhecido, contagens do Grimório.
-- `RoomDistortion`: escolhe props, desliga gravidade/rigidbody ou aplica flutuação, permite grab, encerra após duração.
+- `RoomDistortion`: escolhe props, desliga gravidade/rigidbody ou aplica flutuação, permite grab, encerra após duração (mantido como anomalia genérica).
 - `PlayerEffectController`: vinheta/blur e color grading temporários.
 - `LabReset`: limpa itens, sockets, desenho, estações e opcionalmente o save.
+
+### 5.8 Anomalias e ferramentas de correção
+
+`ReactionResolver`/`SymbolTable` classificam o `DefectType` e acionam o controlador correspondente:
+
+- `Overprocessed` → `FireHazard` acende fogo na bancada; `WaterBucket` é enchido numa fonte e arremessado para apagar. Fogo apagado encerra a falha.
+- `Underprocessed` → `GravityInversion` aplica flutuação **somente a props do cenário**; o XR Origin/jogador não é afetado. `CorrectionPapyrus` (na parede) escuta o gesto de conjurar perto dele e encerra a inversão.
+- `WrongComponent` → `GolemController` instancia um golem simples que empurra/bagunça objetos; não ataca o jogador. `WandWeapon` (pistola com ponta de varinha, projétil de magia rosa) o destrói.
+- `WrongPlacement` → efeito similar e errado definido pela receita, limpo na própria mesa (`TableCleanup`).
+- O `FailureProfile` da receita fornece duração, alvos e efeitos; a categoria vem do `DefectType`.
 
 ## 6. Hierarquia sugerida da cena `PrototypeLab`
 

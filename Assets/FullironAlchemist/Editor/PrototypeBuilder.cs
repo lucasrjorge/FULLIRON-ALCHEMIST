@@ -451,6 +451,22 @@ namespace Fulliron.Alchemy.Editor
                 "Cristal formado a partir do gás instável de Enxofre.",
                 ComponentState.Crystallized, EffectTag.Pure, Hex("#C49A2A"));
 
+            SetLineage(sulfurIncomplete, "sulfur_dissolutio", 1, ProcessType.Dissolutio);
+            SetLineage(sulfurDissolved, "sulfur_dissolutio", 2, ProcessType.Dissolutio);
+            SetLineage(sulfurSuperdissolved, "sulfur_dissolutio", 3, ProcessType.Dissolutio);
+
+            SetLineage(sulfurCalcined, "sulfur_calcinatio", 1, ProcessType.Calcinatio);
+            SetLineage(sulfurSupercalcined, "sulfur_calcinatio", 2, ProcessType.Calcinatio);
+            SetLineage(sulfurAsh, "sulfur_calcinatio", 3, ProcessType.Calcinatio);
+
+            SetLineage(sulfurGasWeak, "sulfur_sublimatio", 1, ProcessType.Sublimatio);
+            SetLineage(sulfurGasStable, "sulfur_sublimatio", 2, ProcessType.Sublimatio);
+            SetLineage(sulfurGasUnstable, "sulfur_sublimatio", 3, ProcessType.Sublimatio);
+
+            SetLineage(sulfurCrystalWeak, "sulfur_crystal", 1, ProcessType.Sublimatio);
+            SetLineage(sulfurCrystalStable, "sulfur_crystal", 2, ProcessType.Sublimatio);
+            SetLineage(sulfurCrystalUnstable, "sulfur_crystal", 3, ProcessType.Sublimatio);
+
             var gold = GetOrCreateComponent(
                 "Ouro", "gold", "Ouro",
                 "Simboliza a perfeição e a pureza.",
@@ -486,16 +502,26 @@ namespace Fulliron.Alchemy.Editor
                 database.reactionRecipes = new List<ReactionRecipe>();
 
             var calcinatioProfile = CreateCalcinatioProfile(sulfur, sulfurCalcined, sulfurSupercalcined, sulfurAsh);
+            var dissolutioProfile = CreateDissolutioProfile(sulfur, sulfurIncomplete, sulfurDissolved, sulfurSuperdissolved);
+            var sublimatioProfile = CreateSublimatioProfile(
+                sulfur,
+                sulfurGasWeak, sulfurGasStable, sulfurGasUnstable,
+                sulfurCrystalWeak, sulfurCrystalStable, sulfurCrystalUnstable);
+
             var ouroReaction = CreateOuroReaction(sulfurCalcined, salt, dew, gold);
+            var dissolutioTestReaction = CreateDissolutioTestReaction(sulfurDissolved, salt, dew, iron, gold);
 
             database.components.Clear();
             database.components.AddRange(all);
 
             database.processingProfiles.Clear();
             database.processingProfiles.Add(calcinatioProfile);
+            database.processingProfiles.Add(dissolutioProfile);
+            database.processingProfiles.Add(sublimatioProfile);
 
             database.reactionRecipes.Clear();
             database.reactionRecipes.Add(ouroReaction);
+            database.reactionRecipes.Add(dissolutioTestReaction);
 
             EditorUtility.SetDirty(database);
             AssetDatabase.SaveAssets();
@@ -635,6 +661,119 @@ namespace Fulliron.Alchemy.Editor
             return profile;
         }
 
+        static ProcessingProfile CreateDissolutioProfile(
+            AlchemicalComponent input,
+            AlchemicalComponent incomplete,
+            AlchemicalComponent dissolved,
+            AlchemicalComponent superdissolved)
+        {
+            string path = DataFolder + "/Processing/Profile_Dissolutio_" + input.Id + ".asset";
+            var profile = AssetDatabase.LoadAssetAtPath<ProcessingProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<ProcessingProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+
+            profile.input = input;
+            profile.anyInputState = true;
+            profile.inputState = ComponentState.Raw;
+            profile.process = ProcessType.Dissolutio;
+            profile.outcomes = new List<ProcessingOutcome>
+            {
+                new ProcessingOutcome
+                {
+                    minProgress = 0f,
+                    maxProgress = 0.35f,
+                    output = incomplete,
+                    outputState = ComponentState.Incomplete,
+                    residueAmount = 1,
+                    message = "Dissolutio incompleta."
+                },
+                new ProcessingOutcome
+                {
+                    minProgress = 0.35f,
+                    maxProgress = 0.7f,
+                    output = dissolved,
+                    outputState = ComponentState.Dissolved,
+                    residueAmount = 1,
+                    message = "Dissolvido."
+                },
+                new ProcessingOutcome
+                {
+                    minProgress = 0.7f,
+                    maxProgress = 1f,
+                    output = superdissolved,
+                    outputState = ComponentState.Superdissolved,
+                    residueAmount = 2,
+                    message = "Superdissolvido."
+                }
+            };
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        static ProcessingProfile CreateSublimatioProfile(
+            AlchemicalComponent input,
+            AlchemicalComponent gasWeak,
+            AlchemicalComponent gasStable,
+            AlchemicalComponent gasUnstable,
+            AlchemicalComponent crystalWeak,
+            AlchemicalComponent crystalStable,
+            AlchemicalComponent crystalUnstable)
+        {
+            string path = DataFolder + "/Processing/Profile_Sublimatio_" + input.Id + ".asset";
+            var profile = AssetDatabase.LoadAssetAtPath<ProcessingProfile>(path);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<ProcessingProfile>();
+                AssetDatabase.CreateAsset(profile, path);
+            }
+
+            profile.input = input;
+            profile.anyInputState = true;
+            profile.inputState = ComponentState.Raw;
+            profile.process = ProcessType.Sublimatio;
+            profile.outcomes = new List<ProcessingOutcome>
+            {
+                new ProcessingOutcome
+                {
+                    minProgress = 0f,
+                    maxProgress = 0.33f,
+                    output = gasWeak,
+                    outputState = ComponentState.GasWeak,
+                    residueAmount = 0,
+                    crystalOutput = crystalWeak,
+                    crystalState = ComponentState.Crystallized,
+                    message = "Gás fraco."
+                },
+                new ProcessingOutcome
+                {
+                    minProgress = 0.33f,
+                    maxProgress = 0.66f,
+                    output = gasStable,
+                    outputState = ComponentState.GasStable,
+                    residueAmount = 0,
+                    crystalOutput = crystalStable,
+                    crystalState = ComponentState.Crystallized,
+                    message = "Gás estável."
+                },
+                new ProcessingOutcome
+                {
+                    minProgress = 0.66f,
+                    maxProgress = 1f,
+                    output = gasUnstable,
+                    outputState = ComponentState.GasUnstable,
+                    residueAmount = 0,
+                    crystalOutput = crystalUnstable,
+                    crystalState = ComponentState.Crystallized,
+                    message = "Gás instável."
+                }
+            };
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
         static ReactionRecipe CreateOuroReaction(
             AlchemicalComponent calcinado,
             AlchemicalComponent sal,
@@ -687,6 +826,78 @@ namespace Fulliron.Alchemy.Editor
             recipe.priority = 0;
             EditorUtility.SetDirty(recipe);
             return recipe;
+        }
+
+        static ReactionRecipe CreateDissolutioTestReaction(
+            AlchemicalComponent dissolved,
+            AlchemicalComponent salt,
+            AlchemicalComponent dew,
+            AlchemicalComponent iron,
+            AlchemicalComponent result)
+        {
+            const string path = DataFolder + "/Reactions/Reaction_TesteDissolutio.asset";
+            var recipe = AssetDatabase.LoadAssetAtPath<ReactionRecipe>(path);
+            if (recipe == null)
+            {
+                recipe = ScriptableObject.CreateInstance<ReactionRecipe>();
+                AssetDatabase.CreateAsset(recipe, path);
+            }
+
+            recipe.id = "teste_dissolutio";
+            recipe.displayName = "Reação de Teste (Dissolutio)";
+            recipe.symbolId = "ouro";
+            recipe.resultDescription = "Receita de teste: usa Enxofre Dissolvido no lugar do Calcinado.";
+            recipe.requirements = new List<ReactionRequirement>
+            {
+                new ReactionRequirement
+                {
+                    anchorElement = AlchemicalElement.Ignis,
+                    exactComponent = dissolved,
+                    requireState = true,
+                    requiredState = ComponentState.Dissolved
+                },
+                new ReactionRequirement
+                {
+                    anchorElement = AlchemicalElement.Terra,
+                    exactComponent = salt,
+                    requireState = true,
+                    requiredState = ComponentState.Raw
+                },
+                new ReactionRequirement
+                {
+                    anchorElement = AlchemicalElement.Aqua,
+                    exactComponent = dew,
+                    requireState = true,
+                    requiredState = ComponentState.Raw
+                },
+                new ReactionRequirement
+                {
+                    anchorElement = AlchemicalElement.Aer,
+                    exactComponent = iron,
+                    requireState = true,
+                    requiredState = ComponentState.Raw
+                }
+            };
+            recipe.result = result;
+            recipe.resultState = ComponentState.Crystallized;
+            recipe.consumeComponents = true;
+            recipe.failureProfile = new FailureProfile();
+            recipe.priority = 0;
+            EditorUtility.SetDirty(recipe);
+            return recipe;
+        }
+
+        static void SetLineage(AlchemicalComponent component, string lineageId, int stage, ProcessType processedBy)
+        {
+            if (component == null)
+                return;
+
+            var serialized = new SerializedObject(component);
+            serialized.FindProperty("lineageId").stringValue = lineageId;
+            serialized.FindProperty("processStage").intValue = stage;
+            serialized.FindProperty("processedBy").enumValueIndex = (int)processedBy;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(component);
         }
 
         static AlchemicalComponent GetOrCreateComponent(
@@ -885,6 +1096,8 @@ namespace Fulliron.Alchemy.Editor
             BuildSymbolTable(stations, data, materials, itemPrefab, grimoire);
 
             BuildCalcinationStation(stations, data, materials, itemPrefab, grimoire);
+            BuildDissolutionStation(stations, data, materials, itemPrefab, grimoire);
+            BuildSublimationStation(stations, data, materials, itemPrefab, grimoire);
 
             BuildGrimoireStation(stations, grimoire, materials);
             BuildShelves(root.transform, data, materials, itemPrefab);
@@ -1131,6 +1344,167 @@ namespace Fulliron.Alchemy.Editor
             calcinationSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             SpawnTestItem(bench, itemPrefab, data.Sulfur, new Vector3(0.55f, 1.01f, -0.35f), "TestItem_Enxofre_Calcinatio");
+        }
+
+        static void BuildDissolutionStation(Transform stations, PrototypeData data, PrototypeMaterials materials, AlchemicalItem itemPrefab, GrimoireManager grimoire)
+        {
+            var dissolution = new GameObject("DissolutionStation");
+            dissolution.transform.SetParent(stations, false);
+            dissolution.transform.position = new Vector3(-2.65f, 0f, 0.4f);
+            dissolution.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            var bench = dissolution.transform;
+
+            CreateBox(bench, "Base", new Vector3(0f, 0.45f, 0f), new Vector3(1.4f, 0.9f, 1.0f), materials.Stone, true);
+            CreateBox(bench, "Top", new Vector3(0f, 0.92f, 0f), new Vector3(1.5f, 0.08f, 1.08f), materials.StoneDark, true);
+
+            CreateCylinder(bench, "Tube", new Vector3(0f, 1.18f, 0f), 0.18f, 0.5f, materials.Glass, false);
+            CreateCylinder(bench, "TubeInner", new Vector3(0f, 1.18f, 0f), 0.14f, 0.46f, materials.Hover, false);
+            CreateCylinder(bench, "TubeRim", new Vector3(0f, 1.43f, 0f), 0.2f, 0.03f, materials.Brass, false);
+
+            var dissolutionSocket = CreateElementSocket(bench, "DissolutionSocket", AlchemicalElement.None, new Vector3(0f, 1.36f, 0f));
+
+            CreateCylinder(bench, "CrankPost", new Vector3(-0.7f, 1.0f, 0.35f), 0.03f, 0.16f, materials.Metal, false);
+            var crankPivot = new GameObject("CrankPivot").transform;
+            crankPivot.SetParent(bench, false);
+            crankPivot.localPosition = new Vector3(-0.7f, 1.08f, 0.35f);
+            var crank = CreateCrankHandle(bench, "CrankHandle", new Vector3(-0.7f, 1.08f, 0.5f), materials, crankPivot);
+
+            var gauge = CreateGauge(bench, new Vector3(0.55f, 0.96f, 0.1f), materials);
+            var residueSpawn = CreateTerraExtension(bench, new Vector3(1.15f, 0f, 0.05f), materials);
+
+            var extractedSpawn = new GameObject("ExtractedSpawn").transform;
+            extractedSpawn.SetParent(bench, false);
+            extractedSpawn.localPosition = new Vector3(0.35f, 0.98f, -0.4f);
+
+            var station = dissolution.AddComponent<DissolutionStation>();
+            var serialized = new SerializedObject(station);
+            serialized.FindProperty("database").objectReferenceValue = data.Database;
+            serialized.FindProperty("itemSocket").objectReferenceValue = dissolutionSocket;
+            serialized.FindProperty("crank").objectReferenceValue = crank;
+            serialized.FindProperty("gauge").objectReferenceValue = gauge;
+            serialized.FindProperty("statusText").objectReferenceValue = null;
+            serialized.FindProperty("residueSpawn").objectReferenceValue = residueSpawn;
+            serialized.FindProperty("residueItemPrefab").objectReferenceValue = itemPrefab;
+            serialized.FindProperty("extractedSpawn").objectReferenceValue = extractedSpawn;
+            serialized.FindProperty("grimoire").objectReferenceValue = grimoire;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            SpawnTestItem(bench, itemPrefab, data.Sulfur, new Vector3(0.55f, 1.01f, -0.35f), "TestItem_Enxofre_Dissolutio");
+        }
+
+        static void BuildSublimationStation(Transform stations, PrototypeData data, PrototypeMaterials materials, AlchemicalItem itemPrefab, GrimoireManager grimoire)
+        {
+            var sublimation = new GameObject("SublimationStation");
+            sublimation.transform.SetParent(stations, false);
+            sublimation.transform.position = new Vector3(0f, 0f, -2.4f);
+            sublimation.transform.rotation = Quaternion.identity;
+            var bench = sublimation.transform;
+
+            CreateBox(bench, "Base", new Vector3(0f, 0.45f, 0f), new Vector3(1.5f, 0.9f, 1.0f), materials.Stone, true);
+            CreateBox(bench, "Top", new Vector3(0f, 0.92f, 0f), new Vector3(1.6f, 0.08f, 1.08f), materials.StoneDark, true);
+
+            CreateCylinder(bench, "Heater", new Vector3(0f, 1.0f, 0f), 0.22f, 0.14f, materials.Metal, false);
+            CreateCylinder(bench, "HeaterCoil", new Vector3(0f, 1.08f, 0f), 0.24f, 0.03f, materials.Ember, false);
+            var sublimationSocket = CreateElementSocket(bench, "SublimationSocket", AlchemicalElement.None, new Vector3(0f, 1.12f, 0f));
+
+            var vapor = CreateSphere(bench, "Vapor", new Vector3(0f, 1.5f, 0f), 0.34f, materials.Glass, false);
+            var vaporRenderer = vapor.GetComponent<MeshRenderer>();
+
+            var vaporLightObject = new GameObject("VaporLight");
+            vaporLightObject.transform.SetParent(bench, false);
+            vaporLightObject.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            var vaporLight = vaporLightObject.AddComponent<Light>();
+            vaporLight.type = LightType.Point;
+            vaporLight.range = 3f;
+            vaporLight.intensity = 0.5f;
+            vaporLight.shadows = LightShadows.None;
+            vaporLight.enabled = false;
+
+            var gasSpawn = new GameObject("GasSpawn").transform;
+            gasSpawn.SetParent(bench, false);
+            gasSpawn.localPosition = new Vector3(0.55f, 1.02f, 0.15f);
+
+            var crystalSpawn = new GameObject("CrystalSpawn").transform;
+            crystalSpawn.SetParent(bench, false);
+            crystalSpawn.localPosition = new Vector3(0.55f, 1.02f, -0.2f);
+
+            var heaterToggle = CreateToggle(bench, "HeaterToggle", new Vector3(-0.55f, 0.96f, 0.36f), materials, "AQUECER");
+            var fanToggle = CreateToggle(bench, "FanToggle", new Vector3(-0.2f, 0.96f, 0.36f), materials, "VENTOINHA");
+            var extractButton = CreateButton(bench, "ExtractButton", new Vector3(0.2f, 0.96f, 0.36f), materials, "EXTRAIR");
+
+            var station = sublimation.AddComponent<SublimationStation>();
+            var serialized = new SerializedObject(station);
+            serialized.FindProperty("database").objectReferenceValue = data.Database;
+            serialized.FindProperty("itemSocket").objectReferenceValue = sublimationSocket;
+            serialized.FindProperty("heaterToggle").objectReferenceValue = heaterToggle;
+            serialized.FindProperty("fanToggle").objectReferenceValue = fanToggle;
+            serialized.FindProperty("extractButton").objectReferenceValue = extractButton;
+            serialized.FindProperty("statusText").objectReferenceValue = null;
+            serialized.FindProperty("gasSpawn").objectReferenceValue = gasSpawn;
+            serialized.FindProperty("crystalSpawn").objectReferenceValue = crystalSpawn;
+            serialized.FindProperty("outputItemPrefab").objectReferenceValue = itemPrefab;
+            serialized.FindProperty("vaporRenderer").objectReferenceValue = vaporRenderer;
+            serialized.FindProperty("vaporLight").objectReferenceValue = vaporLight;
+            serialized.FindProperty("grimoire").objectReferenceValue = grimoire;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            SpawnTestItem(bench, itemPrefab, data.Sulfur, new Vector3(0.55f, 1.01f, -0.35f), "TestItem_Enxofre_Sublimatio");
+        }
+
+        static CrankWheel CreateCrankHandle(Transform parent, string name, Vector3 localPosition, PrototypeMaterials materials, Transform center)
+        {
+            var handleObject = new GameObject(name);
+            handleObject.transform.SetParent(parent, false);
+            handleObject.transform.localPosition = localPosition;
+
+            var collider = handleObject.AddComponent<SphereCollider>();
+            collider.radius = 0.07f;
+
+            var body = handleObject.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+
+            var grab = handleObject.AddComponent<XRGrabInteractable>();
+            grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            grab.throwOnDetach = false;
+
+            CreateCylinder(handleObject.transform, "Shaft", Vector3.zero, 0.02f, 0.18f, materials.Metal, false);
+            CreateSphere(handleObject.transform, "Knob", new Vector3(0f, 0.09f, 0f), 0.09f, materials.WoodLight, false);
+
+            var crank = handleObject.AddComponent<CrankWheel>();
+            var serialized = new SerializedObject(crank);
+            serialized.FindProperty("center").objectReferenceValue = center;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return crank;
+        }
+
+        static ToggleButton CreateToggle(Transform parent, string name, Vector3 localPosition, PrototypeMaterials materials, string label = null)
+        {
+            var toggleObject = new GameObject(name);
+            toggleObject.transform.SetParent(parent, false);
+            toggleObject.transform.localPosition = localPosition;
+
+            var box = toggleObject.AddComponent<BoxCollider>();
+            box.size = new Vector3(0.16f, 0.08f, 0.16f);
+            box.center = new Vector3(0f, 0.03f, 0f);
+
+            toggleObject.AddComponent<XRSimpleInteractable>();
+            var toggle = toggleObject.AddComponent<ToggleButton>();
+
+            CreateCylinder(toggleObject.transform, "Base", new Vector3(0f, 0.005f, 0f), 0.075f, 0.02f, materials.Brass, false);
+            var cap = CreateCylinder(toggleObject.transform, "Cap", new Vector3(0f, 0.035f, 0f), 0.055f, 0.03f, materials.Button, false);
+            var capRenderer = cap.GetComponent<MeshRenderer>();
+
+            var serialized = new SerializedObject(toggle);
+            serialized.FindProperty("indicator").objectReferenceValue = cap.transform;
+            serialized.FindProperty("indicatorRenderer").objectReferenceValue = capRenderer;
+            serialized.FindProperty("startOn").boolValue = false;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            if (!string.IsNullOrEmpty(label))
+                CreateHoverLabel(toggleObject.transform, "HoverLabel", label, new Vector3(0f, 0.17f, 0f), 0.025f, 28f, new Vector2(18f, 4f), materials.Hover);
+
+            return toggle;
         }
 
         static void BuildGrimoireStation(Transform stations, GrimoireManager grimoire, PrototypeMaterials materials)

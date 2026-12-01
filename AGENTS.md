@@ -11,7 +11,8 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 5. `Docs/PROTOTYPE_PLAN.md` — fases, escopo, simplificações e critérios de teste.
 6. `Docs/DESIGN_DECISIONS.md` — decisões do Q&A, alternativas descartadas e questões em aberto.
 7. `Docs/PHASE_0_1_GUIDE.md` — guia de montagem da Fase 0+1 (scripts, cena, prefabs e assets).
-8. `Docs/HEX_ROOM.md` — sala hexagonal, dimensões, assets e layout do laboratório.
+8. `Docs/FULL_GAME_IMPLEMENTATION_PLAN.md` — plano de implementação do jogo completo (mecânicas, fases, dados e gates).
+9. `Docs/HEX_ROOM.md` — sala hexagonal, dimensões, assets e layout do laboratório.
 
 ## Fatos do projeto
 
@@ -20,8 +21,8 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - Interação do protótipo: **controles VR**. Não implementar hand tracking agora.
 - `Assets/Scenes/BasicScene.unity` já tem XR Origin (XR Rig) do Starter Assets, XR Interaction Manager, EventSystem e chão com TeleportationArea.
 - `Assets/Scenes/SampleScene.unity` é o tutorial original do template. **Não alterar.**
+- A implementação começou em `Assets/FullironAlchemist/` com os scripts da Fase 0+1 (núcleo, itens, estantes, bandeja e log) e um construtor de cena do protótipo. A fatia vertical atual inclui **Calcinatio, Dissolutio, Sublimatio, Mesa do Símbolo e Grimório**, além das falhas por `DefectType`. A cena, os prefabs e os assets podem ser gerados pelo menu `Fulliron > Prototype > Construir Fase 0+1` ou montados manualmente seguindo `Docs/PHASE_0_1_GUIDE.md`. O projeto está migrando do protótipo para o **jogo completo** (10 primários, primeira cadeia = reação Árvore); as decisões novas estão em `Docs/DESIGN_DECISIONS.md` §8.
 - `Assets/Scenes/assetsScene.unity` é a cena de vitrine dos kits baixados (medieval voxel, BrokenVector, Placeholder-Assets). Os arquivos binários desses kits usam **Git LFS**; sem `git lfs pull` eles ficam como ponteiros e a Unity importa modelos/texturas vazios.
-- A implementação começou em `Assets/FullironAlchemist/` com os scripts da Fase 0+1 (núcleo, itens, estantes, bandeja e log) e um construtor de cena do protótipo. A fatia vertical atual inclui **Calcinatio, Mesa do Símbolo e Grimório**; Dissolutio e Sublimatio ainda não estão na cena. A cena, os prefabs e os assets podem ser gerados pelo menu `Fulliron > Prototype > Construir Fase 0+1` ou montados manualmente seguindo `Docs/PHASE_0_1_GUIDE.md`.
 - O laboratório final é uma **sala hexagonal** com 6 lados de 8 m, 5,18 m de altura, piso de lajes e área de teleporte. Ela é construída pelo menu `Fulliron > Prototype > Construir Sala Hexagonal` (`Editor/HexLabBuilder.cs`), que substitui a sala quadrada da Fase 0+1 e mantém estações, estantes e Grimório. Detalhes em `Docs/HEX_ROOM.md`.
 - Prefabs baixados usam o shader Standard (Built-in) e ficam magenta na URP. O utilitário `Editor/ImportedAssetUtility.cs` converte os materiais para URP Lit e copia os mapas; os materiais convertidos ficam em `Assets/FullironAlchemist/Materials/Imported`.
 - O construtor atual monta o laboratório com **modelos procedurais em escala métrica única** (bancadas, forno, estantes, púlpito e botões). Não há títulos/logs/textos flutuantes fixos: nomes de elementos e instruções de botões usam `HoverLabel` e aparecem apenas no hover/seleção; o conteúdo do Grimório fica nas páginas físicas do livro.
@@ -41,10 +42,10 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - O gesto de conjurar é **juntar as palmas/controles como em uma prece**. A validação do desenho e a reação acontecem nesse gesto.
 - Se o desenho for inválido, tocar um efeito de “magia não se concentra”: som/visual, sem reação e sem consumir componentes.
 - Reações validam **componente exato e/ou tags**. Cada receita referencia um template de símbolo.
-- Falhas de reação usam um **perfil por receita**: consumo, bloqueio, tipo de limpeza, anomalia, efeito no jogador e duração.
-- O Grimório registra descobertas e falhas. Páginas de receita já existem incompletas desde o início.
-- Não há dano, morte ou respawn do jogador. Efeitos permitidos: vinheta/blur e cor/alucinação temporários.
-- No protótipo, a única anomalia é **distorção da sala**: objetos flutuam, o jogador pode movê-los, o efeito some após um tempo e **não bloqueia nada**.
+- A falha é definida pelo **tipo de erro** (`DefectType`), não por receita: `Overprocessed` (fogo/balde), `Underprocessed` (gravidade invertida só no cenário/Papiro de Correção), `WrongComponent` (golem/Arma Varinha), `WrongPlacement` (efeito errado por receita/limpar mesa). A receita detalha duração/limpeza.
+- Superprocessar/subprocessar **na estação** só gera outro componente permanente; o erro dispara **no uso na reação**.
+- O Grimório mostra sempre o resultado final. Componentes são revelados quando descobertos; posições (âncoras) só ao executar e acertar a âncora, nunca em tempo real.
+- Não há dano, morte ou respawn do jogador. A gravidade invertida **nunca** afeta o jogador; efeitos permitidos: vinheta/blur e cor/alucinação temporários.
 - Locomoção: teleporte e movimento contínuo, alternáveis; snap turn.
 
 ## Convenções

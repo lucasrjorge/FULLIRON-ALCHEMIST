@@ -7,28 +7,34 @@ namespace Fulliron.Alchemy
         public static ReactionResult Resolve(AlchemyDatabase database, ReactionRequest request)
         {
             if (database == null)
-                return ReactionResult.Fail(null, "Banco de dados de alquimia ausente.", null);
+                return Failure(DefectType.WrongComponent, null, "Banco de dados de alquimia ausente.");
 
             if (request == null)
-                return ReactionResult.Fail(null, "Requisição de reação vazia.", null);
+                return Failure(DefectType.WrongComponent, null, "Requisição de reação vazia.");
 
-            if (database.reactionRecipes == null)
-            {
-                var emptyFailure = new FailureProfile
-                {
-                    failureMessage = "O banco não tem receitas de reação."
-                };
-                return ReactionResult.Fail(null, emptyFailure.failureMessage, emptyFailure);
-            }
+            if (database.reactionRecipes == null || database.reactionRecipes.Count == 0)
+                return Failure(DefectType.WrongComponent, null, "O banco não tem receitas de reação.");
 
             ReactionRecipe best = null;
+            ReactionRecipe closest = null;
+            int closestScore = -1;
+
             for (int i = 0; i < database.reactionRecipes.Count; i++)
             {
                 var recipe = database.reactionRecipes[i];
                 if (recipe == null)
                     continue;
+
                 if (!string.IsNullOrEmpty(recipe.symbolId) && recipe.symbolId != request.symbolId)
                     continue;
+
+                int score = CountSatisfied(recipe, request);
+                if (score > closestScore)
+                {
+                    closestScore = score;
+                    closest = recipe;
+                }
+
                 if (!Matches(recipe, request))
                     continue;
                 if (best == null || recipe.priority > best.priority)
@@ -37,14 +43,34 @@ namespace Fulliron.Alchemy
 
             if (best == null)
             {
-                var failure = new FailureProfile
-                {
-                    failureMessage = "Os componentes não formaram a reação esperada."
-                };
-                return ReactionResult.Fail(null, failure.failureMessage, failure);
+                DefectType defect = DefectClassifier.Analyze(closest, request);
+                return Failure(defect, closest, null);
             }
 
-            return ReactionResult.Success(best, "A reação se completou.");
+            var success = ReactionResult.Success(best, "A reação se completou.");
+            success.matchedAnchors = CollectMatchedAnchors(best, request);
+            return success;
+        }
+
+        static ReactionResult Failure(DefectType defect, ReactionRecipe recipe, string message)
+        {
+            var profile = recipe != null && recipe.failureProfile != null
+                ? recipe.failureProfile.Clone()
+                : new FailureProfile();
+
+            var fallback = FailureProfile.CreateDefault(defect, message);
+
+            profile.defectType = defect;
+            if (profile.anomalyType == AnomalyType.None)
+                profile.anomalyType = fallback.anomalyType;
+            if (profile.cleanupType == CleanupType.None)
+                profile.cleanupType = fallback.cleanupType;
+            if (string.IsNullOrWhiteSpace(profile.failureMessage))
+                profile.failureMessage = fallback.failureMessage;
+            if (!string.IsNullOrWhiteSpace(message))
+                profile.failureMessage = message;
+
+            return ReactionResult.Fail(recipe, profile.failureMessage, profile);
         }
 
         static bool Matches(ReactionRecipe recipe, ReactionRequest request)
@@ -64,6 +90,46 @@ namespace Fulliron.Alchemy
             }
 
             return true;
+        }
+
+        static int CountSatisfied(ReactionRecipe recipe, ReactionRequest request)
+        {
+            if (recipe.requirements == null)
+                return 0;
+
+            int count = 0;
+            for (int i = 0; i < recipe.requirements.Count; i++)
+            {
+                var requirement = recipe.requirements[i];
+                if (requirement == null)
+                    continue;
+
+                Placement placement = FindPlacement(request, requirement.anchorElement);
+                if (placement != null && requirement.Matches(placement.item))
+                    count++;
+            }
+
+            return count;
+        }
+
+        static List<AlchemicalElement> CollectMatchedAnchors(ReactionRecipe recipe, ReactionRequest request)
+        {
+            var anchors = new List<AlchemicalElement>();
+            if (recipe.requirements == null)
+                return anchors;
+
+            for (int i = 0; i < recipe.requirements.Count; i++)
+            {
+                var requirement = recipe.requirements[i];
+                if (requirement == null)
+                    continue;
+
+                Placement placement = FindPlacement(request, requirement.anchorElement);
+                if (placement != null && requirement.Matches(placement.item) && !anchors.Contains(requirement.anchorElement))
+                    anchors.Add(requirement.anchorElement);
+            }
+
+            return anchors;
         }
 
         static Placement FindPlacement(ReactionRequest request, AlchemicalElement element)

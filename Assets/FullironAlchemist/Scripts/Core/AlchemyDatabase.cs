@@ -87,6 +87,9 @@ namespace Fulliron.Alchemy
                         Debug.LogWarning($"[Fulliron] AlchemyDatabase '{name}': componente '{component.name}' sem id.", this);
                     else if (!ids.Add(component.Id))
                         Debug.LogWarning($"[Fulliron] AlchemyDatabase '{name}': id duplicado '{component.Id}'.", this);
+
+                    if (component.ProcessedBy != ProcessType.None && !component.HasLineage)
+                        Debug.LogWarning($"[Fulliron] AlchemyDatabase '{name}': componente processado '{component.name}' sem lineageId.", this);
                 }
             }
 
