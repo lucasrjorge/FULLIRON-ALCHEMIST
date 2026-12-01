@@ -125,15 +125,18 @@ namespace Fulliron.Alchemy
         void SpawnResidue(AlchemicalComponent input, ProcessingOutcome outcome)
         {
             var residue = input != null ? input.DissolutionResidue : null;
+            var spawnPrefab = residue != null && residue.VisualPrefab != null
+                ? residue.VisualPrefab
+                : residueItemPrefab;
 
             int amount = Mathf.Clamp(outcome.residueAmount, 0, maxResidueItems);
-            if (amount <= 0 || residue == null || residueItemPrefab == null || residueSpawn == null)
+            if (amount <= 0 || residue == null || spawnPrefab == null || residueSpawn == null)
                 return;
 
             for (int i = 0; i < amount; i++)
             {
                 var item = Instantiate(
-                    residueItemPrefab,
+                    spawnPrefab,
                     residueSpawn.position + Random.insideUnitSphere * 0.03f,
                     residueSpawn.rotation);
                 item.SetData(residue, ComponentState.Residue);

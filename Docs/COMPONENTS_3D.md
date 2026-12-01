@@ -84,7 +84,7 @@ montage -background '#1b1d21' -fill '#f2f2f2' -font DejaVu-Sans -pointsize 24 \
 - Os FBX entram em `Assets/FullironAlchemist/Art/Components/Models/` em escala 1:1 e com os materiais remapeados para URP Lit.
 - Os materiais ficam em `Assets/FullironAlchemist/Materials/Components/` (`M_*`), com cor base, metálico e rugosidade iguais aos do Blender. O vidro do Orvalho usa URP Lit transparente; o sal permanece opaco para não pagar sorting no Quest.
 - Cada componente tem um prefab em `Assets/FullironAlchemist/Prefabs/Components/Item_<Nome>.prefab`. Eles são variantes do `Item_Base`: mantêm `AlchemicalItem`, `ComponentVisuals`, `Rigidbody` e `XRGrabInteractable`, trocam o visual provisório pelo modelo e usam um `BoxCollider` do tamanho da peça.
-- O `AlchemicalComponent` ganhou o campo **Visual Prefab**. Quando ele está preenchido, `ShelfRow`, `SymbolTable` e `CalcinationStation` usam o modelo específico; quando está vazio, continuam usando o `Item_Base` genérico. Isso cobre também resultados de reação e resíduos no futuro.
+- O `AlchemicalComponent` ganhou o campo **Visual Prefab**. Quando ele está preenchido, `ShelfRow`, `SymbolTable`, `CalcinationStation`, `DissolutionStation` e `SublimationStation` usam o modelo específico; quando está vazio, continuam usando o `Item_Base` genérico. Isso cobre também resultados de reação e resíduos no futuro.
 - Os cinco componentes do protótipo (Enxofre, Mercúrio, Sal, Orvalho e Ferro) e o Ouro estão ligados aos seus prefabs. Prata, Cobre, Estanho e Chumbo já têm prefab, mas ainda não têm `AlchemicalComponent`/resíduos definidos.
 - O tint de estado fica **ligado** em Enxofre, Mercúrio, Sal, Ouro e Ferro; fica **desligado** no Orvalho e nos modelos sem dados, para preservar vidro, cortiça e cobre.
 - A cena `Laboratorium` já foi atualizada: as estantes repõem os modelos novos e os quatro itens de teste da cena também foram trocados.
@@ -99,6 +99,7 @@ Os dois menus são idempotentes e podem ser rodados de novo depois de mudar um m
 ## Próximos passos
 
 - Definir os dados de Prata, Cobre, Estanho e Chumbo (resíduos e tags) antes de usá-los nas receitas.
+- Ligar os estados processados do Enxofre (calcinado, dissolvido, gás, cinza e cristais) a visuais próprios. Hoje só o Enxofre cru usa o modelo; os estados ainda herdam o `Item_Base` genérico.
 - Separar os modelos com várias materiais em renderers distintos para tintar só o corpo principal e manter cristais/inclusões intactos. Hoje o tint atinge o mesh inteiro.
 - Adicionar um **Reflection Probe** no laboratório: os metais PBR ficam escuros nas áreas sem tocha, porque a cena não tem reflexos de ambiente.
 - Revisar a fidelidade do Enxofre e o excesso de brilho do Estanho depois do primeiro teste em VR.
