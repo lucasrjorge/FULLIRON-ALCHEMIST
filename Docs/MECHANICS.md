@@ -10,7 +10,8 @@ Este documento detalha as regras que devem ser implementadas. Os números citado
 - **Processo:** Dissolutio, Calcinatio, Sublimatio.
 - **Progresso/intensidade:** valor normalizado de 0 a 1 usado pelas estações para escolher o resultado.
 - **Âncora:** ponto do template de símbolo onde o jogador desenha o sigilo e posiciona o componente.
-- **Perfil de falha:** dados por receita que definem o que uma reação adversa consome, bloqueia, deixa e causa no jogador.
+- **Perfil de falha:** dados por receita que detalham a consequência de uma reação adversa (duração, limpeza, efeito no jogador).
+- **Tipo de erro (`DefectType`):** categoria que define a consequência da falha (ver §7.4).
 
 ## 2. Identidade do componente
 
@@ -82,6 +83,8 @@ Regras:
 - O resultado é determinístico: mesmos dados + mesmo progresso = mesmo componente.
 - Remover o item ou desligar a fonte pausa/interrompe o processo.
 - O processo não depende de física complexa para decidir o resultado.
+- Todos os estados de todas as bancadas são componentes válidos e permanentes. Superprocessar ou subprocessar **não** causa erro na estação; o erro só dispara **quando o componente é usado na reação** (§7.4).
+- O item guarda um marcador de desvio em relação ao estado-alvo que permite classificar o defeito no uso (base para `Overprocessed`/`Underprocessed`).
 
 ## 4. Estações e regras específicas
 
@@ -232,27 +235,62 @@ ReactionRequirement
    - tags, se exigidas;
    - posição/elemento da âncora.
 4. Se houver mais de uma receita compatível, usar prioridade ou a mais específica.
-5. Se nenhuma receita casar: reação adversa usando o perfil de falha padrão do banco de dados.
+5. Se nenhuma receita casar: classificar o `DefectType` (prioridade de §7.4) e aplicar a consequência correspondente pelo `FailureProfile` da receita mais próxima ou padrão.
 6. Se casar: sucesso, consumir componentes conforme a receita, gerar resultado e registrar no Grimório.
 
-### 7.4 Perfil de falha (por receita)
+### 7.4 Falha por tipo de erro
+
+A categoria da falha vem do **tipo de erro** detectado na resolução. A receita ajusta parâmetros da consequência, mas não escolhe a categoria.
 
 ```text
-FailureProfile
+DefectType
+  None
+  Overprocessed      // componente acima do estado-alvo
+  Underprocessed     // componente abaixo do estado-alvo
+  WrongComponent     // componente/química errada
+  WrongPlacement     // componentes certos nas âncoras erradas
+  WrongOrder         // ordem de processos errada
+  BadTiming          // condução/timing inadequado (cai em sub/super)
+
+FailureProfile        // detalha a consequência de um DefectType para a receita
+  DefectType defectType
   bool consumeComponents
   BlockTarget blockTarget          // None, Table, Area, Lab
   float blockDuration
-  CleanupType cleanupType          // None, PhysicalMess, Extinguish, BanishSigil, StabilizeDistortion
-  AnomalyType anomalyType          // None, RoomDistortion, Creature, UnstableSigil
+  CleanupType cleanupType          // None, WaterBucket, CorrectionPapyrus, WandBlast, TableCleanup
+  AnomalyType anomalyType          // None, Fire, GravityInversion, Golem
   PlayerEffectFlags playerEffect   // None, VignetteBlur, ColorHallucination
   float playerEffectDuration
   bool recordInGrimoire
 ```
 
-- O perfil é específico por receita; a falha é sempre registrada no Grimório quando `recordInGrimoire` for verdadeiro.
-- No protótipo, a única anomalia é `RoomDistortion`: objetos flutuam, podem ser movidos, o efeito some após um tempo e não bloqueia nada.
-- Outros erros podem bloquear a mesa/área; o bloqueio é definido pelo perfil.
-- O consumo de componentes também é definido pelo perfil; não é uma regra global.
+Mapeamento padrão (configurável):
+
+| DefectType | Anomalia | Correção |
+|---|---|---|
+| `Overprocessed` | `Fire` | `WaterBucket`: jogador enche o balde e joga no fogo. |
+| `Underprocessed` | `GravityInversion`: só objetos do cenário flutuam; o jogador não é afetado. | `CorrectionPapyrus`: pegar o papiro na parede e conjurar o gesto perto dele. |
+| `WrongComponent` | `Golem`: criatura simples que bagunça objetos, não ataca o jogador. | `WandBlast`: Arma Varinha (pistola com ponta de varinha, magia rosa). |
+| `WrongPlacement` | Efeito similar e errado definido pela receita (ex.: árvore que pega fogo). | `TableCleanup`: tomar medidas e limpar a mesa. |
+| `WrongOrder` | Gera componente novo; ao usar, dispara a falha do componente resultante. | Depende do defeito gerado. |
+| `BadTiming` | Resolve como `Underprocessed` ou `Overprocessed`. | Idem. |
+
+Regras:
+
+- Superprocessar/subprocessar **na estação** apenas gera outro componente permanente; o erro dispara no **uso na reação**.
+- Prioridade quando há mais de um defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`. Configurável em dados.
+- O `FailureProfile` por receita detalha a consequência (duração, quais objetos flutuam, limpeza específica, efeito no jogador); a categoria vem do `DefectType`.
+- A falha é registrada no Grimório quando `recordInGrimoire` for verdadeiro.
+- Nenhuma falha causa dano, morte ou respawn do jogador.
+
+### 7.5 Grimório: regras de revelação
+
+- Cada página de receita mostra sempre o **resultado final** (objetivo), mesmo antes de qualquer descoberta.
+- Quando o jogador **descobre um componente** que participa da receita, ele é revelado nas páginas das reações que o usam.
+- A **posição (âncora/elemento)** de um componente é revelada apenas quando o jogador **executa a reação** e acerta aquela âncora.
+- Atualizações de posição ocorrem **somente na execução da reação**; nada é revelado em tempo real durante o posicionamento.
+- Receita completa = resultado + todos os componentes + todas as posições descobertos.
+- Falhas e resultados inesperados são registrados como notas/descobertas.
 
 ## 8. Grimório
 
@@ -261,12 +299,15 @@ FailureProfile
 - `GrimoireState` guarda:
   - receitas descobertas;
   - componentes descobertos/confeccionáveis;
+  - posições (âncoras) reveladas por receita;
   - tentativas falhas e notas.
 - Páginas de receita existem desde o início no estado **incompleto**:
-  - resultado final visível;
-  - alguns componentes visíveis;
-  - processos, tempos, símbolo e sigilos ocultos.
-- Sucesso completa a página com resultado, componentes e símbolo descoberto.
+  - resultado final sempre visível;
+  - componentes revelados à medida que são descobertos;
+  - posições reveladas apenas ao executar e acertar a âncora;
+  - processos, tempos, símbolo e sigilos descobertos pelo jogador.
+- As regras de revelação detalhadas estão em §7.5.
+- Sucesso completo revela resultado, todos os componentes e todas as posições.
 - Falha registra a tentativa, os componentes usados e o resultado adverso.
 - Páginas de componente mostram como confeccionar aquele componente (processo + faixa) quando descoberto.
 - Persistência do protótipo: JSON em `PlayerPrefs` com chave versionada.
@@ -295,6 +336,14 @@ FailureProfile
 - Não usar inversão de controles ou efeitos que causem desorientação forte.
 - Sem dano, morte ou respawn.
 - Efeitos podem ser aplicados por perfis de falha de reação ou por eventos de estação.
+
+### 10.1 Anomalias e ferramentas de correção
+
+- `Fire` (`Overprocessed`): o fogo se espalha pela bancada; o jogador enche um balde d'água e joga no fogo.
+- `GravityInversion` (`Underprocessed`): **somente objetos do cenário flutuam**; o jogador não é afetado. Corrigido com o Papiro de Correção + gesto de conjurar.
+- `Golem` (`WrongComponent`): criatura simples que bagunça objetos; não ataca o jogador. Destruída pela Arma Varinha (magia rosa).
+- `WrongPlacement`: efeito similar e errado por receita (ex.: árvore que pega fogo); o jogador toma medidas e limpa a mesa.
+- Nenhuma anomalia causa dano ao jogador.
 
 ## 11. Números iniciais sugeridos (placeholders)
 

@@ -326,3 +326,58 @@ Os significados dos primários são lore/descrição por enquanto. Eles não ent
 4. Os componentes processados também terão resíduos próprios quando passarem por novos processos?
 5. A ordem das operações e o histórico de processos serão exigidos nas receitas demo ou ficam para depois?
 6. O comportamento exato do dwell da Dissolutio (tempo por estado, extração automática) e da manutenção da chama da Calcinatio (decaimento, faixa de potência, tempo) precisa de números de protótipo.
+
+## 8. Pivot para o jogo completo (decisões novas)
+
+Estas decisões encerram o foco no protótipo e valem para o **jogo completo**. Onde esta seção conflitar com seções anteriores, ela prevalece.
+
+### 8.1 Falha por tipo de erro
+
+A consequência de uma reação é definida pelo **tipo de erro** (`DefectType`), não apenas por receita. A receita pode detalhar parâmetros (duração, limpeza, efeito no jogador), mas a **categoria** da consequência vem do tipo de erro.
+
+| DefectType | Gatilho | Consequência | Correção |
+|---|---|---|---|
+| `Overprocessed` | Componente usado além do estado-alvo (superdissolvido, supercalcinado, cinza, gás além do pedido). | Reação explode e o laboratório pega fogo. | Encher um balde d'água e jogar no fogo. |
+| `Underprocessed` | Componente usado abaixo do estado-alvo (cru, incompleto, gás fraco quando exigia mais). | Reação falha; gravidade invertida: **apenas objetos do cenário flutuam**, o jogador não. | Pegar um Papiro de Correção na parede e conjurar o gesto perto dele. |
+| `WrongComponent` | Componente/química errada em uma âncora. | Reação adversa gera um **golem** que bagunça o laboratório. | Arma Varinha: formato de pistola com ponta de varinha, dispara magia rosa, destrói o golem. |
+| `WrongPlacement` | Componentes certos nas âncoras erradas. | Efeito parecido, porém errado, definido pela receita (ex.: árvore aparece e depois pega fogo). | Tomar medidas e limpar a reação na mesa (ex.: apagar o fogo). |
+| `WrongOrder` | Ordem de processos errada. | Componente novo e permanente; ao ser usado na reação que esperava o certo, dispara falha adversa. | Depende da consequência gerada. |
+| `BadTiming` | Interrupção/tempo inadequado na condução do processo. | O componente resultante cai em estado sub/superprocessado; ao ser usado, dispara `Underprocessed`/`Overprocessed`. | Idem. |
+
+Regras:
+
+- **Superprocessar na estação continua criando um componente novo e permanente** (como todos os outros estados de todas as bancadas). O erro só dispara **quando esse componente é usado na reação**.
+- Subprocessar na estação também cria componente novo; o erro dispara no uso na reação.
+- Prioridade quando há mais de um defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`. Default configurável em dados.
+- O `FailureProfile` por receita deixa de definir a categoria; passa a detalhar a consequência (duração, quais objetos flutuam, limpeza específica, efeito no jogador).
+- O registro no Grimório continua global.
+
+### 8.2 Gravidade invertida
+
+- **Somente objetos do cenário** flutuam. O jogador não é afetado.
+- Compatível com a regra de conforto (sem desorientação forte).
+- É corrigida pelo Papiro de Correção.
+
+### 8.3 Golem e Arma Varinha
+
+- O golem é uma criatura simples que bagunça objetos; não ataca o jogador.
+- A Arma Varinha é uma pistola com ponta de varinha que dispara magia rosa; não é arma de fogo real, é ferramenta mágica de contenção.
+- Sem dano, morte ou respawn do jogador.
+
+### 8.4 Jogo completo
+
+- O alvo passa a ser o **jogo completo com os 10 primários**; o subconjunto de 5 do protótipo fica obsoleto.
+- A primeira cadeia concreta é a reação **Árvore**.
+
+### 8.5 Convenção de âncoras
+
+- O parêntese após o componente é a **âncora/elemento**: `Componente (Elemento)` = o componente vai na âncora daquele elemento.
+- Componente sem parêntese usa a âncora restante. Na reação Árvore: Sal (Ignis), Mercúrio (Terra), Orvalho cristalizado (Aqua) e Prata filtrada (Aer).
+
+### 8.6 Grimório: revelação
+
+- Cada página de receita mostra sempre o **resultado final** (objetivo).
+- Quando o jogador **descobre um componente** que faz parte da receita, ele é revelado nas páginas das reações que o usam.
+- A **posição (âncora/elemento)** de um componente é revelada só quando o jogador **executa a reação** e acerta aquela âncora.
+- Atualizações de posição acontecem **apenas na execução da reação**; não em tempo real durante o posicionamento.
+- Receita completa = resultado + todos os componentes + todas as posições descobertos.
