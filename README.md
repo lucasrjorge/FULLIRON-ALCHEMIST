@@ -53,7 +53,8 @@ Leia nesta ordem:
 7. [`Docs/PHASE_0_1_GUIDE.md`](Docs/PHASE_0_1_GUIDE.md) — guia de montagem da primeira fatia (Fase 0 + Fase 1).
 8. [`Docs/HEX_ROOM.md`](Docs/HEX_ROOM.md) — sala hexagonal, assets usados, materiais URP e layout do laboratório.
 9. [`Docs/COMPONENTS_3D.md`](Docs/COMPONENTS_3D.md) — modelos low-poly dos 10 componentes primários, fontes no Blender e exportação FBX.
-10. [`Docs/MCP_SETUP.md`](Docs/MCP_SETUP.md) — conexão do OpenCode com Unity e Blender via MCP.
+10. [`Docs/SALA_DE_ALQUIMIA.md`](Docs/SALA_DE_ALQUIMIA.md) — rascunho octogonal do cenário com cel-shading, dimensões, layout A–H e arquivos do Blender.
+11. [`Docs/MCP_SETUP.md`](Docs/MCP_SETUP.md) — conexão do OpenCode com Unity e Blender via MCP.
 
 ## Estrutura do repositório
 
@@ -61,12 +62,14 @@ Leia nesta ordem:
 Assets/
   Scenes/
     BasicScene.unity          # cena base com XR Origin, manager e chão
+    Laboratorium.unity        # cena jogável atual, sala hexagonal com estações
+    SalaDeAlquimia.unity      # cena da nova sala octogonal, ainda sem estações
     SampleScene.unity         # tutorial original do template; não alterar
   Samples/                    # amostras dos pacotes XR; não alterar sem pedido
   VRTemplateAssets/           # assets do template; reutilizar com cuidado
   XR/ XRI/                    # configurações de XR e XR Interaction Toolkit
   FullironAlchemist/          # scripts, editor, dados, prefabs, materiais e cena do projeto
-Blender/                      # cena-fonte e script dos modelos dos componentes
+Blender/                      # cenas-fonte e scripts dos componentes e da Sala de Alquimia
 Docs/                         # documentação de design, mecânicas e arquitetura
 Packages/                     # manifesto de pacotes Unity
 ProjectSettings/              # configurações do projeto

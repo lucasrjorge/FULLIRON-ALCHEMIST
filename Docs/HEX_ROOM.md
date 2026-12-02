@@ -2,6 +2,8 @@
 
 Este documento descreve a primeira passada da sala definitiva do laboratório, construída com os kits baixados para o projeto.
 
+> **Atualização:** a Unity ainda usa esta sala hexagonal na cena jogável `Laboratorium.unity`, mas o novo alvo é a **sala octogonal** em `Blender/SalaDeAlquimia.blend`, documentada em [`SALA_DE_ALQUIMIA.md`](SALA_DE_ALQUIMIA.md). Ela já tem a cena própria `Assets/Scenes/SalaDeAlquimia.unity`, ainda sem estações; a cena jogável principal continua sendo a hexagonal até as estações serem reposicionadas.
+
 ## Pré-requisito: arquivos de asset
 
 Os modelos, texturas e imagens baixados estão versionados com **Git LFS**. Em um clone sem `git lfs pull`, os arquivos ficam como ponteiros de texto e a Unity importa modelos vazios e texturas corrompidas. Antes de abrir a cena:
