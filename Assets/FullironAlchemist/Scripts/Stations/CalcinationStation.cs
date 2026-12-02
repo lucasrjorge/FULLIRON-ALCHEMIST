@@ -9,12 +9,14 @@ namespace Fulliron.Alchemy
         [SerializeField] AlchemyDatabase database;
         [SerializeField] ItemSocket itemSocket;
         [SerializeField] SimpleButton pumpButton;
+        [SerializeField] PumpHandle pumpHandle;
         [SerializeField] SimpleButton sealButton;
         [SerializeField] GaugeBar heatGauge;
         [SerializeField] TMP_Text statusText;
         [SerializeField] Light fireLight;
         [SerializeField] Transform residueSpawn;
         [SerializeField] AlchemicalItem residueItemPrefab;
+        [SerializeField] StationAlert alert;
         [SerializeField] GrimoireManager grimoire;
 
         [Header("Ajustes")]
@@ -41,6 +43,8 @@ namespace Fulliron.Alchemy
 
             if (pumpButton != null)
                 pumpButton.OnPressed.AddListener(AddHeat);
+            if (pumpHandle != null)
+                pumpHandle.OnPumped.AddListener(AddHeat);
             if (sealButton != null)
                 sealButton.OnPressed.AddListener(Seal);
 
@@ -51,6 +55,8 @@ namespace Fulliron.Alchemy
         {
             if (pumpButton != null)
                 pumpButton.OnPressed.RemoveListener(AddHeat);
+            if (pumpHandle != null)
+                pumpHandle.OnPumped.RemoveListener(AddHeat);
             if (sealButton != null)
                 sealButton.OnPressed.RemoveListener(Seal);
         }
@@ -163,12 +169,24 @@ namespace Fulliron.Alchemy
             SetStatus((automatic ? "Passou do ponto: " : "Selado: ") + outcome.output.DisplayName + ". Retire o componente.");
         }
 
+        public void ResetStation()
+        {
+            tracked = null;
+            finished = false;
+            exposure = 0f;
+            heat = 0f;
+            alert?.SetLevel(0f);
+            UpdateVisuals();
+        }
+
         void UpdateVisuals()
         {
             float normalized = NormalizedHeat;
 
             if (heatGauge != null)
                 heatGauge.SetValue(normalized, $"Calor {heat:0}\n{StageName()}");
+
+            alert?.SetLevel(exposure);
 
             if (fireLight != null)
             {

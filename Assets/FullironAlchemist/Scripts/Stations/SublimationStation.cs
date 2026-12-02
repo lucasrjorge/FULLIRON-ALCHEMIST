@@ -17,6 +17,7 @@ namespace Fulliron.Alchemy
         [SerializeField] AlchemicalItem outputItemPrefab;
         [SerializeField] Renderer vaporRenderer;
         [SerializeField] Light vaporLight;
+        [SerializeField] StationAlert alert;
         [SerializeField] GrimoireManager grimoire;
 
         [Header("Ajustes")]
@@ -101,7 +102,7 @@ namespace Fulliron.Alchemy
         public void ExtractGas()
         {
             var outcome = CurrentOutcome;
-            if (!CanOutput(outcome) || outcome.output == null)
+            if (outcome == null || outcome.output == null)
             {
                 SetStatus("Nada para extrair ainda.");
                 return;
@@ -122,7 +123,7 @@ namespace Fulliron.Alchemy
         public void Crystallize()
         {
             var outcome = CurrentOutcome;
-            if (!CanOutput(outcome) || outcome.crystalOutput == null)
+            if (outcome == null || outcome.crystalOutput == null)
             {
                 SetStatus("Não há gás para cristalizar.");
                 return;
@@ -157,8 +158,22 @@ namespace Fulliron.Alchemy
             item.SetData(component, state);
         }
 
+        public void ResetStation()
+        {
+            tracked = null;
+            exposure = 0f;
+            gasExtracted = false;
+            crystallized = false;
+            heaterToggle?.SetState(false);
+            fanToggle?.SetState(false);
+            alert?.SetLevel(0f);
+            UpdateVisuals(null);
+        }
+
         void UpdateVisuals(ProcessingOutcome outcome)
         {
+            alert?.SetLevel(exposure);
+
             if (vaporRenderer != null)
             {
                 var color = outcome != null && outcome.output != null ? outcome.output.Tint : Color.clear;

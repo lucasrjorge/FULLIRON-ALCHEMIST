@@ -18,6 +18,9 @@ MonoBehaviour:
   primary: 0
   defaultState: 5
   tags: 9
+  lineageId: sulfur_calcinatio
+  processStage: 2
+  processedBy: 2
   dissolutionResidue: {fileID: 0}
   calcinationResidueWeak: {fileID: 0}
   calcinationResidueStrong: {fileID: 0}

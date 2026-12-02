@@ -16,6 +16,7 @@ namespace Fulliron.Alchemy
         [SerializeField] Transform residueSpawn;
         [SerializeField] AlchemicalItem residueItemPrefab;
         [SerializeField] Transform extractedSpawn;
+        [SerializeField] StationAlert alert;
         [SerializeField] GrimoireManager grimoire;
 
         [Header("Ajustes")]
@@ -165,10 +166,24 @@ namespace Fulliron.Alchemy
             }
         }
 
+        public void ResetStation()
+        {
+            tracked = null;
+            finished = false;
+            dwellTimer = 0f;
+            dwellProgress = 0f;
+            if (crank != null)
+                crank.ResetCrank();
+            alert?.SetLevel(0f);
+            UpdateVisuals(0f);
+        }
+
         void UpdateVisuals(float progress)
         {
             if (gauge != null)
                 gauge.SetValue(progress, $"Dissolutio {progress * 100f:0}%");
+
+            alert?.SetLevel(progress);
 
             if (statusText == null)
                 return;

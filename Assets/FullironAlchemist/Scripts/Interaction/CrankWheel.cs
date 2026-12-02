@@ -20,9 +20,11 @@ namespace Fulliron.Alchemy
         [SerializeField] UnityEvent<float> onProgress = new UnityEvent<float>();
 
         XRGrabInteractable grab;
+        IXRSelectInteractor interactor;
         Transform hand;
         Vector3 previousDirection;
         bool tracking;
+        float nextHapticTime;
 
         public float NetDegrees { get; private set; }
         public float Progress01 => Mathf.Clamp01(Mathf.Abs(NetDegrees) / degreesForFullTurn);
@@ -58,11 +60,13 @@ namespace Fulliron.Alchemy
             }
 
             hand = null;
+            interactor = null;
             tracking = false;
         }
 
         void OnSelectEntered(SelectEnterEventArgs args)
         {
+            interactor = args.interactorObject;
             hand = args.interactorObject.transform;
             BeginTracking();
         }
@@ -70,6 +74,7 @@ namespace Fulliron.Alchemy
         void OnSelectExited(SelectExitEventArgs args)
         {
             hand = null;
+            interactor = null;
             tracking = false;
         }
 
@@ -120,6 +125,13 @@ namespace Fulliron.Alchemy
             onCranked.Invoke();
             onProgress.Invoke(Progress01);
             Cranked?.Invoke(Progress01);
+
+            if (Time.time >= nextHapticTime)
+            {
+                float strength = Mathf.Clamp01(Mathf.Abs(delta) / 10f) * 0.3f;
+                HapticFeedback.Pulse(interactor, strength, 0.02f);
+                nextHapticTime = Time.time + 0.05f;
+            }
         }
 
         public void ResetCrank()

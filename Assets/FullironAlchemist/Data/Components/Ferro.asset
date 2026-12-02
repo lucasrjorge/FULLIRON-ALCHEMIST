@@ -18,6 +18,9 @@ MonoBehaviour:
   primary: 1
   defaultState: 0
   tags: 8
+  lineageId: 
+  processStage: 0
+  processedBy: 0
   dissolutionResidue: {fileID: 11400000, guid: 6a9402b7fc3a3ce4daa2f843336fb8e3, type: 2}
   calcinationResidueWeak: {fileID: 11400000, guid: 56ea94172bedf704a97b407c2c34e4eb, type: 2}
   calcinationResidueStrong: {fileID: 11400000, guid: b74fd516c2a042047ae3b8901c1b7fe0, type: 2}

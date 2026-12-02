@@ -13,6 +13,12 @@ namespace Fulliron.Alchemy
             ApplyVisual();
         }
 
+        public void ResetBucket()
+        {
+            IsFull = false;
+            ApplyVisual();
+        }
+
         public void Fill()
         {
             if (IsFull)

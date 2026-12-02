@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89d63b467bba1d248a2195571547a1c8, type: 3}
+  m_Name: Chumbo
+  m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
+  id: lead
+  displayName: Chumbo
+  description: "\xC9 o metal pesado, denso e associado ao tempo."
+  primary: 1
+  defaultState: 0
+  tags: 2
+  lineageId: 
+  processStage: 0
+  processedBy: 0
+  dissolutionResidue: {fileID: 11400000, guid: 257dd7b0429ce3a4c9a19514b6b8d1ae, type: 2}
+  calcinationResidueWeak: {fileID: 11400000, guid: 163db26fed9ac204d9d10308efa42a97, type: 2}
+  calcinationResidueStrong: {fileID: 11400000, guid: f25811dbecacc43409ff414e9c05984a, type: 2}
+  color: {r: 0.43137255, g: 0.43137255, b: 0.47058824, a: 1}
+  emissionColor: {r: 0, g: 0, b: 0, a: 1}
+  emissionIntensity: 0

@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 118d64e52456f9b4489076cf239c7617, type: 3}
+  m_Name: Profile_Sublimatio_iron
+  m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.ProcessingProfile
+  input: {fileID: 11400000, guid: 2af3085bbf46b174ca0ecb5c6cfe50bc, type: 2}
+  anyInputState: 1
+  inputState: 0
+  process: 3
+  outcomes:
+  - minProgress: 0
+    maxProgress: 0.33
+    output: {fileID: 11400000, guid: acbb25294809e564d87459dddb5dfacd, type: 2}
+    outputState: 7
+    residueAmount: 0
+    crystalOutput: {fileID: 11400000, guid: 6c66d141d41943e4fbc7e1718dc051a0, type: 2}
+    crystalState: 10
+    message: "G\xE1s fraco."
+  - minProgress: 0.33
+    maxProgress: 0.66
+    output: {fileID: 11400000, guid: fd6d1fa388172a7469dd4ac8985f0981, type: 2}
+    outputState: 8
+    residueAmount: 0
+    crystalOutput: {fileID: 11400000, guid: 01497167c45a1d6418aaff3047870d92, type: 2}
+    crystalState: 10
+    message: "G\xE1s est\xE1vel."
+  - minProgress: 0.66
+    maxProgress: 1
+    output: {fileID: 11400000, guid: c906c09c864fb8844be0ed1e4267008c, type: 2}
+    outputState: 9
+    residueAmount: 0
+    crystalOutput: {fileID: 11400000, guid: 1e4fd10ce27a9ef49a01eabdfa694235, type: 2}
+    crystalState: 10
+    message: "G\xE1s inst\xE1vel."
+  interruptOutcome:
+    minProgress: 0
+    maxProgress: 1
+    output: {fileID: 0}
+    outputState: 0
+    residueAmount: 1
+    crystalOutput: {fileID: 0}
+    crystalState: 10
+    message: 

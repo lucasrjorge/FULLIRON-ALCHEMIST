@@ -8,6 +8,8 @@ namespace Fulliron.Alchemy
     {
         public AlchemicalElement anchorElement;
         public AlchemicalComponent exactComponent;
+        [Tooltip("ID do componente exigido (para componentes procedurais sem asset).")]
+        public string requiredComponentId;
         public bool ignoreComponent;
         public bool requireState;
         public ComponentState requiredState = ComponentState.Raw;
@@ -21,8 +23,6 @@ namespace Fulliron.Alchemy
         public int requiredMinStage = -1;
         [Tooltip("Estágio máximo aceito. -1 usa o estágio do exactComponent.")]
         public int requiredMaxStage = -1;
-        [Tooltip("Ordem de processos esperada para detectar WrongOrder (fase posterior).")]
-        public ProcessType[] expectedProcessOrder;
 
         public string ResolveLineageId()
         {
@@ -50,8 +50,18 @@ namespace Fulliron.Alchemy
             if (item == null || item.Component == null)
                 return false;
 
-            if (!ignoreComponent && exactComponent != null && item.Component != exactComponent)
-                return false;
+            if (!ignoreComponent)
+            {
+                if (!string.IsNullOrEmpty(requiredComponentId))
+                {
+                    if (item.Component == null || item.Component.Id != requiredComponentId)
+                        return false;
+                }
+                else if (exactComponent != null && !SameComponent(item.Component, exactComponent))
+                {
+                    return false;
+                }
+            }
 
             if (requireState && item.State != requiredState)
                 return false;
@@ -70,6 +80,17 @@ namespace Fulliron.Alchemy
             }
 
             return true;
+        }
+
+        static bool SameComponent(AlchemicalComponent a, AlchemicalComponent b)
+        {
+            if (a == null || b == null)
+                return a == b;
+
+            if (string.IsNullOrEmpty(a.Id) || string.IsNullOrEmpty(b.Id))
+                return a == b;
+
+            return a.Id == b.Id;
         }
     }
 }

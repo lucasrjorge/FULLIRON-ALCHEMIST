@@ -8,7 +8,7 @@ Chegar a um jogo VR standalone (Quest/OpenXR) com:
 
 - 10 componentes primários físicos;
 - 3 processos (Dissolutio, Calcinatio, Sublimatio) + resíduos (Terra);
-- símbolo desenhado à mão livre + sigilos + gesto de conjurar;
+- símbolo desenhado à mão livre conectando as âncoras + gesto de conjurar;
 - reações resolvidas por componente/estado/tags/âncora;
 - falha por `DefectType` com ferramentas de correção;
 - Grimório com revelação progressiva e persistência;
@@ -43,7 +43,7 @@ Existe hoje em `Assets/FullironAlchemist/`:
 | Symbols | — | Todo o subsistema (captura, templates, validador, gesto) |
 | Reactions | `ReactionRequest`, `ReactionRequirement`, `ReactionRecipe`, `ReactionResolver`, `ReactionResult`, `FailureProfile`, `SymbolTable` | Classificador de `DefectType`, aplicação de consequências, revelação por âncora |
 | Grimoire | `GrimoireManager`, `GrimoireBoard` | Revelação de posição por execução, páginas de componente, notas de falha |
-| Hazards | — | Fogo+balde, gravidade+papiro, golem+varinha, limpeza de posição |
+| Hazards | — | Fogo+balde, gravidade+papiro (desenho rápido), golem+vitrine/martelo+varinha, limpeza de posição |
 | Editor | `PrototypeBuilder`, `AssetProbe` | Builder do laboratório completo e dados do jogo |
 | Data | Componentes/perfis/receitas demo | 10 primários, matriz de processos, receita Árvore |
 
@@ -54,10 +54,9 @@ Existe hoje em `Assets/FullironAlchemist/`:
 Enums:
 
 ```csharp
-public enum DefectType { None, Overprocessed, Underprocessed, WrongComponent, WrongPlacement, WrongOrder, BadTiming }
+public enum DefectType { None, Overprocessed, Underprocessed, WrongComponent, WrongPlacement }
 public enum CleanupType { None, WaterBucket, CorrectionPapyrus, WandBlast, TableCleanup }
 public enum AnomalyType { None, Fire, GravityInversion, Golem }
-public enum BlockTarget { None, Table, Area, Lab }
 [Flags] public enum PlayerEffectFlags { None = 0, VignetteBlur = 1, ColorHallucination = 2 }
 ```
 
@@ -84,15 +83,12 @@ requiredTags, matchAllTags
 requiredLineageId         // opcional: permite classificar over/under
 requiredMinStage          // opcional: piso de processamento
 requiredMaxStage          // opcional: teto (para detectar superprocessado)
-expectedProcessOrder      // opcional (WrongOrder)
 ```
 
 `FailureProfile` (substituir o conteúdo atual):
 
 ```text
 DefectType defectType
-bool consumeComponents
-BlockTarget blockTarget; float blockDuration
 CleanupType cleanupType; AnomalyType anomalyType
 PlayerEffectFlags playerEffect; float playerEffectDuration
 bool recordInGrimoire; string failureMessage
@@ -153,7 +149,7 @@ FULLIRON_Lab
 
 - Todo item tem `component`, `state`, `tags`, `history`.
 - Processar **nunca edita** o componente: produz novo componente/estado/tag permanente.
-- `history` registra processo, intensidade, duração e id de saída (base para `WrongOrder`/`BadTiming`).
+- `history` registra processo, intensidade, duração e id de saída (para depuração).
 - `lineageId` + `processStage` permitem classificar `Overprocessed`/`Underprocessed` no uso.
 - Nomes só no hover/seleção; somem em sockets.
 
@@ -195,13 +191,13 @@ FULLIRON_Lab
 - `HoverLabel`/`ItemLabel`: nome só no hover; esconde em socket.
 - Componentes processados ficam onde o jogador deixar.
 
-### 5.4 Símbolo, sigilos e validação
+### 5.4 Símbolo e validação
 
 - `SymbolDrawingSurface`: captura traços com gatilho; pontos no espaço local; `LineRenderer`; `Clear()`.
 - `StrokeCapture`/`SymbolCapture`: traços normalizados, bbox, métricas, `Texture2D` renderizada (para LAYA).
-- `SigilTemplate`: 4 sigilos clássicos (Aqua/Ignis/Terra/Aer).
-- `SymbolTemplate`: âncoras, elementos por âncora, símbolo principal, tolerâncias.
-- `GeometricSymbolValidator`: classifica traços pequenos como sigilos, associa à âncora, valida elemento/posição, remove sigilos e compara o principal com alta tolerância; retorna motivo.
+- `SymbolTemplate`: âncoras, elementos por âncora, tolerâncias e `referenceImage` para o LAYA.
+- As âncoras são posições físicas e **não são desenhadas**; o jogador desenha apenas o símbolo que conecta todas elas.
+- `GeometricSymbolValidator`: exige conexão de todas as âncoras dentro da tolerância e comprimento mínimo; retorna motivo.
 - `ISymbolValidator` permite trocar por `LayaSymbolValidator` (stub que retorna o geométrico por enquanto).
 - `CastGestureDetector`: proximidade/orientação dos controles + dwell + cooldown; só na `CastZone`.
 - `SymbolTable.Cast()`: valida desenho → coleta sockets → request → resolver → executa → Grimório.
@@ -218,7 +214,7 @@ Classificação por âncora (lógica pura):
    - `item.processStage > requiredMaxStage` → `Overprocessed`.
 3. Senão → `WrongComponent`.
 4. Se todas as exigências existem mas em âncoras trocadas → `WrongPlacement`.
-5. `WrongOrder`/`BadTiming` derivam de `history` quando a receita declara ordem/tempo (fase posterior).
+5. Ordem errada de processos gera outro componente; no uso, cai em `WrongComponent`.
 
 Agregação: se houver receita que casa → sucesso. Se não:
 - Prioridade de defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`.
@@ -302,7 +298,7 @@ Cada fase é compilável e testável isoladamente. Não avançar sem o gate.
 
 **Entregar:** `SymbolDrawingSurface`, `StrokeCapture`, `SymbolCapture`, `SigilTemplate`, `SymbolTemplate`, `ISymbolValidator`, `GeometricSymbolValidator`, `CastGestureDetector`, `LayaSymbolValidator` stub; integração em `SymbolTable`.
 
-**Gate:** desenho válido/inválido; sigilo faltando/âncora errada; gesto só na zona; fizzle não consome.
+**Gate:** desenho válido/inválido; símbolo que não conecta uma âncora; desenho curto; gesto só na zona; fizzle não consome.
 
 ### Fase 7 — Reação e classificação de defeito
 
@@ -349,7 +345,7 @@ Cada fase é compilável e testável isoladamente. Não avançar sem o gate.
 | Prioridade de defeito | Lógica pura |
 | Matriz gás/cristal origem+estado | Lógica pura |
 | Resolução de receita exata e por tags | Lógica pura |
-| Validação de símbolo (válido, inválido, sigilo errado) | Geométrica |
+| Validação de símbolo (válido, inválido, âncora não conectada) | Geométrica |
 | Revelação de componente e posição no Grimório | Estado/save |
 | Ciclo completo de falha e correção | Play Mode |
 | Pausa/extração/interrupção das estações | Play Mode |
@@ -363,7 +359,7 @@ Quando o volume justificar, adicionar assembly definitions `Fulliron.Alchemy.Run
 2. **Números de processo:** faixas de dwell/decaimento/tempo são placeholders até as cadeias fecharem.
 3. **Tags finais:** conjunto provisório (`Heat`, `Cold`, `Moist`, `Dry`, `Volatile`, `Pure`, `Corrosive`).
 4. **Âncoras móveis:** protótipo fixo nos pontos cardeais; se o jogo completo exigir âncoras por template, o `SymbolTemplate` já suporta.
-5. **`WrongOrder`/`BadTiming`:** exigem `ProcessHistory` completo; implementar depois de over/under funcionarem.
+5. **Ordem errada:** não é tipo próprio; produz componente errado e, no uso, dispara `WrongComponent`.
 6. **Comportamento do golem:** profundidade (vaguear/empurrar/perseguir) a calibrar; sem atacar o jogador.
 7. **Propagação do fogo:** regras de alastramento e área a calibrar.
 8. **LAYA:** pipeline/runtime no Quest em aberto; interface pronta.
@@ -372,7 +368,7 @@ Quando o volume justificar, adicionar assembly definitions `Fulliron.Alchemy.Run
 
 - 10 primários e 3 estações funcionando em tempo real, com todos os estados permanentes.
 - Símbolo desenhado, validado no gesto e resolvido de forma determinística.
-- Falha por `DefectType` com correção física (balde, papiro, varinha, limpeza).
+- Falha por `DefectType` com correção física (balde, papiro com desenho rápido, vitrine+martelo+varinha, limpeza).
 - Grimório revela resultado, componentes e posições conforme as regras.
 - Reação Árvore completa; demais reações plugáveis por dados.
 - Laboratório completo, resetável, confortável e rodando no Quest sem erros de Console.

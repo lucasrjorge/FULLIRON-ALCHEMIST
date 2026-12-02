@@ -24,6 +24,9 @@ MonoBehaviour:
     requiredState: 4
     requiredTags: 0
     matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
   - anchorElement: 3
     exactComponent: {fileID: 11400000, guid: 47b4ecfe775799244823bb3b2453edfe, type: 2}
     ignoreComponent: 0
@@ -31,6 +34,9 @@ MonoBehaviour:
     requiredState: 0
     requiredTags: 0
     matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
   - anchorElement: 1
     exactComponent: {fileID: 11400000, guid: 166c7e5c11c4c5d4fa52bc77529f3e83, type: 2}
     ignoreComponent: 0
@@ -38,11 +44,18 @@ MonoBehaviour:
     requiredState: 0
     requiredTags: 0
     matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
   result: {fileID: 11400000, guid: a606e8bc06552de4ab9153a17342bda4, type: 2}
   resultState: 10
   consumeComponents: 1
   failureProfile:
-    consumeComponents: 0
+    defectType: 0
+    cleanupType: 0
+    anomalyType: 0
+    playerEffect: 0
+    playerEffectDuration: 0
     recordInGrimoire: 1
     failureMessage: "Os componentes n\xE3o se combinaram."
   priority: 0

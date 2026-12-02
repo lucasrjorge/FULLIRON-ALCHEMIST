@@ -41,6 +41,7 @@ Assets/FullironAlchemist/
       ProcessingProfile.cs
       ProcessingOutcome.cs
       AlchemyDatabase.cs
+      ComponentNameTable.cs
       AlchemyEvents.cs
       PrototypeLog.cs
     Interaction/
@@ -67,7 +68,6 @@ Assets/FullironAlchemist/
       SymbolDrawingSurface.cs
       StrokeCapture.cs
       SymbolCapture.cs
-      SigilTemplate.cs
       SymbolTemplate.cs
       ISymbolValidator.cs
       GeometricSymbolValidator.cs
@@ -121,6 +121,8 @@ Assets/FullironAlchemist/
 
 Os assets de dados podem ficar em `Data/` com subpastas por tipo. O banco central (`AlchemyDatabase`) referencia todos.
 
+Componentes processados sem asset autorado são criados em runtime por `AlchemyDatabase.GetOrCreateRuntimeComponent`: ID determinístico (`input_estado`), `lineageId`/`processStage` próprios e perfil procedural por estação. O nome de exibição vem de `ComponentNameTable` (mapeia ID → nome, ex.: `silver_calcined` → “Plutônio”). Receitas podem exigir esses componentes por `ReactionRequirement.requiredComponentId`.
+
 ## 4. Modelo de dados
 
 ### 4.1 Enums
@@ -144,9 +146,7 @@ public enum DefectType
     Overprocessed,
     Underprocessed,
     WrongComponent,
-    WrongPlacement,
-    WrongOrder,
-    BadTiming
+    WrongPlacement
 }
 
 [Flags]
@@ -210,16 +210,12 @@ SymbolTemplate
   string displayName
   Vector2[] anchors
   AlchemicalElement[] anchorElements
-  MainSymbolReference mainSymbol
-  SigilTemplate[] acceptedSigils
-  float mainTolerance
-  float sigilPositionTolerance
+  float sigilPositionTolerance   // tolerância de conexão das âncoras
+  float minMainLength
+  Texture2D referenceImage       // desenho de referência para o LAYA
 
 FailureProfile
   DefectType defectType            // categoria da falha (ver MECHANICS §7.4)
-  bool consumeComponents
-  BlockTarget blockTarget          // None, Table, Area, Lab
-  float blockDuration
   CleanupType cleanupType          // None, WaterBucket, CorrectionPapyrus, WandBlast, TableCleanup
   AnomalyType anomalyType          // None, Fire, GravityInversion, Golem
   PlayerEffectFlags playerEffect   // None, VignetteBlur, ColorHallucination
@@ -328,11 +324,12 @@ public interface ISymbolValidator
 
 `GeometricSymbolValidator`:
 
-- Classifica traços pequenos como candidatos a sigilo.
-- Associa candidatos às âncoras mais próximas.
-- Verifica elemento esperado por âncora e distância.
-- Remove sigilos dos traços e compara o restante com o símbolo principal do template.
-- Usa tolerância alta no principal e baixa nos sigilos.
+- Não valida sigilos desenhados: as âncoras são posições físicas.
+- Exige que o desenho passe dentro da tolerância de **todas as âncoras**.
+- Usa tolerância alta e comprimento mínimo do template.
+- `LayaSymbolValidator` é a ponte: se o template tiver `referenceImage`, rasteriza captura e referência (64×64), dilata, testa flips/translações e calcula IoU; aceita acima de `threshold`.
+- Sem `referenceImage`, cai no validador geométrico de conexão das âncoras.
+- Quando o modelo LAYA real existir, manter `ISymbolValidator` e trocar apenas a implementação.
 - Retorna motivo da falha para o feedback.
 
 `CastGestureDetector`:
@@ -400,10 +397,10 @@ public static ReactionResult Resolve(
 `ReactionResolver`/`SymbolTable` classificam o `DefectType` e acionam o controlador correspondente:
 
 - `Overprocessed` → `FireHazard` acende fogo na bancada; `WaterBucket` é enchido numa fonte e arremessado para apagar. Fogo apagado encerra a falha.
-- `Underprocessed` → `GravityInversion` aplica flutuação **somente a props do cenário**; o XR Origin/jogador não é afetado. `CorrectionPapyrus` (na parede) escuta o gesto de conjurar perto dele e encerra a inversão.
-- `WrongComponent` → `GolemController` instancia um golem simples que empurra/bagunça objetos; não ataca o jogador. `WandWeapon` (pistola com ponta de varinha, projétil de magia rosa) o destrói.
+- `Underprocessed` → `GravityInversion` aplica flutuação **somente a props do cenário**; o XR Origin/jogador não é afetado. `CorrectionPapyrus` é pego, o jogador faz um desenho rápido (movimento) e usa para encerrar a inversão.
+- `WrongComponent` → `GolemController` surge da Mesa do Símbolo e arremessa objetos; não ataca o jogador. A `WandWeapon` fica em uma `BreakableGlassCase` na parede: o jogador quebra o vidro com o `EmergencyHammer` e usa a arma (magia rosa) para destruir o golem.
 - `WrongPlacement` → efeito similar e errado definido pela receita, limpo na própria mesa (`TableCleanup`).
-- O `FailureProfile` da receita fornece duração, alvos e efeitos; a categoria vem do `DefectType`.
+- O `FailureProfile` da receita fornece a consequência (limpeza e efeito no jogador); a categoria vem do `DefectType`. Falha não consome componentes nem bloqueia estações.
 
 ## 6. Hierarquia sugerida da cena `PrototypeLab`
 

@@ -16,9 +16,12 @@ namespace Fulliron.Alchemy
         [Header("Visual")]
         [SerializeField] GameObject beamVfx;
         [SerializeField] Light beamLight;
+        [SerializeField] LineRenderer beam;
+        [SerializeField, Min(0.01f)] float beamDuration = 0.08f;
 
         XRGrabInteractable grab;
         float nextShotTime;
+        float beamUntil;
 
         void Awake()
         {
@@ -41,6 +44,7 @@ namespace Fulliron.Alchemy
 
         void OnActivated(ActivateEventArgs args)
         {
+            HapticFeedback.Pulse(args, 0.6f, 0.08f);
             Fire();
         }
 
@@ -53,11 +57,12 @@ namespace Fulliron.Alchemy
 
             Vector3 origin = muzzle != null ? muzzle.position : transform.position;
             Vector3 direction = muzzle != null ? muzzle.forward : transform.forward;
+            Vector3 end = origin + direction * range;
 
-            ShowBeam(origin + direction * range);
+            if (Physics.Raycast(origin, direction, out var hit, range, hitMask, QueryTriggerInteraction.Ignore))
+                end = hit.point;
 
-            if (!Physics.Raycast(origin, direction, out var hit, range, hitMask, QueryTriggerInteraction.Ignore))
-                return;
+            ShowBeam(origin, end);
 
             var golem = hit.collider != null ? hit.collider.GetComponentInParent<GolemController>() : null;
             if (golem != null)
@@ -67,17 +72,38 @@ namespace Fulliron.Alchemy
             }
         }
 
-        void ShowBeam(Vector3 end)
+        void Update()
         {
+            if (beam != null && beam.enabled && Time.time >= beamUntil)
+                beam.enabled = false;
+            if (beamLight != null && beamLight.enabled && Time.time >= beamUntil)
+                beamLight.enabled = false;
+        }
+
+        void ShowBeam(Vector3 origin, Vector3 end)
+        {
+            beamUntil = Time.time + beamDuration;
+
+            if (beam != null)
+            {
+                beam.enabled = true;
+                beam.positionCount = 2;
+                beam.SetPosition(0, origin);
+                beam.SetPosition(1, end);
+            }
+
             if (beamVfx != null)
             {
                 beamVfx.SetActive(true);
-                beamVfx.transform.position = (transform.position + end) * 0.5f;
-                beamVfx.transform.forward = (end - transform.position).normalized;
+                beamVfx.transform.position = (origin + end) * 0.5f;
+                beamVfx.transform.forward = (end - origin).normalized;
             }
 
             if (beamLight != null)
+            {
+                beamLight.transform.position = end;
                 beamLight.enabled = true;
+            }
         }
     }
 }

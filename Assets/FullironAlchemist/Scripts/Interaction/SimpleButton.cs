@@ -67,6 +67,7 @@ namespace Fulliron.Alchemy
         {
             if (isPressing)
                 return;
+            HapticFeedback.Pulse(args, 0.25f, 0.05f);
             if (pressRoutine != null)
                 StopCoroutine(pressRoutine);
             pressRoutine = StartCoroutine(PressRoutine());

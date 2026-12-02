@@ -18,6 +18,9 @@ MonoBehaviour:
   primary: 0
   defaultState: 2
   tags: 4
+  lineageId: sulfur_dissolutio
+  processStage: 2
+  processedBy: 1
   dissolutionResidue: {fileID: 0}
   calcinationResidueWeak: {fileID: 0}
   calcinationResidueStrong: {fileID: 0}

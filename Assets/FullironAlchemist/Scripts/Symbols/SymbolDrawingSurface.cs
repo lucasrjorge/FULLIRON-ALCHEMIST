@@ -12,6 +12,10 @@ namespace Fulliron.Alchemy
         [SerializeField] Material strokeMaterial;
         [SerializeField, Min(0.001f)] float strokeWidth = 0.006f;
 
+        [Header("Captura para LAYA")]
+        [SerializeField, Min(32)] int captureTextureSize = 256;
+        [SerializeField] Color captureColor = new Color(1f, 0.85f, 0.35f, 1f);
+
         [Header("Área de desenho")]
         [SerializeField] Vector2 surfaceSize = new Vector2(0.7f, 0.7f);
         [SerializeField, Min(0.0005f)] float minPointDistance = 0.004f;
@@ -26,6 +30,7 @@ namespace Fulliron.Alchemy
 
         StrokeCapture currentStroke;
         LineRenderer currentLine;
+        Texture2D captureTexture;
 
         public SymbolCapture Capture => capture;
         public bool HasDrawing => !capture.IsEmpty;
@@ -107,6 +112,7 @@ namespace Fulliron.Alchemy
                 capture.strokes.Add(currentStroke);
                 if (currentLine != null)
                     lines.Add(currentLine);
+                RenderCaptureTexture();
             }
             else if (currentLine != null)
             {
@@ -130,6 +136,7 @@ namespace Fulliron.Alchemy
 
             lines.Clear();
             capture.Clear();
+            ClearCaptureTexture();
             PrototypeLog.Log("Superfície de desenho limpa.");
         }
 
@@ -146,6 +153,101 @@ namespace Fulliron.Alchemy
             float u = Mathf.Clamp01(local.x / surfaceSize.x + 0.5f);
             float v = Mathf.Clamp01(local.z / surfaceSize.y + 0.5f);
             return new Vector2(u, v);
+        }
+
+        Texture2D EnsureCaptureTexture()
+        {
+            if (captureTexture == null)
+            {
+                captureTexture = new Texture2D(captureTextureSize, captureTextureSize, TextureFormat.RGBA32, false);
+                captureTexture.filterMode = FilterMode.Bilinear;
+                captureTexture.name = "SymbolCapture";
+            }
+
+            return captureTexture;
+        }
+
+        void ClearCaptureTexture()
+        {
+            var texture = EnsureCaptureTexture();
+            var pixels = new Color32[texture.width * texture.height];
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i] = new Color32(0, 0, 0, 0);
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            capture.texture = texture;
+        }
+
+        void RenderCaptureTexture()
+        {
+            var texture = EnsureCaptureTexture();
+            int width = texture.width;
+            int height = texture.height;
+            var pixels = new Color32[width * height];
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i] = new Color32(0, 0, 0, 0);
+
+            var color = (Color32)captureColor;
+
+            for (int s = 0; s < capture.strokes.Count; s++)
+            {
+                var stroke = capture.strokes[s];
+                if (stroke == null || stroke.PointCount == 0)
+                    continue;
+
+                for (int p = 0; p < stroke.points.Count; p++)
+                {
+                    var point = ToPixel(stroke.points[p], width, height);
+                    if (p == 0)
+                    {
+                        Stamp(pixels, width, height, point.x, point.y, 2, color);
+                        continue;
+                    }
+
+                    var previous = ToPixel(stroke.points[p - 1], width, height);
+                    int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(previous, point)));
+                    for (int step = 0; step <= steps; step++)
+                    {
+                        float t = steps > 0 ? (float)step / steps : 0f;
+                        int x = Mathf.RoundToInt(Mathf.Lerp(previous.x, point.x, t));
+                        int y = Mathf.RoundToInt(Mathf.Lerp(previous.y, point.y, t));
+                        Stamp(pixels, width, height, x, y, 2, color);
+                    }
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            capture.texture = texture;
+        }
+
+        static Vector2Int ToPixel(Vector2 normalized, int width, int height)
+        {
+            int x = Mathf.Clamp(Mathf.RoundToInt(normalized.x * (width - 1)), 0, width - 1);
+            int y = Mathf.Clamp(Mathf.RoundToInt(normalized.y * (height - 1)), 0, height - 1);
+            return new Vector2Int(x, y);
+        }
+
+        static void Stamp(Color32[] pixels, int width, int height, int centerX, int centerY, int radius, Color32 color)
+        {
+            for (int y = -radius; y <= radius; y++)
+            {
+                int py = centerY + y;
+                if (py < 0 || py >= height)
+                    continue;
+
+                for (int x = -radius; x <= radius; x++)
+                {
+                    if (x * x + y * y > radius * radius)
+                        continue;
+
+                    int px = centerX + x;
+                    if (px < 0 || px >= width)
+                        continue;
+
+                    pixels[py * width + px] = color;
+                }
+            }
         }
 
         Material ResolveMaterial()

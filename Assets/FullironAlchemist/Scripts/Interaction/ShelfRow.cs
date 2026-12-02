@@ -72,6 +72,7 @@ namespace Fulliron.Alchemy
             if (created > 0 && restockVfx != null)
                 restockVfx.Play();
 
+            GrimoireManager.Instance?.DiscoverComponent(component);
             PrototypeLog.Log($"Estante '{name}': repostos {created} item(ns) de {component.DisplayName}.");
         }
 

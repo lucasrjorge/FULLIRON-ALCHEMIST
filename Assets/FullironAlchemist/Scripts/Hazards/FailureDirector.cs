@@ -21,13 +21,13 @@ namespace Fulliron.Alchemy
             switch (profile.anomalyType)
             {
                 case AnomalyType.Fire:
-                    fire?.Ignite(profile.blockDuration);
+                    fire?.Ignite();
                     break;
                 case AnomalyType.GravityInversion:
-                    gravity?.Begin(profile.blockDuration);
+                    gravity?.Begin();
                     break;
                 case AnomalyType.Golem:
-                    golem?.Spawn(profile.blockDuration);
+                    golem?.Spawn();
                     break;
             }
 

@@ -28,7 +28,7 @@ namespace Fulliron.Alchemy
             if (leftController != null && rightController != null)
                 return;
 
-            var controllers = Object.FindObjectsByType<XRBaseController>(FindObjectsSortMode.None);
+            var controllers = UnityEngine.Object.FindObjectsByType<XRBaseController>(FindObjectsSortMode.None);
             if (controllers == null || controllers.Length < 2)
                 return;
 

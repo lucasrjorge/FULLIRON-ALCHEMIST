@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using Object = UnityEngine.Object;
 
@@ -252,6 +253,7 @@ namespace Fulliron.Alchemy.Editor
                 Cork = GetOrCreateMaterial(MaterialsFolder + "/M_Cork.mat", Hex("#A97B4C"), 0.1f),
                 Fabric = GetOrCreateMaterial(MaterialsFolder + "/M_Fabric.mat", Hex("#6B1E1E"), 0.05f),
                 Ember = GetOrCreateEmissiveMaterial(MaterialsFolder + "/M_Ember.mat", Hex("#FF7A1A"), Hex("#FF3D00"), 2.5f),
+                Magic = GetOrCreateEmissiveMaterial(MaterialsFolder + "/M_MagicPink.mat", Hex("#FF6FE0"), Hex("#FF1493"), 3f),
                 Hover = GetOrCreateSymbolMaterial(MaterialsFolder + "/M_Hover.mat", Hex("#121212"))
             };
         }
@@ -341,6 +343,7 @@ namespace Fulliron.Alchemy.Editor
         {
             EnsureFolders();
             DeleteOldAssets();
+            var componentNames = CreateComponentNameTable();
 
             var terraSulfur = CreateResidue("TerraDeEnxofre", "terra_sulfur", "Terra de Enxofre", "Enxofre", Hex("#8A6A2B"));
             var terraSulfurWeak = CreateResidue("TerraDeEnxofreFraca", "terra_sulfur_weak", "Terra de Enxofre Fraca", "Enxofre", Hex("#B89B4A"));
@@ -361,6 +364,22 @@ namespace Fulliron.Alchemy.Editor
             var terraIron = CreateResidue("TerraDeFerro", "terra_iron", "Terra de Ferro", "Ferro", Hex("#6B4A2B"));
             var terraIronWeak = CreateResidue("TerraDeFerroFraca", "terra_iron_weak", "Terra de Ferro Fraca", "Ferro", Hex("#8C6A45"));
             var terraIronStrong = CreateResidue("TerraDeFerroForte", "terra_iron_strong", "Terra de Ferro Forte", "Ferro", Hex("#3E2A18"));
+
+            var terraSilver = CreateResidue("TerraDePrata", "terra_silver", "Terra de Prata", "Prata", Hex("#B8BCC4"));
+            var terraSilverWeak = CreateResidue("TerraDePrataFraca", "terra_silver_weak", "Terra de Prata Fraca", "Prata", Hex("#D2D6DC"));
+            var terraSilverStrong = CreateResidue("TerraDePrataForte", "terra_silver_strong", "Terra de Prata Forte", "Prata", Hex("#8A8E96"));
+
+            var terraCopper = CreateResidue("TerraDeCobre", "terra_copper", "Terra de Cobre", "Cobre", Hex("#8A5A2B"));
+            var terraCopperWeak = CreateResidue("TerraDeCobreFraca", "terra_copper_weak", "Terra de Cobre Fraca", "Cobre", Hex("#B07A45"));
+            var terraCopperStrong = CreateResidue("TerraDeCobreForte", "terra_copper_strong", "Terra de Cobre Forte", "Cobre", Hex("#5A3A18"));
+
+            var terraTin = CreateResidue("TerraDeEstanho", "terra_tin", "Terra de Estanho", "Estanho", Hex("#9A9A8A"));
+            var terraTinWeak = CreateResidue("TerraDeEstanhoFraca", "terra_tin_weak", "Terra de Estanho Fraca", "Estanho", Hex("#BCBCAC"));
+            var terraTinStrong = CreateResidue("TerraDeEstanhoForte", "terra_tin_strong", "Terra de Estanho Forte", "Estanho", Hex("#6A6A5A"));
+
+            var terraLead = CreateResidue("TerraDeChumbo", "terra_lead", "Terra de Chumbo", "Chumbo", Hex("#5A5A64"));
+            var terraLeadWeak = CreateResidue("TerraDeChumboFraca", "terra_lead_weak", "Terra de Chumbo Fraca", "Chumbo", Hex("#7A7A86"));
+            var terraLeadStrong = CreateResidue("TerraDeChumboForte", "terra_lead_strong", "Terra de Chumbo Forte", "Chumbo", Hex("#3A3A44"));
 
             var sulfur = CreatePrimary(
                 "Enxofre", "sulfur", "Enxofre",
@@ -391,6 +410,30 @@ namespace Fulliron.Alchemy.Editor
                 "Liga-se à força, à ação e à coragem.",
                 EffectTag.Dry, Hex("#8A8F98"),
                 terraIron, terraIronWeak, terraIronStrong);
+
+            var silver = CreatePrimary(
+                "Prata", "silver", "Prata",
+                "Representa a pureza receptiva.",
+                EffectTag.Pure, Hex("#D8DCE0"),
+                terraSilver, terraSilverWeak, terraSilverStrong);
+
+            var copper = CreatePrimary(
+                "Cobre", "copper", "Cobre",
+                "Associa-se às emoções.",
+                EffectTag.Heat, Hex("#C87A3A"),
+                terraCopper, terraCopperWeak, terraCopperStrong);
+
+            var tin = CreatePrimary(
+                "Estanho", "tin", "Estanho",
+                "Costuma simbolizar crescimento e expansão.",
+                EffectTag.Volatile, Hex("#C9C9B8"),
+                terraTin, terraTinWeak, terraTinStrong);
+
+            var lead = CreatePrimary(
+                "Chumbo", "lead", "Chumbo",
+                "É o metal pesado, denso e associado ao tempo.",
+                EffectTag.Cold, Hex("#6E6E78"),
+                terraLead, terraLeadWeak, terraLeadStrong);
 
             var sulfurIncomplete = CreateProcessed(
                 "EnxofreIncompleto", "sulfur_incomplete", "Enxofre Incompleto",
@@ -474,6 +517,30 @@ namespace Fulliron.Alchemy.Editor
                 true, ComponentState.Crystallized, EffectTag.Pure, Hex("#F0C15A"),
                 null, null, null);
 
+            var arvore = GetOrCreateComponent(
+                "Arvore", "tree", "Árvore",
+                "Resultado da reação Árvore.",
+                false, ComponentState.Raw, EffectTag.None, Hex("#3F7A2E"),
+                null, null, null);
+
+            var variantComponents = new List<AlchemicalComponent>();
+            var variantProfiles = new List<ProcessingProfile>();
+
+            GenerateVariants(mercury, variantComponents, variantProfiles);
+            GenerateVariants(salt, variantComponents, variantProfiles);
+            GenerateVariants(dew, variantComponents, variantProfiles);
+            GenerateVariants(iron, variantComponents, variantProfiles);
+            GenerateVariants(gold, variantComponents, variantProfiles);
+            GenerateVariants(silver, variantComponents, variantProfiles);
+            GenerateVariants(copper, variantComponents, variantProfiles);
+            GenerateVariants(tin, variantComponents, variantProfiles);
+            GenerateVariants(lead, variantComponents, variantProfiles);
+
+            var dewCrystal = FindById(variantComponents, "dew_crystal_stable");
+            var silverFiltered = FindById(variantComponents, "silver_dissolved");
+            RenameComponent(dewCrystal, "Orvalho Cristalizado");
+            RenameComponent(silverFiltered, "Prata Filtrada");
+
             var all = new List<AlchemicalComponent>
             {
                 terraSulfur, terraSulfurWeak, terraSulfurStrong,
@@ -485,8 +552,20 @@ namespace Fulliron.Alchemy.Editor
                 sulfurIncomplete, sulfurDissolved, sulfurSuperdissolved,
                 sulfurCalcined, sulfurSupercalcined, sulfurAsh,
                 sulfurGasWeak, sulfurGasStable, sulfurGasUnstable,
-                sulfurCrystalWeak, sulfurCrystalStable, sulfurCrystalUnstable
+                sulfurCrystalWeak, sulfurCrystalStable, sulfurCrystalUnstable,
+                arvore
             };
+
+            all.AddRange(new[]
+            {
+                terraSilver, terraSilverWeak, terraSilverStrong,
+                terraCopper, terraCopperWeak, terraCopperStrong,
+                terraTin, terraTinWeak, terraTinStrong,
+                terraLead, terraLeadWeak, terraLeadStrong,
+                silver, copper, tin, lead
+            });
+            all.AddRange(variantComponents);
+            ApplyNameTable(componentNames, all);
 
             var database = AssetDatabase.LoadAssetAtPath<AlchemyDatabase>(DatabasePath);
             if (database == null)
@@ -502,6 +581,8 @@ namespace Fulliron.Alchemy.Editor
             if (database.reactionRecipes == null)
                 database.reactionRecipes = new List<ReactionRecipe>();
 
+            database.componentNames = componentNames;
+
             var calcinatioProfile = CreateCalcinatioProfile(sulfur, sulfurCalcined, sulfurSupercalcined, sulfurAsh);
             var dissolutioProfile = CreateDissolutioProfile(sulfur, sulfurIncomplete, sulfurDissolved, sulfurSuperdissolved);
             var sublimatioProfile = CreateSublimatioProfile(
@@ -510,6 +591,7 @@ namespace Fulliron.Alchemy.Editor
                 sulfurCrystalWeak, sulfurCrystalStable, sulfurCrystalUnstable);
 
             var ouroReaction = CreateOuroReaction(sulfurCalcined, salt, dew, gold);
+            var treeReaction = CreateTreeReaction(salt, mercury, dewCrystal, silverFiltered, arvore);
             var dissolutioTestReaction = CreateDissolutioTestReaction(sulfurDissolved, salt, dew, iron, gold);
 
             database.components.Clear();
@@ -519,9 +601,12 @@ namespace Fulliron.Alchemy.Editor
             database.processingProfiles.Add(calcinatioProfile);
             database.processingProfiles.Add(dissolutioProfile);
             database.processingProfiles.Add(sublimatioProfile);
+            for (int i = 0; i < variantProfiles.Count; i++)
+                database.processingProfiles.Add(variantProfiles[i]);
 
             database.reactionRecipes.Clear();
             database.reactionRecipes.Add(ouroReaction);
+            database.reactionRecipes.Add(treeReaction);
             database.reactionRecipes.Add(dissolutioTestReaction);
 
             var symbolTemplate = CreateSymbolTemplate();
@@ -536,6 +621,10 @@ namespace Fulliron.Alchemy.Editor
                 Salt = salt,
                 Dew = dew,
                 Iron = iron,
+                Silver = silver,
+                Copper = copper,
+                Tin = tin,
+                Lead = lead,
                 Database = database,
                 Symbol = symbolTemplate
             };
@@ -891,6 +980,47 @@ namespace Fulliron.Alchemy.Editor
             return recipe;
         }
 
+        static ComponentNameTable CreateComponentNameTable()
+        {
+            string path = DataFolder + "/ComponentNameTable.asset";
+            var table = AssetDatabase.LoadAssetAtPath<ComponentNameTable>(path);
+            if (table == null)
+            {
+                table = ScriptableObject.CreateInstance<ComponentNameTable>();
+                AssetDatabase.CreateAsset(table, path);
+            }
+
+            if (table.entries == null)
+                table.entries = new List<ComponentNameTable.Entry>();
+
+            if (table.entries.Count == 0)
+            {
+                table.entries.Add(new ComponentNameTable.Entry { key = "silver_calcined", displayName = "Plutônio" });
+                table.entries.Add(new ComponentNameTable.Entry { key = "silver_supercalcined", displayName = "Metano" });
+                table.entries.Add(new ComponentNameTable.Entry { key = "silver_calcined_gas_stable", displayName = "Gás Etílico" });
+                EditorUtility.SetDirty(table);
+            }
+
+            return table;
+        }
+
+        static void ApplyNameTable(ComponentNameTable table, List<AlchemicalComponent> components)
+        {
+            if (table == null || components == null)
+                return;
+
+            for (int i = 0; i < components.Count; i++)
+            {
+                var component = components[i];
+                if (component == null)
+                    continue;
+
+                string name = table.Resolve(component.Id, null);
+                if (!string.IsNullOrWhiteSpace(name))
+                    RenameComponent(component, name);
+            }
+        }
+
         static SymbolTemplate CreateSymbolTemplate()
         {
             string path = DataFolder + "/Symbols/Symbol_Ouro.asset";
@@ -905,10 +1035,10 @@ namespace Fulliron.Alchemy.Editor
             template.displayName = "Selo do Ouro";
             template.anchors = new[]
             {
-                new Vector2(0.1f, 0.5f),
-                new Vector2(0.9f, 0.5f),
-                new Vector2(0.5f, 0.1f),
-                new Vector2(0.5f, 0.9f)
+                new Vector2(0.05f, 0.5f),
+                new Vector2(0.95f, 0.5f),
+                new Vector2(0.5f, 0.9f),
+                new Vector2(0.5f, 0.1f)
             };
             template.anchorElements = new[]
             {
@@ -924,6 +1054,91 @@ namespace Fulliron.Alchemy.Editor
             return template;
         }
 
+        static AlchemicalComponent FindById(List<AlchemicalComponent> components, string id)
+        {
+            if (components == null)
+                return null;
+
+            for (int i = 0; i < components.Count; i++)
+            {
+                var component = components[i];
+                if (component != null && component.Id == id)
+                    return component;
+            }
+
+            return null;
+        }
+
+        static void RenameComponent(AlchemicalComponent component, string displayName)
+        {
+            if (component == null || string.IsNullOrWhiteSpace(displayName))
+                return;
+
+            var serialized = new SerializedObject(component);
+            serialized.FindProperty("displayName").stringValue = displayName;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(component);
+        }
+
+        static ReactionRecipe CreateTreeReaction(
+            AlchemicalComponent salt,
+            AlchemicalComponent mercury,
+            AlchemicalComponent dewCrystal,
+            AlchemicalComponent silverFiltered,
+            AlchemicalComponent tree)
+        {
+            const string path = DataFolder + "/Reactions/Reaction_Arvore.asset";
+            var recipe = AssetDatabase.LoadAssetAtPath<ReactionRecipe>(path);
+            if (recipe == null)
+            {
+                recipe = ScriptableObject.CreateInstance<ReactionRecipe>();
+                AssetDatabase.CreateAsset(recipe, path);
+            }
+
+            recipe.id = "arvore";
+            recipe.displayName = "Reação Árvore";
+            recipe.symbolId = "ouro";
+            recipe.resultDescription = "Sal em Ignis, Mercúrio em Terra, Orvalho Cristalizado em Aqua e Prata Filtrada em Aer formam a Árvore.";
+            recipe.requirements = new List<ReactionRequirement>
+            {
+                new ReactionRequirement
+                {
+                    anchorElement = AlchemicalElement.Ignis,
+                    exactComponent = salt,
+                    requireState = true,
+                    requiredState = ComponentState.Raw
+                },
+                new ReactionRequirement
+                {
+                    anchorElement = AlchemicalElement.Terra,
+                    exactComponent = mercury,
+                    requireState = true,
+                    requiredState = ComponentState.Raw
+                },
+                new ReactionRequirement
+                {
+                    anchorElement = AlchemicalElement.Aqua,
+                    exactComponent = dewCrystal,
+                    requireState = true,
+                    requiredState = ComponentState.Crystallized
+                },
+                new ReactionRequirement
+                {
+                    anchorElement = AlchemicalElement.Aer,
+                    exactComponent = silverFiltered,
+                    requireState = true,
+                    requiredState = ComponentState.Dissolved
+                }
+            };
+            recipe.result = tree;
+            recipe.resultState = ComponentState.Raw;
+            recipe.consumeComponents = true;
+            recipe.failureProfile = new FailureProfile();
+            recipe.priority = 0;
+            EditorUtility.SetDirty(recipe);
+            return recipe;
+        }
+
         static void SetLineage(AlchemicalComponent component, string lineageId, int stage, ProcessType processedBy)
         {
             if (component == null)
@@ -935,6 +1150,109 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("processedBy").enumValueIndex = (int)processedBy;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(component);
+        }
+
+        static void GenerateVariants(AlchemicalComponent primary, List<AlchemicalComponent> components, List<ProcessingProfile> profiles)
+        {
+            if (primary == null || components == null || profiles == null)
+                return;
+
+            string key = !string.IsNullOrWhiteSpace(primary.Id) ? primary.Id : primary.name.ToLowerInvariant();
+            string name = primary.DisplayName;
+            Color tint = primary.Tint;
+
+            var incomplete = CreateVariant(key, "incomplete", name + " Incompleto",
+                "Variante incompleta de " + name + ".",
+                ComponentState.Incomplete, EffectTag.Moist | EffectTag.Dry,
+                Color.Lerp(tint, Color.white, 0.2f), key + "_dissolutio", 1, ProcessType.Dissolutio);
+
+            var dissolved = CreateVariant(key, "dissolved", name + " Dissolvido",
+                "Variante dissolvida de " + name + ".",
+                ComponentState.Dissolved, EffectTag.Moist,
+                Color.Lerp(tint, Color.white, 0.1f), key + "_dissolutio", 2, ProcessType.Dissolutio);
+
+            var superdissolved = CreateVariant(key, "superdissolved", name + " Superdissolvido",
+                "Variante superdissolvida de " + name + ".",
+                ComponentState.Superdissolved, EffectTag.Moist,
+                Color.Lerp(tint, Color.black, 0.15f), key + "_dissolutio", 3, ProcessType.Dissolutio);
+
+            var calcined = CreateVariant(key, "calcined", name + " Calcinado",
+                "Variante calcinada de " + name + ".",
+                ComponentState.Calcined, EffectTag.Heat | EffectTag.Dry,
+                Color.Lerp(tint, new Color(0.8f, 0.4f, 0.15f), 0.5f), key + "_calcinatio", 1, ProcessType.Calcinatio);
+
+            var supercalcined = CreateVariant(key, "supercalcined", name + " Supercalcinado",
+                "Variante supercalcinada de " + name + ".",
+                ComponentState.Supercalcined, EffectTag.Heat | EffectTag.Dry,
+                Color.Lerp(tint, new Color(0.6f, 0.25f, 0.05f), 0.6f), key + "_calcinatio", 2, ProcessType.Calcinatio);
+
+            var ash = CreateVariant(key, "ash", name + " Cinza",
+                "Cinza de " + name + ".",
+                ComponentState.Ash, EffectTag.Dry,
+                Color.Lerp(tint, new Color(0.3f, 0.3f, 0.3f), 0.7f), key + "_calcinatio", 3, ProcessType.Calcinatio);
+
+            var gasWeak = CreateVariant(key, "gas_weak", name + " Gás Fraco",
+                "Gás fraco de " + name + ".",
+                ComponentState.GasWeak, EffectTag.Volatile,
+                Color.Lerp(tint, Color.white, 0.4f), key + "_sublimatio", 1, ProcessType.Sublimatio);
+
+            var gasStable = CreateVariant(key, "gas_stable", name + " Gás Estável",
+                "Gás estável de " + name + ".",
+                ComponentState.GasStable, EffectTag.Volatile,
+                tint, key + "_sublimatio", 2, ProcessType.Sublimatio);
+
+            var gasUnstable = CreateVariant(key, "gas_unstable", name + " Gás Instável",
+                "Gás instável de " + name + ".",
+                ComponentState.GasUnstable, EffectTag.Volatile,
+                Color.Lerp(tint, Color.black, 0.25f), key + "_sublimatio", 3, ProcessType.Sublimatio);
+
+            var crystalWeak = CreateVariant(key, "crystal_weak", "Cristal de " + name + " Fraco",
+                "Cristal fraco de " + name + ".",
+                ComponentState.Crystallized, EffectTag.Pure,
+                Color.Lerp(tint, Color.white, 0.5f), key + "_crystal", 1, ProcessType.Sublimatio);
+
+            var crystalStable = CreateVariant(key, "crystal_stable", "Cristal de " + name + " Estável",
+                "Cristal estável de " + name + ".",
+                ComponentState.Crystallized, EffectTag.Pure,
+                Color.Lerp(tint, Color.white, 0.25f), key + "_crystal", 2, ProcessType.Sublimatio);
+
+            var crystalUnstable = CreateVariant(key, "crystal_unstable", "Cristal de " + name + " Instável",
+                "Cristal instável de " + name + ".",
+                ComponentState.Crystallized, EffectTag.Pure,
+                Color.Lerp(tint, Color.black, 0.1f), key + "_crystal", 3, ProcessType.Sublimatio);
+
+            components.AddRange(new[]
+            {
+                incomplete, dissolved, superdissolved,
+                calcined, supercalcined, ash,
+                gasWeak, gasStable, gasUnstable,
+                crystalWeak, crystalStable, crystalUnstable
+            });
+
+            profiles.Add(CreateCalcinatioProfile(primary, calcined, supercalcined, ash));
+            profiles.Add(CreateDissolutioProfile(primary, incomplete, dissolved, superdissolved));
+            profiles.Add(CreateSublimatioProfile(
+                primary,
+                gasWeak, gasStable, gasUnstable,
+                crystalWeak, crystalStable, crystalUnstable));
+        }
+
+        static AlchemicalComponent CreateVariant(
+            string key,
+            string suffix,
+            string displayName,
+            string description,
+            ComponentState state,
+            EffectTag tags,
+            Color tint,
+            string lineageId,
+            int stage,
+            ProcessType process)
+        {
+            string fileName = key + "_" + suffix;
+            var component = CreateProcessed(fileName, fileName, displayName, description, state, tags, tint);
+            SetLineage(component, lineageId, stage, process);
+            return component;
         }
 
         static AlchemicalComponent GetOrCreateComponent(
@@ -1096,29 +1414,38 @@ namespace Fulliron.Alchemy.Editor
                 manager.AddComponent<XRInteractionManager>();
             }
 
-            var plane = GameObject.Find("Plane");
-            if (plane == null)
+            bool hasHexRoom = GameObject.Find("FULLIRON_HEX_ROOM") != null;
+
+            if (!hasHexRoom)
             {
-                plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
-                plane.name = "Plane";
+                var plane = GameObject.Find("Plane");
+                if (plane == null)
+                {
+                    plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                    plane.name = "Plane";
+                }
+                plane.transform.position = Vector3.zero;
+                plane.transform.rotation = Quaternion.identity;
+                plane.transform.localScale = new Vector3(0.8f, 1f, 0.8f);
+
+                var planeRenderer = plane.GetComponent<MeshRenderer>();
+                if (planeRenderer != null)
+                    planeRenderer.sharedMaterial = materials.WoodDark;
+
+                if (plane.GetComponent<TeleportationArea>() == null)
+                    plane.AddComponent<TeleportationArea>();
+
+                var room = new GameObject("Room").transform;
+                room.SetParent(root.transform, false);
+
+                BuildRoom(room, materials);
+                BuildLighting(room);
+                BuildWallSymbol(room, materials);
             }
-            plane.transform.position = Vector3.zero;
-            plane.transform.rotation = Quaternion.identity;
-            plane.transform.localScale = new Vector3(0.8f, 1f, 0.8f);
-
-            var planeRenderer = plane.GetComponent<MeshRenderer>();
-            if (planeRenderer != null)
-                planeRenderer.sharedMaterial = materials.WoodDark;
-
-            if (plane.GetComponent<TeleportationArea>() == null)
-                plane.AddComponent<TeleportationArea>();
-
-            var room = new GameObject("Room").transform;
-            room.SetParent(root.transform, false);
-
-            BuildRoom(room, materials);
-            BuildLighting(room);
-            BuildWallSymbol(room, materials);
+            else
+            {
+                Debug.Log("[Fulliron] Sala hexagonal detectada: mantendo o modelo e apenas atualizando as estações.");
+            }
 
             var grimoireObject = new GameObject("GrimoireManager");
             grimoireObject.transform.SetParent(root.transform, false);
@@ -1139,6 +1466,9 @@ namespace Fulliron.Alchemy.Editor
             BuildGrimoireStation(stations, grimoire, materials);
             BuildShelves(root.transform, data, materials, itemPrefab);
             BuildHazards(root.transform, symbolTable, materials);
+            BuildLabReset(root.transform, materials);
+            BuildLocomotionSettings(root.transform, materials);
+            BuildLabPersistence(root.transform, data, itemPrefab);
 
             var log = Object.FindAnyObjectByType<PrototypeLog>();
             if (log == null)
@@ -1313,7 +1643,7 @@ namespace Fulliron.Alchemy.Editor
             surfaceSerialized.FindProperty("stylusTip").objectReferenceValue = stylusTipObject.transform;
             surfaceSerialized.FindProperty("stylusGrab").objectReferenceValue = stylusGrab;
             surfaceSerialized.FindProperty("strokeMaterial").objectReferenceValue = materials.Symbol;
-            surfaceSerialized.FindProperty("surfaceSize").vector2Value = new Vector2(0.7f, 0.7f);
+            surfaceSerialized.FindProperty("surfaceSize").vector2Value = new Vector2(1.0f, 1.0f);
             surfaceSerialized.FindProperty("clearButton").objectReferenceValue = clearButton;
             surfaceSerialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -1414,7 +1744,26 @@ namespace Fulliron.Alchemy.Editor
 
             var pumpButton = CreateButton(bench, "PumpButton", new Vector3(-0.48f, 0.96f, 0.36f), materials, "BOMBEAR");
             var sealButton = CreateButton(bench, "SealButton", new Vector3(0.48f, 0.96f, 0.36f), materials, "SELAR");
+
+            var pumpObject = new GameObject("PumpHandle");
+            pumpObject.transform.SetParent(bench, false);
+            pumpObject.transform.localPosition = new Vector3(-0.88f, 0.62f, 0.5f);
+            var pumpBody = pumpObject.AddComponent<Rigidbody>();
+            pumpBody.isKinematic = true;
+            pumpBody.useGravity = false;
+            var pumpCollider = pumpObject.AddComponent<SphereCollider>();
+            pumpCollider.radius = 0.07f;
+            var pumpGrab = pumpObject.AddComponent<XRGrabInteractable>();
+            pumpGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            pumpGrab.throwOnDetach = false;
+            CreateCylinder(pumpObject.transform, "Grip", Vector3.zero, 0.03f, 0.18f, materials.WoodLight, false);
+            var pumpHandle = pumpObject.AddComponent<PumpHandle>();
+            var pumpSerialized = new SerializedObject(pumpHandle);
+            pumpSerialized.FindProperty("localAxis").vector3Value = Vector3.down;
+            pumpSerialized.FindProperty("triggerDistance").floatValue = 0.08f;
+            pumpSerialized.ApplyModifiedPropertiesWithoutUndo();
             var heatGauge = CreateGauge(bench, new Vector3(0.55f, 0.96f, 0.1f), materials);
+            var calcinationAlert = CreateStationAlert(bench, new Vector3(-0.55f, 0.99f, -0.1f), materials);
             var residueSpawn = CreateTerraExtension(bench, new Vector3(1.15f, 0f, 0.05f), materials);
 
             var calcinationStation = calcination.AddComponent<CalcinationStation>();
@@ -1422,12 +1771,14 @@ namespace Fulliron.Alchemy.Editor
             calcinationSerialized.FindProperty("database").objectReferenceValue = data.Database;
             calcinationSerialized.FindProperty("itemSocket").objectReferenceValue = calcinationSocket;
             calcinationSerialized.FindProperty("pumpButton").objectReferenceValue = pumpButton;
+            calcinationSerialized.FindProperty("pumpHandle").objectReferenceValue = pumpHandle;
             calcinationSerialized.FindProperty("sealButton").objectReferenceValue = sealButton;
             calcinationSerialized.FindProperty("heatGauge").objectReferenceValue = heatGauge;
             calcinationSerialized.FindProperty("statusText").objectReferenceValue = null;
             calcinationSerialized.FindProperty("fireLight").objectReferenceValue = fireLight;
             calcinationSerialized.FindProperty("residueSpawn").objectReferenceValue = residueSpawn;
             calcinationSerialized.FindProperty("residueItemPrefab").objectReferenceValue = itemPrefab;
+            calcinationSerialized.FindProperty("alert").objectReferenceValue = calcinationAlert;
             calcinationSerialized.FindProperty("grimoire").objectReferenceValue = grimoire;
             calcinationSerialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -1458,6 +1809,7 @@ namespace Fulliron.Alchemy.Editor
             var crank = CreateCrankHandle(bench, "CrankHandle", new Vector3(-0.7f, 1.08f, 0.5f), materials, crankPivot);
 
             var gauge = CreateGauge(bench, new Vector3(0.55f, 0.96f, 0.1f), materials);
+            var dissolutionAlert = CreateStationAlert(bench, new Vector3(-0.4f, 0.99f, -0.2f), materials);
             var residueSpawn = CreateTerraExtension(bench, new Vector3(1.15f, 0f, 0.05f), materials);
 
             var extractedSpawn = new GameObject("ExtractedSpawn").transform;
@@ -1474,6 +1826,7 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("residueSpawn").objectReferenceValue = residueSpawn;
             serialized.FindProperty("residueItemPrefab").objectReferenceValue = itemPrefab;
             serialized.FindProperty("extractedSpawn").objectReferenceValue = extractedSpawn;
+            serialized.FindProperty("alert").objectReferenceValue = dissolutionAlert;
             serialized.FindProperty("grimoire").objectReferenceValue = grimoire;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -1519,6 +1872,7 @@ namespace Fulliron.Alchemy.Editor
             var heaterToggle = CreateToggle(bench, "HeaterToggle", new Vector3(-0.55f, 0.96f, 0.36f), materials, "AQUECER");
             var fanToggle = CreateToggle(bench, "FanToggle", new Vector3(-0.2f, 0.96f, 0.36f), materials, "VENTOINHA");
             var extractButton = CreateButton(bench, "ExtractButton", new Vector3(0.2f, 0.96f, 0.36f), materials, "EXTRAIR");
+            var sublimationAlert = CreateStationAlert(bench, new Vector3(0.62f, 0.99f, -0.1f), materials);
 
             var station = sublimation.AddComponent<SublimationStation>();
             var serialized = new SerializedObject(station);
@@ -1533,6 +1887,7 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("outputItemPrefab").objectReferenceValue = itemPrefab;
             serialized.FindProperty("vaporRenderer").objectReferenceValue = vaporRenderer;
             serialized.FindProperty("vaporLight").objectReferenceValue = vaporLight;
+            serialized.FindProperty("alert").objectReferenceValue = sublimationAlert;
             serialized.FindProperty("grimoire").objectReferenceValue = grimoire;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -1595,10 +1950,40 @@ namespace Fulliron.Alchemy.Editor
             return toggle;
         }
 
+        static StationAlert CreateStationAlert(Transform parent, Vector3 localPosition, PrototypeMaterials materials)
+        {
+            var root = new GameObject("StationAlert");
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = localPosition;
+
+            var lightObject = new GameObject("AlertLight");
+            lightObject.transform.SetParent(root.transform, false);
+            lightObject.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+            var light = lightObject.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 2f;
+            light.intensity = 0.6f;
+            light.shadows = LightShadows.None;
+
+            var orb = CreateSphere(root.transform, "AlertOrb", Vector3.zero, 0.1f, materials.Ember, false);
+
+            var alert = root.AddComponent<StationAlert>();
+            var serialized = new SerializedObject(alert);
+            serialized.FindProperty("alertLight").objectReferenceValue = light;
+            serialized.FindProperty("alertRenderer").objectReferenceValue = orb.GetComponent<MeshRenderer>();
+            serialized.FindProperty("pulseTarget").objectReferenceValue = orb.transform;
+            serialized.FindProperty("warningThreshold").floatValue = 0.75f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return alert;
+        }
+
         static void BuildHazards(Transform parent, SymbolTable symbolTable, PrototypeMaterials materials)
         {
             var hazards = new GameObject("Hazards").transform;
             hazards.SetParent(parent, false);
+
+            bool hasHexRoom = GameObject.Find("FULLIRON_HEX_ROOM") != null;
+            float sideX = hasHexRoom ? 6.45f : 3.75f;
 
             var fireObject = new GameObject("FireHazard");
             fireObject.transform.SetParent(hazards, false);
@@ -1656,14 +2041,15 @@ namespace Fulliron.Alchemy.Editor
             golemSerialized.FindProperty("moveSpeed").floatValue = 1.2f;
             golemSerialized.FindProperty("wanderRadius").floatValue = 2.5f;
             golemSerialized.FindProperty("lifetime").floatValue = 30f;
-            golemSerialized.FindProperty("pushRadius").floatValue = 0.7f;
-            golemSerialized.FindProperty("pushForce").floatValue = 1.5f;
+            golemSerialized.FindProperty("pushRadius").floatValue = 1.2f;
+            golemSerialized.FindProperty("pushForce").floatValue = 3f;
+            golemSerialized.FindProperty("tossUpward").floatValue = 3.5f;
             golemSerialized.ApplyModifiedPropertiesWithoutUndo();
             golemTemplate.SetActive(false);
 
             var spawnPoint = new GameObject("GolemSpawnPoint").transform;
             spawnPoint.SetParent(hazards, false);
-            spawnPoint.position = new Vector3(0f, 0f, 1.3f);
+            spawnPoint.position = new Vector3(0f, 0f, 2.0f);
 
             var golemSpawnerObject = new GameObject("GolemSpawner");
             golemSpawnerObject.transform.SetParent(hazards, false);
@@ -1697,6 +2083,7 @@ namespace Fulliron.Alchemy.Editor
             {
                 var tableSerialized = new SerializedObject(symbolTable);
                 tableSerialized.FindProperty("failureDirector").objectReferenceValue = director;
+                tableSerialized.FindProperty("wrongPlacementFire").objectReferenceValue = fireHazard;
                 tableSerialized.ApplyModifiedPropertiesWithoutUndo();
             }
 
@@ -1727,40 +2114,184 @@ namespace Fulliron.Alchemy.Editor
 
             var papyrusObject = new GameObject("CorrectionPapyrus");
             papyrusObject.transform.SetParent(hazards, false);
-            papyrusObject.transform.position = new Vector3(3.7f, 1.5f, 0.2f);
+            papyrusObject.transform.position = new Vector3(sideX, 1.5f, 0.2f);
             papyrusObject.transform.rotation = Quaternion.LookRotation(Vector3.left);
+            var papyrusBody = papyrusObject.AddComponent<Rigidbody>();
+            papyrusBody.isKinematic = true;
+            papyrusBody.useGravity = false;
             var papyrusCollider = papyrusObject.AddComponent<BoxCollider>();
             papyrusCollider.size = new Vector3(0.32f, 0.42f, 0.03f);
-            papyrusObject.AddComponent<XRSimpleInteractable>();
+            var papyrusGrab = papyrusObject.AddComponent<XRGrabInteractable>();
+            papyrusGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            papyrusGrab.throwOnDetach = false;
             CreateBox(papyrusObject.transform, "Paper", Vector3.zero, new Vector3(0.32f, 0.42f, 0.03f), materials.Pages, false);
             var papyrus = papyrusObject.AddComponent<CorrectionPapyrus>();
             var papyrusSerialized = new SerializedObject(papyrus);
             papyrusSerialized.FindProperty("gravity").objectReferenceValue = gravity;
+            papyrusSerialized.FindProperty("drawDistance").floatValue = 0.35f;
             papyrusSerialized.FindProperty("hideAfterUse").boolValue = true;
             papyrusSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+            var caseRoot = new GameObject("WandGlassCase");
+            caseRoot.transform.SetParent(hazards, false);
+            caseRoot.transform.position = new Vector3(sideX, 1.5f, -1.0f);
+            caseRoot.transform.rotation = Quaternion.LookRotation(Vector3.left);
+            var caseTransform = caseRoot.transform;
+            CreateBox(caseTransform, "Back", new Vector3(0f, 0f, -0.12f), new Vector3(0.6f, 1.1f, 0.06f), materials.WoodDark, false);
+            CreateBox(caseTransform, "FrameTop", new Vector3(0f, 0.56f, 0f), new Vector3(0.64f, 0.06f, 0.18f), materials.Brass, false);
+            CreateBox(caseTransform, "FrameBottom", new Vector3(0f, -0.56f, 0f), new Vector3(0.64f, 0.06f, 0.18f), materials.Brass, false);
+            CreateBox(caseTransform, "FrameLeft", new Vector3(-0.29f, 0f, 0f), new Vector3(0.06f, 1.12f, 0.18f), materials.Brass, false);
+            CreateBox(caseTransform, "FrameRight", new Vector3(0.29f, 0f, 0f), new Vector3(0.06f, 1.12f, 0.18f), materials.Brass, false);
+
+            var glassObject = new GameObject("Glass");
+            glassObject.transform.SetParent(caseTransform, false);
+            glassObject.transform.localPosition = new Vector3(0f, 0f, 0.08f);
+            var glassCollider = glassObject.AddComponent<BoxCollider>();
+            glassCollider.size = new Vector3(0.52f, 1.02f, 0.02f);
+            CreateBox(glassObject.transform, "Pane", Vector3.zero, new Vector3(0.52f, 1.02f, 0.02f), materials.Glass, false);
+
             var wandObject = new GameObject("WandWeapon");
-            wandObject.transform.SetParent(hazards, false);
-            wandObject.transform.position = new Vector3(1.1f, 1.05f, 1.6f);
+            wandObject.transform.SetParent(caseTransform, false);
+            wandObject.transform.localPosition = new Vector3(0f, 0f, -0.05f);
             var wandBody = wandObject.AddComponent<Rigidbody>();
+            wandBody.isKinematic = true;
             wandBody.useGravity = false;
             var wandCollider = wandObject.AddComponent<BoxCollider>();
-            wandCollider.size = new Vector3(0.12f, 0.12f, 0.5f);
-            wandObject.AddComponent<XRGrabInteractable>();
+            wandCollider.size = new Vector3(0.12f, 0.12f, 0.18f);
+            var wandGrab = wandObject.AddComponent<XRGrabInteractable>();
+            wandGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            wandGrab.throwOnDetach = false;
             var wandBarrel = CreateCylinder(wandObject.transform, "Barrel", Vector3.zero, 0.03f, 0.42f, materials.WoodLight, false);
             wandBarrel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            var wandTip = CreateSphere(wandObject.transform, "Tip", new Vector3(0f, 0f, 0.24f), 0.09f, materials.Ember, false);
+            CreateSphere(wandObject.transform, "Tip", new Vector3(0f, 0f, 0.24f), 0.09f, materials.Ember, false);
             var muzzle = new GameObject("Muzzle").transform;
             muzzle.SetParent(wandObject.transform, false);
             muzzle.localPosition = new Vector3(0f, 0f, 0.3f);
+            var beamObject = new GameObject("WandBeam");
+            beamObject.transform.SetParent(hazards, false);
+            var beamLine = beamObject.AddComponent<LineRenderer>();
+            beamLine.useWorldSpace = true;
+            beamLine.positionCount = 2;
+            beamLine.widthMultiplier = 0.025f;
+            beamLine.sharedMaterial = materials.Magic;
+            beamLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            beamLine.receiveShadows = false;
+            beamLine.enabled = false;
+
+            var beamLightObject = new GameObject("BeamLight");
+            beamLightObject.transform.SetParent(beamObject.transform, false);
+            var beamLight = beamLightObject.AddComponent<Light>();
+            beamLight.type = LightType.Point;
+            beamLight.range = 3f;
+            beamLight.intensity = 3f;
+            beamLight.color = new Color(1f, 0.2f, 0.85f);
+            beamLight.shadows = LightShadows.None;
+            beamLight.enabled = false;
+
             var wand = wandObject.AddComponent<WandWeapon>();
             var wandSerialized = new SerializedObject(wand);
             wandSerialized.FindProperty("muzzle").objectReferenceValue = muzzle;
             wandSerialized.FindProperty("range").floatValue = 8f;
             wandSerialized.FindProperty("cooldown").floatValue = 0.3f;
             wandSerialized.FindProperty("hitMask").intValue = ~0;
+            wandSerialized.FindProperty("beam").objectReferenceValue = beamLine;
+            wandSerialized.FindProperty("beamLight").objectReferenceValue = beamLight;
+            wandSerialized.FindProperty("beamDuration").floatValue = 0.08f;
             wandSerialized.ApplyModifiedPropertiesWithoutUndo();
-            wandTip.name = "WandTip";
+
+            var glassCase = glassObject.AddComponent<BreakableGlassCase>();
+            var caseSerialized = new SerializedObject(glassCase);
+            caseSerialized.FindProperty("glass").objectReferenceValue = glassObject;
+            caseSerialized.FindProperty("glassCollider").objectReferenceValue = glassCollider;
+            caseSerialized.FindProperty("contentsGrab").objectReferenceValue = wandGrab;
+            caseSerialized.FindProperty("contents").objectReferenceValue = wandObject.transform;
+            caseSerialized.FindProperty("requiredImpact").floatValue = 0.4f;
+            caseSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var hammerObject = new GameObject("EmergencyHammer");
+            hammerObject.transform.SetParent(hazards, false);
+            hammerObject.transform.position = new Vector3(sideX, 1.15f, -1.6f);
+            var hammerBody = hammerObject.AddComponent<Rigidbody>();
+            hammerBody.mass = 0.6f;
+            hammerBody.useGravity = false;
+            var hammerCollider = hammerObject.AddComponent<BoxCollider>();
+            hammerCollider.size = new Vector3(0.08f, 0.3f, 0.08f);
+            hammerObject.AddComponent<XRGrabInteractable>();
+            CreateCylinder(hammerObject.transform, "Handle", new Vector3(0f, -0.1f, 0f), 0.02f, 0.28f, materials.WoodLight, false);
+            CreateBox(hammerObject.transform, "Head", new Vector3(0f, 0.08f, 0f), new Vector3(0.22f, 0.08f, 0.08f), materials.Metal, false);
+            hammerObject.AddComponent<EmergencyHammer>();
+        }
+
+        static void BuildLabPersistence(Transform parent, PrototypeData data, AlchemicalItem itemPrefab)
+        {
+            var root = new GameObject("LabPersistence");
+            root.transform.SetParent(parent, false);
+            var persistence = root.AddComponent<LabPersistence>();
+            var serialized = new SerializedObject(persistence);
+            serialized.FindProperty("database").objectReferenceValue = data.Database;
+            serialized.FindProperty("itemPrefab").objectReferenceValue = itemPrefab;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void BuildLocomotionSettings(Transform parent, PrototypeMaterials materials)
+        {
+            Behaviour teleport = null;
+            Behaviour move = null;
+            Behaviour snapTurn = null;
+
+            var providers = Object.FindObjectsByType<LocomotionProvider>(FindObjectsSortMode.None);
+            for (int i = 0; i < providers.Length; i++)
+            {
+                var provider = providers[i];
+                if (provider == null)
+                    continue;
+
+                string typeName = provider.GetType().Name;
+                if (teleport == null && typeName.IndexOf("Teleport", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    teleport = provider;
+                }
+                else if (move == null && typeName.IndexOf("ContinuousMove", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    move = provider;
+                }
+                else if (snapTurn == null && typeName.IndexOf("SnapTurn", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    snapTurn = provider;
+                }
+            }
+
+            var root = new GameObject("LocomotionSettings");
+            root.transform.SetParent(parent, false);
+            CreateBox(root.transform, "Pedestal", new Vector3(2.6f, 0.45f, -1.8f), new Vector3(0.4f, 0.9f, 0.4f), materials.WoodDark, true);
+            var button = CreateButton(root.transform, "LocomotionToggle", new Vector3(2.6f, 0.98f, -1.8f), materials, "LOCOMOÇÃO");
+
+            var settings = root.AddComponent<LocomotionSettings>();
+            var serialized = new SerializedObject(settings);
+            serialized.FindProperty("teleportProvider").objectReferenceValue = teleport;
+            serialized.FindProperty("continuousMoveProvider").objectReferenceValue = move;
+            serialized.FindProperty("snapTurnProvider").objectReferenceValue = snapTurn;
+            serialized.FindProperty("modeButton").objectReferenceValue = button;
+            serialized.FindProperty("startInTeleport").boolValue = true;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            if (teleport == null || move == null)
+                Debug.LogWarning("[Fulliron] LocomotionSettings: teleporte e/ou movimento contínuo não encontrados na cena.");
+        }
+
+        static void BuildLabReset(Transform parent, PrototypeMaterials materials)
+        {
+            var root = new GameObject("LabReset");
+            root.transform.SetParent(parent, false);
+            CreateBox(root.transform, "Pedestal", new Vector3(-2.35f, 0.45f, 2.15f), new Vector3(0.4f, 0.9f, 0.4f), materials.WoodDark, true);
+            var resetButton = CreateButton(root.transform, "ResetButton", new Vector3(-2.35f, 0.98f, 2.15f), materials, "RESET");
+
+            var reset = root.AddComponent<LabReset>();
+            var serialized = new SerializedObject(reset);
+            serialized.FindProperty("resetButton").objectReferenceValue = resetButton;
+            serialized.FindProperty("resetGrimoire").boolValue = false;
+            serialized.FindProperty("destroyLooseItems").boolValue = false;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void BuildGrimoireStation(Transform stations, GrimoireManager grimoire, PrototypeMaterials materials)
@@ -1827,6 +2358,18 @@ namespace Fulliron.Alchemy.Editor
                 0.4f,
                 new[] { data.Dew, data.Iron },
                 new[] { 0.95f, 1.25f },
+                itemPrefab,
+                materials);
+
+            CreateShelfUnit(
+                shelves,
+                "ShelfEast2",
+                new Vector3(3.55f, 0f, 0.2f),
+                Quaternion.Euler(0f, -90f, 0f),
+                1.6f,
+                0.4f,
+                new[] { data.Silver, data.Copper, data.Tin, data.Lead },
+                new[] { 0.7f, 1.0f, 1.3f, 1.6f },
                 itemPrefab,
                 materials);
         }
@@ -2623,6 +3166,7 @@ namespace Fulliron.Alchemy.Editor
             public Material Cork;
             public Material Fabric;
             public Material Ember;
+            public Material Magic;
             public Material Hover;
         }
 
@@ -2633,6 +3177,10 @@ namespace Fulliron.Alchemy.Editor
             public AlchemicalComponent Salt;
             public AlchemicalComponent Dew;
             public AlchemicalComponent Iron;
+            public AlchemicalComponent Silver;
+            public AlchemicalComponent Copper;
+            public AlchemicalComponent Tin;
+            public AlchemicalComponent Lead;
             public AlchemyDatabase Database;
             public SymbolTemplate Symbol;
         }

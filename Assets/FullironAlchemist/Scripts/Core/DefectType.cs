@@ -6,8 +6,6 @@ namespace Fulliron.Alchemy
         Overprocessed,
         Underprocessed,
         WrongComponent,
-        WrongPlacement,
-        WrongOrder,
-        BadTiming
+        WrongPlacement
     }
 }

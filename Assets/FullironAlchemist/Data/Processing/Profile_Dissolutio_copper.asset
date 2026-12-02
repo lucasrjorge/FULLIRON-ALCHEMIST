@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 118d64e52456f9b4489076cf239c7617, type: 3}
+  m_Name: Profile_Dissolutio_copper
+  m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.ProcessingProfile
+  input: {fileID: 11400000, guid: 3d3de24e0e0c73e499189d7fa4fdbbca, type: 2}
+  anyInputState: 1
+  inputState: 0
+  process: 1
+  outcomes:
+  - minProgress: 0
+    maxProgress: 0.35
+    output: {fileID: 11400000, guid: 74617e03c8485df4287d3609f1be690c, type: 2}
+    outputState: 1
+    residueAmount: 1
+    crystalOutput: {fileID: 0}
+    crystalState: 10
+    message: Dissolutio incompleta.
+  - minProgress: 0.35
+    maxProgress: 0.7
+    output: {fileID: 11400000, guid: d277cfeeba4696847ac66b252b0d2c73, type: 2}
+    outputState: 2
+    residueAmount: 1
+    crystalOutput: {fileID: 0}
+    crystalState: 10
+    message: Dissolvido.
+  - minProgress: 0.7
+    maxProgress: 1
+    output: {fileID: 11400000, guid: e246dd2257f213e478b7ac0b03de86c5, type: 2}
+    outputState: 3
+    residueAmount: 2
+    crystalOutput: {fileID: 0}
+    crystalState: 10
+    message: Superdissolvido.
+  interruptOutcome:
+    minProgress: 0
+    maxProgress: 1
+    output: {fileID: 0}
+    outputState: 0
+    residueAmount: 1
+    crystalOutput: {fileID: 0}
+    crystalState: 10
+    message: 

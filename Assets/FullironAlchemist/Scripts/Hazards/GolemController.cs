@@ -13,6 +13,7 @@ namespace Fulliron.Alchemy
         [Header("Empurrar objetos")]
         [SerializeField, Min(0f)] float pushRadius = 0.7f;
         [SerializeField, Min(0f)] float pushForce = 1.5f;
+        [SerializeField, Min(0f)] float tossUpward = 0f;
 
         Vector3 origin;
         Vector3 target;
@@ -81,7 +82,8 @@ namespace Fulliron.Alchemy
                 if (direction.sqrMagnitude < 0.0001f)
                     continue;
 
-                body.AddForce(direction.normalized * pushForce, ForceMode.VelocityChange);
+                Vector3 force = direction.normalized * pushForce + Vector3.up * tossUpward;
+                body.AddForce(force, ForceMode.VelocityChange);
             }
         }
 

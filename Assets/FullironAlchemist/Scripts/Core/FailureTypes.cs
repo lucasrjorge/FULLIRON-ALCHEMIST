@@ -19,14 +19,6 @@ namespace Fulliron.Alchemy
         Golem
     }
 
-    public enum BlockTarget
-    {
-        None,
-        Table,
-        Area,
-        Lab
-    }
-
     [Flags]
     public enum PlayerEffectFlags
     {

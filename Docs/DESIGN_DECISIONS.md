@@ -98,7 +98,7 @@ As decisões abaixo são a base para os outros documentos. Quando houver conflit
 **Decisão:** o Grimório registra erros e resultados inesperados como descobertas/notas.
 
 - Todas as páginas de receita existem desde o início, incompletas.
-- O jogador descobre processos, tempos, símbolo e sigilos.
+- O jogador descobre processos, tempos e o símbolo.
 - Sucesso completa a página.
 - Falha também é registrada.
 - Componentes feios podem ganhar páginas próprias.
@@ -124,25 +124,20 @@ As decisões abaixo são a base para os outros documentos. Quando houver conflit
 
 ### 2.12 Símbolo e desenho
 
-**Decisão:** o jogador desenha **tudo à mão livre, em uma sequência**:
-
-- símbolo principal;
-- sigilos dos elementos;
-- o sistema separa por traços, forma e posição.
+**Decisão:** o jogador desenha **apenas o símbolo que conecta as âncoras**, à mão livre.
 
 Regras:
 
-- Sigilos são os símbolos alquímicos clássicos de Aqua, Ignis, Terra e Aer.
-- O símbolo principal tem alta tolerância e pode ser expresso com estilo próprio.
-- A posição dos sigilos é restrita às âncoras do template.
-- O símbolo principal deve conectar os sigilos de forma congruente com o template.
+- As âncoras (Aqua, Ignis, Terra, Aer) são **posições físicas** onde os componentes são colocados e **não são desenhadas**.
+- O símbolo tem alta tolerância e pode ser expresso com estilo próprio.
+- O desenho precisa passar dentro da tolerância de **todas as âncoras** e ter comprimento mínimo.
 - O jogador pode criar variações intencionais aceitas.
-- O protótipo usa validador geométrico com famílias de templates; o LAYA entra depois.
+- O protótipo usa validador geométrico (conexão das âncoras); o desenho de referência de cada reação será validado pelo LAYA depois.
 
 **Alternativas descartadas:**
 
-- Sockets fixos nos pontos cardeais sem o símbolo definir posições.
-- Desenho só do símbolo principal, com sigilos por carimbo.
+- Sockets fixos nos pontos cardeais sem o símbolo definir a conexão.
+- Desenhar os sigilos/âncoras além do símbolo.
 - Símbolo escolhido por menu/paleta.
 
 ### 2.13 Validação do desenho e conjuração
@@ -338,18 +333,18 @@ A consequência de uma reação é definida pelo **tipo de erro** (`DefectType`)
 | DefectType | Gatilho | Consequência | Correção |
 |---|---|---|---|
 | `Overprocessed` | Componente usado além do estado-alvo (superdissolvido, supercalcinado, cinza, gás além do pedido). | Reação explode e o laboratório pega fogo. | Encher um balde d'água e jogar no fogo. |
-| `Underprocessed` | Componente usado abaixo do estado-alvo (cru, incompleto, gás fraco quando exigia mais). | Reação falha; gravidade invertida: **apenas objetos do cenário flutuam**, o jogador não. | Pegar um Papiro de Correção na parede e conjurar o gesto perto dele. |
-| `WrongComponent` | Componente/química errada em uma âncora. | Reação adversa gera um **golem** que bagunça o laboratório. | Arma Varinha: formato de pistola com ponta de varinha, dispara magia rosa, destrói o golem. |
-| `WrongPlacement` | Componentes certos nas âncoras erradas. | Efeito parecido, porém errado, definido pela receita (ex.: árvore aparece e depois pega fogo). | Tomar medidas e limpar a reação na mesa (ex.: apagar o fogo). |
-| `WrongOrder` | Ordem de processos errada. | Componente novo e permanente; ao ser usado na reação que esperava o certo, dispara falha adversa. | Depende da consequência gerada. |
-| `BadTiming` | Interrupção/tempo inadequado na condução do processo. | O componente resultante cai em estado sub/superprocessado; ao ser usado, dispara `Underprocessed`/`Overprocessed`. | Idem. |
+| `Underprocessed` | Componente usado abaixo do estado-alvo (cru, incompleto, gás fraco quando exigia mais). | Reação falha; gravidade invertida: **apenas objetos do cenário flutuam**, o jogador não. | Pegar o Papiro de Correção, fazer um desenho rápido e usar. |
+| `WrongComponent` | Componente/química errada em uma âncora (inclui componente gerado por ordem de processos errada). | Um **golem** surge da Mesa do Símbolo e arremessa objetos pela sala. | Pegar o martelo de emergência, **quebrar a vitrine de vidro**, pegar a Arma Varinha e atirar no golem. |
+| `WrongPlacement` | Componentes certos nas âncoras erradas. | Efeito parecido, porém errado, definido pela receita (ex.: árvore aparece e depois pega fogo). | Depende do efeito: tomar as medidas e limpar a reação na mesa. |
 
 Regras:
 
 - **Superprocessar na estação continua criando um componente novo e permanente** (como todos os outros estados de todas as bancadas). O erro só dispara **quando esse componente é usado na reação**.
 - Subprocessar na estação também cria componente novo; o erro dispara no uso na reação.
-- Prioridade quando há mais de um defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`. Default configurável em dados.
-- O `FailureProfile` por receita deixa de definir a categoria; passa a detalhar a consequência (duração, quais objetos flutuam, limpeza específica, efeito no jogador).
+- **Ordem errada de processos** não é um tipo separado: gera um componente novo/errado; ao ser usado na reação esperada, dispara `WrongComponent` (golem).
+- Prioridade quando há mais de um defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`.
+- O `FailureProfile` por receita detalha a consequência (limpeza específica, efeito no jogador); a categoria vem do `DefectType`.
+- **Falha não consome componentes e não bloqueia estações.**
 - O registro no Grimório continua global.
 
 ### 8.2 Gravidade invertida
@@ -360,8 +355,8 @@ Regras:
 
 ### 8.3 Golem e Arma Varinha
 
-- O golem é uma criatura simples que bagunça objetos; não ataca o jogador.
-- A Arma Varinha é uma pistola com ponta de varinha que dispara magia rosa; não é arma de fogo real, é ferramenta mágica de contenção.
+- O golem surge da Mesa do Símbolo, arremessa objetos pela sala e não ataca o jogador.
+- A Arma Varinha fica guardada em uma **vitrine de vidro na parede**. O jogador quebra o vidro com o **martelo de emergência** ao lado e então pega a arma (pistola com ponta de varinha que dispara magia rosa; não é arma de fogo real).
 - Sem dano, morte ou respawn do jogador.
 
 ### 8.4 Jogo completo

@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -15,6 +16,11 @@ namespace Fulliron.Alchemy
         [SerializeField] TMP_Text feedbackText;
         [SerializeField] FailureDirector failureDirector;
 
+        [Header("WrongPlacement")]
+        [SerializeField] Transform wrongPlacementSpawn;
+        [SerializeField] FireHazard wrongPlacementFire;
+        [SerializeField, Min(0f)] float wrongPlacementFireDelay = 3f;
+
         [Header("Símbolo")]
         [SerializeField] SymbolDrawingSurface drawingSurface;
         [SerializeField] SymbolTemplate[] symbolTemplates;
@@ -23,7 +29,7 @@ namespace Fulliron.Alchemy
         [Header("Símbolo demo")]
         [SerializeField] string symbolId = "ouro";
 
-        readonly GeometricSymbolValidator validator = new GeometricSymbolValidator();
+        readonly LayaSymbolValidator validator = new LayaSymbolValidator();
 
         void Start()
         {
@@ -86,14 +92,18 @@ namespace Fulliron.Alchemy
                     }
                 }
 
-                if (resultItemPrefab != null && resultSpawn != null && recipe.result != null)
+                var resultComponent = recipe.result;
+                if (resultComponent == null && !string.IsNullOrEmpty(recipe.resultComponentId))
+                    resultComponent = database.FindComponent(recipe.resultComponentId);
+
+                if (resultItemPrefab != null && resultSpawn != null && resultComponent != null)
                 {
                     var resultItem = Instantiate(resultItemPrefab, resultSpawn.position, resultSpawn.rotation);
-                    resultItem.SetData(recipe.result, recipe.resultState);
+                    var resultState = recipe.result != null ? recipe.resultState : resultComponent.DefaultState;
+                    resultItem.SetData(resultComponent, resultState);
                 }
 
                 grimoire?.DiscoverRecipe(recipe);
-                grimoire?.DiscoverComponent(recipe.result);
                 grimoire?.RevealPlacements(recipe, result.matchedAnchors);
                 Feedback("Reação concluída: " + recipe.displayName + ".");
                 PrototypeLog.Log("Símbolo: reação concluída: " + recipe.displayName + ".");
@@ -104,8 +114,38 @@ namespace Fulliron.Alchemy
                 grimoire?.RecordFailure(result.recipe, result.message, result.failure);
                 grimoire?.RevealPlacements(result.recipe, result.matchedAnchors);
                 failureDirector?.Apply(result.failure);
+
+                if (result.defect == DefectType.WrongPlacement)
+                    PlayWrongPlacement(result.recipe);
+
                 Feedback($"Falha ({result.defect}): {result.message}");
             }
+        }
+
+        void PlayWrongPlacement(ReactionRecipe recipe)
+        {
+            var spawn = wrongPlacementSpawn != null ? wrongPlacementSpawn : resultSpawn;
+            var visualComponent = recipe != null ? recipe.result : null;
+            if (recipe != null && visualComponent == null && !string.IsNullOrEmpty(recipe.resultComponentId))
+                visualComponent = database.FindComponent(recipe.resultComponentId);
+
+            if (spawn != null && resultItemPrefab != null && visualComponent != null)
+            {
+                var item = Instantiate(resultItemPrefab, spawn.position, spawn.rotation);
+                var state = recipe.result != null ? recipe.resultState : visualComponent.DefaultState;
+                item.SetData(visualComponent, state);
+            }
+
+            if (wrongPlacementFire != null)
+                StartCoroutine(IgniteAfterDelay(wrongPlacementFireDelay));
+
+            PrototypeLog.Log("Símbolo: efeito adverso de posição errada.");
+        }
+
+        IEnumerator IgniteAfterDelay(float delay)
+        {
+            yield return new WaitForSeconds(Mathf.Max(0f, delay));
+            wrongPlacementFire?.Ignite();
         }
 
         string ResolveSymbol()

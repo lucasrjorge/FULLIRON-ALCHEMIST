@@ -12,6 +12,7 @@ namespace Fulliron.Alchemy
         [TextArea(2, 4)] public string resultDescription;
         public List<ReactionRequirement> requirements = new List<ReactionRequirement>();
         public AlchemicalComponent result;
+        public string resultComponentId;
         public ComponentState resultState = ComponentState.Raw;
         public bool consumeComponents = true;
         public FailureProfile failureProfile = new FailureProfile();

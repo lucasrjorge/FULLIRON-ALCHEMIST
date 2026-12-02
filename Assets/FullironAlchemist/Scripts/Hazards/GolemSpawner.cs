@@ -12,6 +12,13 @@ namespace Fulliron.Alchemy
 
         public GolemController Current => current;
 
+        public void ResetSpawner()
+        {
+            if (current != null)
+                current.Defeat();
+            current = null;
+        }
+
         public GolemController Spawn(float duration = 0f)
         {
             if (template == null)

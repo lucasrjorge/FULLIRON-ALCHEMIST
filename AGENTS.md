@@ -38,11 +38,11 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - Dissolutio: menos giro = incompleto; mais giro = superdissolvido. Ambos são componentes novos.
 - Calcinatio: estágios visíveis (cru, calcinado, supercalcinado, cinza). Cada estágio é um componente.
 - Sublimatio: 3 estados de gás lidos pela cor do vapor. O jogador escolhe usar o gás ou cristalizar; a cristalização é binária e o cristal depende do estado do gás.
-- O jogador desenha **tudo à mão livre, em uma sequência**: símbolo principal + sigilos dos elementos. O símbolo principal tem alta tolerância; a posição dos sigilos é restrita; o símbolo deve conectar os sigilos de forma congruente com o template.
+- O jogador desenha **apenas o símbolo que conecta as âncoras**, à mão livre. As âncoras (Aqua, Ignis, Terra, Aer) são posições físicas e não são desenhadas. O símbolo tem alta tolerância e precisa passar perto/conectar todas as âncoras.
 - O gesto de conjurar é **juntar as palmas/controles como em uma prece**. A validação do desenho e a reação acontecem nesse gesto.
 - Se o desenho for inválido, tocar um efeito de “magia não se concentra”: som/visual, sem reação e sem consumir componentes.
 - Reações validam **componente exato e/ou tags**. Cada receita referencia um template de símbolo.
-- A falha é definida pelo **tipo de erro** (`DefectType`), não por receita: `Overprocessed` (fogo/balde), `Underprocessed` (gravidade invertida só no cenário/Papiro de Correção), `WrongComponent` (golem/Arma Varinha), `WrongPlacement` (efeito errado por receita/limpar mesa). A receita detalha duração/limpeza.
+- A falha é definida pelo **tipo de erro** (`DefectType`), não por receita: `Overprocessed` (fogo/balde), `Underprocessed` (gravidade invertida só no cenário/Papiro de Correção com desenho rápido), `WrongComponent` (golem/vitrine+martelo+Arma Varinha), `WrongPlacement` (efeito errado por receita/limpar mesa). Ordem errada gera componente errado → `WrongComponent`. Falha não consome componentes nem bloqueia estações.
 - Superprocessar/subprocessar **na estação** só gera outro componente permanente; o erro dispara **no uso na reação**.
 - O Grimório mostra sempre o resultado final. Componentes são revelados quando descobertos; posições (âncoras) só ao executar e acertar a âncora, nunca em tempo real.
 - Não há dano, morte ou respawn do jogador. A gravidade invertida **nunca** afeta o jogador; efeitos permitidos: vinheta/blur e cor/alucinação temporários.

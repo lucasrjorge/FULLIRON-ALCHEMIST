@@ -18,6 +18,9 @@ MonoBehaviour:
   primary: 0
   defaultState: 10
   tags: 32
+  lineageId: sulfur_crystal
+  processStage: 3
+  processedBy: 3
   dissolutionResidue: {fileID: 0}
   calcinationResidueWeak: {fileID: 0}
   calcinationResidueStrong: {fileID: 0}

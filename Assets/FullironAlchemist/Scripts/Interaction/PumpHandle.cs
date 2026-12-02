@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace Fulliron.Alchemy
@@ -13,6 +14,7 @@ namespace Fulliron.Alchemy
         [SerializeField] UnityEvent onPumped = new UnityEvent();
 
         XRGrabInteractable grab;
+        IXRSelectInteractor interactor;
         Vector3 restLocalPosition;
         bool latched;
 
@@ -27,6 +29,37 @@ namespace Fulliron.Alchemy
             restLocalPosition = transform.localPosition;
         }
 
+        void OnEnable()
+        {
+            if (grab == null)
+                grab = GetComponent<XRGrabInteractable>();
+            if (grab == null)
+                return;
+
+            grab.selectEntered.AddListener(OnSelected);
+            grab.selectExited.AddListener(OnDeselected);
+        }
+
+        void OnDisable()
+        {
+            if (grab == null)
+                return;
+
+            grab.selectEntered.RemoveListener(OnSelected);
+            grab.selectExited.RemoveListener(OnDeselected);
+            interactor = null;
+        }
+
+        void OnSelected(SelectEnterEventArgs args)
+        {
+            interactor = args.interactorObject;
+        }
+
+        void OnDeselected(SelectExitEventArgs args)
+        {
+            interactor = null;
+        }
+
         void Update()
         {
             Vector3 axis = localAxis.normalized;
@@ -36,6 +69,7 @@ namespace Fulliron.Alchemy
             {
                 latched = true;
                 onPumped.Invoke();
+                HapticFeedback.Pulse(interactor, 0.35f, 0.05f);
                 PrototypeLog.Log($"Pump '{name}': bombeada.");
             }
             else if (latched && displacement < triggerDistance * 0.5f)

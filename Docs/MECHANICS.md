@@ -9,7 +9,7 @@ Este documento detalha as regras que devem ser implementadas. Os números citado
 - **Tag:** efeito abstrato do componente (`EffectTag`), usado em receitas.
 - **Processo:** Dissolutio, Calcinatio, Sublimatio.
 - **Progresso/intensidade:** valor normalizado de 0 a 1 usado pelas estações para escolher o resultado.
-- **Âncora:** ponto do template de símbolo onde o jogador desenha o sigilo e posiciona o componente.
+- **Âncora:** posição física do template onde o componente é colocado. A âncora **não é desenhada**; o jogador desenha apenas o símbolo que conecta todas elas.
 - **Perfil de falha:** dados por receita que detalham a consequência de uma reação adversa (duração, limpeza, efeito no jogador).
 - **Tipo de erro (`DefectType`):** categoria que define a consequência da falha (ver §7.4).
 
@@ -86,6 +86,15 @@ Regras:
 - Todos os estados de todas as bancadas são componentes válidos e permanentes. Superprocessar ou subprocessar **não** causa erro na estação; o erro só dispara **quando o componente é usado na reação** (§7.4).
 - O item guarda um marcador de desvio em relação ao estado-alvo que permite classificar o defeito no uso (base para `Overprocessed`/`Underprocessed`).
 
+### 3.1 Componentes processados e nomes
+
+- Todo resultado de processamento é um **componente nomeado único**, não um “erro” ou “corrompido”. O ID é determinístico: `id do componente de entrada + estado` (ex.: `silver_calcined`, `silver_calcined_gas_stable`).
+- `ComponentNameTable` mapeia esse ID canônico para o nome de exibição (ex.: `silver_calcined` → “Plutônio”, `silver_supercalcined` → “Metano”, `silver_calcined_gas_stable` → “Gás Etílico”). O nome é dado de conteúdo e pode ser editado.
+- Qualquer componente (primário ou processado) pode passar por qualquer estação/estado. Se não houver perfil autorado, o banco gera um perfil procedural com os mesmos estados e faixas.
+- Receitas podem exigir componentes procedurais por ID (`ReactionRequirement.requiredComponentId`), sem precisar de um asset.
+- Descobrir um componente (mesmo ao errar uma reação) o revela no Grimório e nas páginas de reação que o utilizam.
+- Errar a reação com um componente **errado** gera `WrongComponent` (golem); com um componente **certo, mas super/subprocessado**, gera fogo/gravidade. Isso permite ao jogador inferir a natureza do erro.
+
 ## 4. Estações e regras específicas
 
 ### 4.1 Dissolutio
@@ -146,41 +155,29 @@ Os significados simbólicos dos primários (alma, espírito, corpo, emoções, f
   - componente exato + tags.
 - O resolvedor deve deixar claro no resultado por que falhou (componente errado, estado errado, tag faltando).
 
-## 6. Desenho, sigilos e validação
+## 6. Desenho e validação
 
 ### 6.1 Captura
 
-- O jogador desenha **tudo à mão livre, em uma sequência**, segurando o gatilho para cada traço.
+- O jogador desenha o símbolo **à mão livre**, segurando o gatilho para cada traço.
 - Soltar o gatilho encerra o traço; o próximo traço continua a mesma captura.
 - A captura guarda todos os traços, pontos normalizados, caixas delimitadoras e uma textura renderizada.
 - O jogador pode limpar e recomeçar; a validação só acontece no gesto de conjurar.
 
-### 6.2 Sigilos dos elementos
+### 6.2 Âncoras e conexão
 
-- Os sigilos são os símbolos alquímicos clássicos:
+- As âncoras (Aqua, Ignis, Terra, Aer) são **posições físicas** onde os componentes são colocados; **não são desenhadas**.
+- O jogador desenha apenas o **símbolo que conecta todas as âncoras**.
+- O validador exige que o desenho passe dentro da tolerância de cada âncora e tenha um comprimento mínimo.
+- A ordem/estilo do traço é livre; a forma de referência de cada reação será validada pelo LAYA.
 
-| Elemento | Sigilo |
-|---|---|
-| Aqua | Triângulo apontando para baixo. |
-| Ignis | Triângulo apontando para cima. |
-| Terra | Triângulo para baixo com uma linha horizontal. |
-| Aer | Triângulo para cima com uma linha horizontal. |
+### 6.3 Símbolo
 
-- Cada traço é comparado com os templates de sigilo.
-- Um traço é candidato a sigilo se:
-  - a forma bate com um dos quatro templates;
-  - o tamanho é pequeno em relação ao desenho total;
-  - está próximo de uma âncora do template.
-- Cada âncora deve ter exatamente um sigilo, do elemento exigido pelo template.
-- Posição dos sigilos: tolerância mais restrita que o símbolo principal.
-
-### 6.3 Símbolo principal
-
-- Os traços que não forem sigilos formam o símbolo principal.
-- O símbolo principal é comparado ao template com **alta tolerância**: o jogador pode variar o estilo, desde que a forma geral seja congruente.
-- A congruência inclui conectar/passar perto de todas as âncoras e manter a topologia geral do template.
-- O validador geométrico do protótipo pode usar distância de contorno, IoU rasterizado ou features de traço. O importante é aceitar variações expressivas sem aceitar qualquer rabisco.
-- O LAYA entrará depois como um validador de decisão sobre a textura renderizada, não como um reconhecedor de traços dedicado.
+- O símbolo é comparado ao template com **alta tolerância**: o jogador pode variar o estilo, desde que conecte todas as âncoras.
+- O validador geométrico valida a conexão das âncoras; quando o template tem `referenceImage`, a ponte do LAYA compara a textura renderizada com a referência (IoU rasterizado com tolerância de translação/flip).
+- O jogador pode criar variações expressivas aceitas; o LAYA não é um reconhecedor de traços dedicado.
+- A imagem de referência deve ser quadrada, com traços escuros sobre fundo transparente/branco, e com **Read/Write habilitado** no importador.
+- Quando o modelo LAYA real estiver disponível, basta trocar a implementação de `LayaSymbolValidator` mantendo `ISymbolValidator`.
 
 ### 6.4 Desenho inválido
 
@@ -247,16 +244,11 @@ DefectType
   None
   Overprocessed      // componente acima do estado-alvo
   Underprocessed     // componente abaixo do estado-alvo
-  WrongComponent     // componente/química errada
+  WrongComponent     // componente/química errada (inclui ordem errada de processos)
   WrongPlacement     // componentes certos nas âncoras erradas
-  WrongOrder         // ordem de processos errada
-  BadTiming          // condução/timing inadequado (cai em sub/super)
 
 FailureProfile        // detalha a consequência de um DefectType para a receita
   DefectType defectType
-  bool consumeComponents
-  BlockTarget blockTarget          // None, Table, Area, Lab
-  float blockDuration
   CleanupType cleanupType          // None, WaterBucket, CorrectionPapyrus, WandBlast, TableCleanup
   AnomalyType anomalyType          // None, Fire, GravityInversion, Golem
   PlayerEffectFlags playerEffect   // None, VignetteBlur, ColorHallucination
@@ -269,17 +261,18 @@ Mapeamento padrão (configurável):
 | DefectType | Anomalia | Correção |
 |---|---|---|
 | `Overprocessed` | `Fire` | `WaterBucket`: jogador enche o balde e joga no fogo. |
-| `Underprocessed` | `GravityInversion`: só objetos do cenário flutuam; o jogador não é afetado. | `CorrectionPapyrus`: pegar o papiro na parede e conjurar o gesto perto dele. |
-| `WrongComponent` | `Golem`: criatura simples que bagunça objetos, não ataca o jogador. | `WandBlast`: Arma Varinha (pistola com ponta de varinha, magia rosa). |
-| `WrongPlacement` | Efeito similar e errado definido pela receita (ex.: árvore que pega fogo). | `TableCleanup`: tomar medidas e limpar a mesa. |
-| `WrongOrder` | Gera componente novo; ao usar, dispara a falha do componente resultante. | Depende do defeito gerado. |
-| `BadTiming` | Resolve como `Underprocessed` ou `Overprocessed`. | Idem. |
+| `Underprocessed` | `GravityInversion`: só objetos do cenário flutuam; o jogador não é afetado. | `CorrectionPapyrus`: pegar o papiro, fazer um desenho rápido e usar. |
+| `WrongComponent` | `Golem`: surge da Mesa do Símbolo e arremessa objetos; não ataca o jogador. | Quebrar a vitrine de vidro com o martelo de emergência e usar a Arma Varinha (magia rosa). |
+| `WrongPlacement` | Efeito similar e errado definido pela receita (ex.: árvore que pega fogo). | Depende do efeito: tomar as medidas e limpar a mesa. |
 
 Regras:
 
 - Superprocessar/subprocessar **na estação** apenas gera outro componente permanente; o erro dispara no **uso na reação**.
-- Prioridade quando há mais de um defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`. Configurável em dados.
-- O `FailureProfile` por receita detalha a consequência (duração, quais objetos flutuam, limpeza específica, efeito no jogador); a categoria vem do `DefectType`.
+- **Ordem errada** não é detectada como um tipo próprio: processar fora de ordem gera outro componente; ao usá-lo na reação esperada, ele cai em `WrongComponent` e dispara o golem.
+- **Todos os componentes** podem passar por **todas as estações e todos os estados**: se não houver um perfil autorado para o par componente+processo, o banco gera um perfil procedural com os mesmos estados/faixas das estações. O componente resultante é identificado por `id do componente + estado` (ex.: `silver_dissolved_calcined`), com `lineageId`/`processStage` próprios.
+- Prioridade quando há mais de um defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`.
+- O `FailureProfile` por receita detalha a consequência (limpeza específica, efeito no jogador); a categoria vem do `DefectType`.
+- Falha **não consome componentes** e **não bloqueia estações**.
 - A falha é registrada no Grimório quando `recordInGrimoire` for verdadeiro.
 - Nenhuma falha causa dano, morte ou respawn do jogador.
 
@@ -305,7 +298,7 @@ Regras:
   - resultado final sempre visível;
   - componentes revelados à medida que são descobertos;
   - posições reveladas apenas ao executar e acertar a âncora;
-  - processos, tempos, símbolo e sigilos descobertos pelo jogador.
+  - processos, tempos e o símbolo descobertos pelo jogador.
 - As regras de revelação detalhadas estão em §7.5.
 - Sucesso completo revela resultado, todos os componentes e todas as posições.
 - Falha registra a tentativa, os componentes usados e o resultado adverso.
@@ -340,9 +333,9 @@ Regras:
 ### 10.1 Anomalias e ferramentas de correção
 
 - `Fire` (`Overprocessed`): o fogo se espalha pela bancada; o jogador enche um balde d'água e joga no fogo.
-- `GravityInversion` (`Underprocessed`): **somente objetos do cenário flutuam**; o jogador não é afetado. Corrigido com o Papiro de Correção + gesto de conjurar.
-- `Golem` (`WrongComponent`): criatura simples que bagunça objetos; não ataca o jogador. Destruída pela Arma Varinha (magia rosa).
-- `WrongPlacement`: efeito similar e errado por receita (ex.: árvore que pega fogo); o jogador toma medidas e limpa a mesa.
+- `GravityInversion` (`Underprocessed`): **somente objetos do cenário flutuam**; o jogador não é afetado. Corrigido pegando o Papiro de Correção, fazendo um desenho rápido e usando.
+- `Golem` (`WrongComponent`): surge da Mesa do Símbolo e arremessa objetos; não ataca o jogador. A Arma Varinha fica em uma vitrine de vidro na parede: o jogador quebra o vidro com o martelo de emergência ao lado e usa a arma (magia rosa) para destruir o golem.
+- `WrongPlacement`: efeito similar e errado por receita. No build atual há um efeito genérico configurável: o resultado aparece na mesa e, após um atraso, pega fogo; o jogador apaga com o balde e limpa a mesa. Efeitos específicos por receita entram junto do design das reações.
 - Nenhuma anomalia causa dano ao jogador.
 
 ## 11. Números iniciais sugeridos (placeholders)
@@ -363,8 +356,8 @@ Regras:
 | Sublimatio: faixas de gás | 0–5 fraco, 5–12 estável, 12–20 instável |
 | Sublimatio: cristal | origem + estado do gás |
 | Sublimatio: resfriamento | 8 s |
-| Tolerância de posição do sigilo | ~8 cm no espaço da mesa |
-| Confiança mínima do sigilo | 0,75 |
+| Tolerância de conexão da âncora | ~16 cm no espaço da mesa |
+| Comprimento mínimo do símbolo | definido no template |
 | Distância do gesto de conjurar | 0,15 m |
 | Tempo do gesto | 0,30 s |
 | Capacidade da bandeja | 6 slots |
@@ -377,8 +370,8 @@ Todos esses valores devem ficar em campos do Inspector ou em ScriptableObjects, 
 - Dado o mesmo componente, estado, tags, progresso e símbolo, o resolvedor deve retornar sempre o mesmo resultado.
 - Testar cada faixa de processo de forma isolada.
 - Testar reação por componente exato e por tags.
-- Testar desenho válido, desenho inválido, sigilo faltando, sigilo na âncora errada e símbolo principal incoerente.
-- Testar perfis de falha: consumo, bloqueio, limpeza, distorção e efeito no jogador.
+- Testar desenho válido, desenho inválido, símbolo que não conecta uma âncora e desenho curto demais.
+- Testar perfis de falha: fogo, gravidade invertida, golem e efeito de posição errada.
 - Testar pausa/interrupção removendo o item ou desligando a fonte.
 - Testar o dwell da Dissolutio: parar no estado, aguardar, extração automática e quantidade de resíduo.
 - Testar os 2 resíduos da Calcinatio (chama fraca/forte) e a manutenção/decaimento da chama.

@@ -54,6 +54,7 @@ namespace Fulliron.Alchemy
 
         void OnSelectEntered(SelectEnterEventArgs args)
         {
+            HapticFeedback.Pulse(args, 0.25f, 0.05f);
             Toggle();
         }
 

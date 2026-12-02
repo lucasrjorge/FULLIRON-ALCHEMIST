@@ -64,12 +64,10 @@ namespace Fulliron.Alchemy
         {
             switch (type)
             {
-                case DefectType.Overprocessed: return 6;
-                case DefectType.Underprocessed: return 5;
-                case DefectType.WrongComponent: return 4;
-                case DefectType.WrongPlacement: return 3;
-                case DefectType.WrongOrder: return 2;
-                case DefectType.BadTiming: return 1;
+                case DefectType.Overprocessed: return 4;
+                case DefectType.Underprocessed: return 3;
+                case DefectType.WrongComponent: return 2;
+                case DefectType.WrongPlacement: return 1;
                 default: return 0;
             }
         }

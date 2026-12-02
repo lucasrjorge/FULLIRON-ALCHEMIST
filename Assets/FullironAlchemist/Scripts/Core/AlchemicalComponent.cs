@@ -52,6 +52,32 @@ namespace Fulliron.Alchemy
         public Color EmissionColor => emissionColor;
         public float EmissionIntensity => emissionIntensity;
 
+        public void ConfigureRuntime(
+            string newId,
+            string newDisplayName,
+            string newDescription,
+            bool isPrimary,
+            ComponentState state,
+            EffectTag tagFlags,
+            Color tintColor,
+            string lineage,
+            int stage,
+            ProcessType processedByProcess)
+        {
+            id = newId;
+            displayName = newDisplayName;
+            description = newDescription;
+            primary = isPrimary;
+            defaultState = state;
+            tags = tagFlags;
+            color = tintColor;
+            emissionColor = Color.black;
+            emissionIntensity = 0f;
+            lineageId = lineage;
+            processStage = stage;
+            processedBy = processedByProcess;
+        }
+
         void OnValidate()
         {
             if (string.IsNullOrWhiteSpace(id))

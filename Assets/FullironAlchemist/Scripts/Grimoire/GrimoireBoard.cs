@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -97,7 +98,7 @@ namespace Fulliron.Alchemy
 
                     bool positionKnown = manager.IsPlacementRevealed(recipe, requirement.anchorElement);
                     string anchor = positionKnown ? requirement.anchorElement.ToString() : "?";
-                    builder.AppendLine("  " + anchor + ": " + RequirementRevealLabel(requirement));
+                    builder.AppendLine("  " + anchor + ": " + RequirementRevealLabel(requirement, database));
                 }
             }
 
@@ -110,6 +111,8 @@ namespace Fulliron.Alchemy
             builder.AppendLine("Componentes descobertos:");
 
             int count = 0;
+            var shown = new HashSet<string>();
+
             if (database != null && database.components != null)
             {
                 for (int i = 0; i < database.components.Count; i++)
@@ -118,6 +121,41 @@ namespace Fulliron.Alchemy
                     if (component == null || !manager.IsComponentDiscovered(component))
                         continue;
                     builder.AppendLine("- " + component.DisplayName);
+                    if (!AppendConstruction(builder, database, component))
+                        AppendStoredConstruction(builder, manager.GetComponentConstruction(component.Id));
+                    shown.Add(component.Id);
+                    count++;
+                }
+            }
+
+            var runtime = database != null ? database.RuntimeComponents : null;
+            if (runtime != null)
+            {
+                foreach (var component in runtime)
+                {
+                    if (component == null || !manager.IsComponentDiscovered(component))
+                        continue;
+                    builder.AppendLine("- " + component.DisplayName);
+                    if (!AppendConstruction(builder, database, component))
+                        AppendStoredConstruction(builder, manager.GetComponentConstruction(component.Id));
+                    shown.Add(component.Id);
+                    count++;
+                }
+            }
+
+            var savedIds = manager.DiscoveredComponentIds;
+            if (savedIds != null)
+            {
+                for (int i = 0; i < savedIds.Count; i++)
+                {
+                    string id = savedIds[i];
+                    if (string.IsNullOrEmpty(id) || shown.Contains(id))
+                        continue;
+
+                    string savedName = manager.GetComponentName(id);
+                    builder.AppendLine("- " + (string.IsNullOrEmpty(savedName) ? id : savedName));
+                    AppendStoredConstruction(builder, manager.GetComponentConstruction(id));
+                    shown.Add(id);
                     count++;
                 }
             }
@@ -128,11 +166,85 @@ namespace Fulliron.Alchemy
             if (!string.IsNullOrEmpty(manager.LastFailure))
                 builder.AppendLine("\nÚltima falha: " + manager.LastFailure);
 
+            var notes = manager.Notes;
+            if (notes != null && notes.Count > 0)
+            {
+                builder.AppendLine("\nNotas:");
+                int start = Mathf.Max(0, notes.Count - 3);
+                for (int i = start; i < notes.Count; i++)
+                    builder.AppendLine("  - " + notes[i]);
+            }
+
             return builder.ToString();
         }
 
-        string RequirementRevealLabel(ReactionRequirement requirement)
+        bool AppendConstruction(StringBuilder builder, AlchemyDatabase database, AlchemicalComponent component)
         {
+            if (database == null || component == null || component.IsPrimary)
+                return false;
+
+            bool found = AppendConstructionFrom(builder, database.processingProfiles, component);
+            found |= AppendConstructionFrom(builder, database.RuntimeProfiles, component);
+            return found;
+        }
+
+        static bool AppendConstructionFrom(
+            StringBuilder builder,
+            IEnumerable<ProcessingProfile> profiles,
+            AlchemicalComponent component)
+        {
+            if (profiles == null)
+                return false;
+
+            bool found = false;
+
+            foreach (var profile in profiles)
+            {
+                if (profile == null || profile.outcomes == null)
+                    continue;
+
+                for (int j = 0; j < profile.outcomes.Count; j++)
+                {
+                    var outcome = profile.outcomes[j];
+                    if (outcome == null || outcome.output != component)
+                        continue;
+                    if (outcome.output == profile.input)
+                        continue;
+
+                    string input = profile.input != null ? profile.input.DisplayName : "?";
+                    int min = Mathf.RoundToInt(outcome.minProgress * 100f);
+                    int max = Mathf.RoundToInt(outcome.maxProgress * 100f);
+                    builder.AppendLine("    <- " + input + " via " + profile.process + " (" + min + "-" + max + "%)");
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        static void AppendStoredConstruction(StringBuilder builder, string construction)
+        {
+            if (!string.IsNullOrEmpty(construction))
+                builder.AppendLine("    <- " + construction);
+        }
+
+        string RequirementRevealLabel(ReactionRequirement requirement, AlchemyDatabase database)
+        {
+            if (!string.IsNullOrEmpty(requirement.requiredComponentId))
+            {
+                if (!manager.IsComponentIdDiscovered(requirement.requiredComponentId))
+                    return "???";
+
+                var component = database != null ? database.FindComponent(requirement.requiredComponentId) : null;
+                string storedName = manager.GetComponentName(requirement.requiredComponentId);
+                string label = component != null
+                    ? component.DisplayName
+                    : (!string.IsNullOrEmpty(storedName) ? storedName : requirement.requiredComponentId);
+                if (requirement.requireState)
+                    label += " (" + requirement.requiredState + ")";
+                return label;
+            }
+
             if (requirement.exactComponent != null && manager.IsComponentDiscovered(requirement.exactComponent))
                 return RequirementLabel(requirement);
 

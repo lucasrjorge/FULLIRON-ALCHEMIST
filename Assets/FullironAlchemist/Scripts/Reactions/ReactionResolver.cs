@@ -72,7 +72,9 @@ namespace Fulliron.Alchemy
             if (!string.IsNullOrWhiteSpace(message))
                 profile.failureMessage = message;
 
-            return ReactionResult.Fail(recipe, profile.failureMessage, profile);
+            var result = ReactionResult.Fail(recipe, profile.failureMessage, profile);
+            result.defect = defect;
+            return result;
         }
 
         static bool Matches(ReactionRecipe recipe, ReactionRequest request)
@@ -87,7 +89,7 @@ namespace Fulliron.Alchemy
                     return false;
 
                 Placement placement = FindPlacement(request, requirement.anchorElement);
-                if (placement == null || !requirement.Matches(placement.item))
+                if (placement == null || !RequirementSatisfied(requirement, placement.item))
                     return false;
             }
 
@@ -107,11 +109,16 @@ namespace Fulliron.Alchemy
                     continue;
 
                 Placement placement = FindPlacement(request, requirement.anchorElement);
-                if (placement != null && requirement.Matches(placement.item))
+                if (placement != null && RequirementSatisfied(requirement, placement.item))
                     count++;
             }
 
             return count;
+        }
+
+        static bool RequirementSatisfied(ReactionRequirement requirement, AlchemicalItem item)
+        {
+            return requirement != null && requirement.Matches(item);
         }
 
         static List<AlchemicalElement> CollectMatchedAnchors(ReactionRecipe recipe, ReactionRequest request)

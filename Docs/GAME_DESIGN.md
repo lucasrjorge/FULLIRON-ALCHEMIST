@@ -19,8 +19,8 @@ O jogo não é sobre apertar a combinação certa de um menu. É sobre entender 
 2. **Erro é conteúdo.** Processar errado transforma o componente em outro componente permanente, que pode ser útil em outra receita.
 3. **Observação vence chute.** O jogador vê cor, vapor, estágios, som e movimento; o alvo exato nem sempre é mostrado.
 4. **Tempo real com pressão.** Processos continuam enquanto o jogador faz outra coisa. Ignorar gera um componente diferente do pedido.
-5. **Desenho é intenção.** O símbolo principal é expressivo e tolerante; os sigilos dos elementos e suas posições são restritos.
-6. **Consequência específica.** Cada receita define seu próprio perfil de falha: consumo, bloqueio, limpeza, anomalia e efeito no jogador.
+5. **Desenho é intenção.** O jogador desenha apenas o símbolo que conecta as âncoras; as âncoras não são desenhadas.
+6. **Consequência específica.** Cada receita define seu próprio efeito adverso e forma de limpeza; falhas não consomem componentes nem bloqueiam estações.
 
 ## Loop de gameplay
 
@@ -28,7 +28,7 @@ O jogo não é sobre apertar a combinação certa de um menu. É sobre entender 
 Olhar o Grimório
   -> Pegar ingredientes nas estantes
   -> Modificar os componentes nas estações
-  -> Desenhar o símbolo principal + sigilos dos elementos
+  -> Desenhar o símbolo que conecta as âncoras
   -> Posicionar os componentes nas âncoras
   -> Juntar as palmas/controles para conjurar
   -> Observar o resultado
@@ -45,7 +45,7 @@ O laboratório do protótipo é um bloqueio (blockout) com primitivas, materiais
 
 | Área | Função |
 |---|---|
-| Mesa do Símbolo | Desenhar símbolo e sigilos, posicionar componentes nas âncoras, usar a bandeja e conjurar. |
+| Mesa do Símbolo | Desenhar o símbolo que conecta as âncoras, posicionar componentes nas âncoras, usar a bandeja e conjurar. |
 | Mesa da Dissolução | Dissolutio: tubo, pistão, manivela e bandeja de resíduo. |
 | Mesa da Calcinatio | Calcinatio: grelha, fole, botão de selar, fogo, medidor e extensão de Terra. |
 | Mesa da Gaseificação | Sublimatio: aquecedor, câmara de gás, ventoinha, câmara de resfriamento e saídas. |
@@ -54,8 +54,9 @@ O laboratório do protótipo é um bloqueio (blockout) com primitivas, materiais
 | Púlpito do Grimório | Livro/painel world-space com páginas incompletas e descobertas. |
 | Área de limpeza | Ferramentas físicas e destino para resíduos/anomalias. |
 | Fonte de água | Encher o balde d'água para apagar incêndios (falha `Overprocessed`). |
-| Parede de Correção | Papiro de Correção usado com o gesto de conjurar (falha `Underprocessed`). |
-| Suporte da Arma Varinha | Pistola com ponta de varinha que dispara magia rosa contra o golem (falha `WrongComponent`). |
+| Parede de Correção | Papiro de Correção: pegar, fazer um desenho rápido e usar (falha `Underprocessed`). |
+| Vitrine da Arma Varinha | Vitrine de vidro com a pistola-varinha; quebrar com o martelo de emergência e atirar no golem (falha `WrongComponent`). |
+| Martelo de emergência | Fica ao lado da vitrine para quebrar o vidro. |
 
 O layout deve permitir que o jogador veja e ouça as estações passivas enquanto trabalha em outra. Os alertas de processo usam som + luz + movimento.
 
@@ -150,11 +151,10 @@ Cada componente possui tags de efeito. As tags podem ser atribuídas/alteradas c
 
 ## Símbolo e conjuração
 
-- O jogador desenha **tudo à mão livre, em uma sequência**: o símbolo principal e os sigilos dos elementos.
-- Sigilos dos elementos: símbolos alquímicos clássicos (Aqua, Ignis, Terra, Aer).
-- O **símbolo principal** tem alta tolerância e pode ser expresso com estilo próprio, mas precisa conectar os sigilos de forma congruente com o template.
-- A **posição dos sigilos** é restrita às âncoras do template.
-- O jogador também pode criar variações intencionais aceitas; o validador geométrico do protótipo usa famílias de templates e tolerância. O LAYA entra depois para validar a imagem renderizada como modelo de decisão.
+- O jogador desenha **apenas o símbolo que conecta as âncoras**. As âncoras são posições físicas e **não são desenhadas**.
+- O símbolo tem alta tolerância e pode ser expresso com estilo próprio, mas precisa passar perto/conectar todas as âncoras do template.
+- O validador geométrico verifica a conexão das âncoras e um comprimento mínimo; o desenho de referência de cada reação será validado pelo LAYA depois.
+- O jogador também pode criar variações intencionais aceitas.
 - A validação acontece no **gesto de conjurar**: juntar as palmas/controles como em uma prece, com animação contextual das mãos/palmas.
 - Se o desenho for inválido, toca um efeito sonoro/visual de “magia não se concentra”; a reação não acontece e os componentes permanecem na mesa.
 - Não há consumo de componentes por desenho inválido.
@@ -194,7 +194,7 @@ Resultado: árvore. É a primeira cadeia concreta do jogo completo e usa os 10 p
 - O Grimório já contém **todas as páginas de receitas**, mas incompletas: cada página mostra sempre o **resultado final**.
 - **Componentes** que o jogador descobre são revelados nas páginas das reações que os usam.
 - **Posições (âncoras/elementos)** de um componente só são reveladas ao **executar a reação** e acertar aquela âncora; não há revelação em tempo real durante o posicionamento.
-- Processos, ordem, tempo/temperatura, símbolo e sigilos são descobertos pelo jogador.
+- Processos, ordem, tempo/temperatura e o símbolo são descobertos pelo jogador.
 - Receita completa = resultado + todos os componentes + todas as posições descobertos.
 - As últimas páginas são reservadas aos componentes: o que o jogador sabe confeccionar.
 - Falhas e resultados inesperados também são registrados como descobertas/notas.
@@ -205,11 +205,12 @@ Resultado: árvore. É a primeira cadeia concreta do jogo completo e usa os 10 p
 A consequência é definida pelo **tipo de erro** (`DefectType`). Processar errado na estação **não** é o erro: gera apenas outro componente permanente. O erro dispara **no uso na reação**.
 
 - **`Overprocessed` (componente acima do estado-alvo):** a reação explode e o laboratório pega fogo. O jogador enche um balde d'água e joga no fogo.
-- **`Underprocessed` (componente abaixo do estado-alvo):** a reação falha e a gravidade se inverte. **Somente objetos do cenário** flutuam; o jogador não é afetado. O jogador pega um Papiro de Correção na parede e faz o gesto de conjurar perto dele.
-- **`WrongComponent` (componente/química errada):** reação adversa gera um **golem** que começa a bagunçar o laboratório. O jogador usa a **Arma Varinha** (formato de pistola com ponta de varinha, dispara magia rosa) para destruí-lo.
-- **`WrongPlacement` (componentes nas âncoras erradas):** efeito parecido, porém errado, definido pela receita. Exemplo: numa reação de árvore, a árvore aparece e, após uma pausa dramática, começa a pegar fogo. O jogador toma as medidas necessárias e limpa a mesa (ex.: apagar o fogo).
-- **`WrongOrder` / `BadTiming`:** geram um componente novo permanente que, ao ser usado na reação esperada, dispara uma das falhas acima.
+- **`Underprocessed` (componente abaixo do estado-alvo):** a reação falha e a gravidade se inverte. **Somente objetos do cenário** flutuam; o jogador não é afetado. O jogador pega o Papiro de Correção, faz um desenho rápido e usa.
+- **`WrongComponent` (componente/química errada):** um **golem** surge da Mesa do Símbolo e começa a arremessar objetos pela sala. O jogador pega o martelo de emergência, **quebra a vitrine de vidro** da parede, pega a **Arma Varinha** (pistola com ponta de varinha, magia rosa) e destrói o golem.
+- **`WrongPlacement` (componentes nas âncoras erradas):** efeito parecido, porém errado, definido pela receita. Exemplo: numa reação de árvore, a árvore aparece e, após uma pausa dramática, começa a pegar fogo. A resolução depende do efeito (ex.: apagar o fogo e limpar a mesa).
+- **Ordem errada de processos:** não é um tipo de erro separado; gera um componente novo (errado). Ao usá-lo na reação esperada, cai em `WrongComponent` e dispara o golem.
 - **Prioridade** quando há mais de um defeito: `Overprocessed` > `Underprocessed` > `WrongComponent` > `WrongPlacement`.
+- **Falhas não consomem componentes nem bloqueiam estações.**
 - **Efeitos no jogador:** vinheta/blur e alteração de cor/alucinação temporárias. Sem dano, morte ou respawn. A gravidade invertida nunca afeta o jogador.
 - **Toda falha é registrada no Grimório**, mesmo que o resultado seja feio.
 
@@ -234,7 +235,7 @@ A consequência é definida pelo **tipo de erro** (`DefectType`). Processar erra
 
 Entra:
 
-- Mesa do Símbolo com desenho livre, sigilos, âncoras, bandeja e gesto de conjurar.
+- Mesa do Símbolo com desenho livre do símbolo que conecta as âncoras, âncoras físicas, bandeja e gesto de conjurar.
 - Dissolutio, Calcinatio/Terra e Sublimatio em tempo real, com todos os estados como componentes permanentes.
 - Estantes com reposição por fileira e os 10 primários.
 - Grimório com revelação por descoberta de componente e por execução/âncora.

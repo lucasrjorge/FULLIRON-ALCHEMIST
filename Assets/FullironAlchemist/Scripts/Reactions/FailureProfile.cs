@@ -8,11 +8,6 @@ namespace Fulliron.Alchemy
     {
         public DefectType defectType = DefectType.None;
 
-        [Header("Consumo e bloqueio")]
-        public bool consumeComponents;
-        public BlockTarget blockTarget = BlockTarget.None;
-        [Min(0f)] public float blockDuration;
-
         [Header("Anomalia e correção")]
         public CleanupType cleanupType = CleanupType.None;
         public AnomalyType anomalyType = AnomalyType.None;
@@ -30,9 +25,6 @@ namespace Fulliron.Alchemy
             return new FailureProfile
             {
                 defectType = defectType,
-                consumeComponents = consumeComponents,
-                blockTarget = blockTarget,
-                blockDuration = blockDuration,
                 cleanupType = cleanupType,
                 anomalyType = anomalyType,
                 playerEffect = playerEffect,
@@ -67,12 +59,6 @@ namespace Fulliron.Alchemy
                     profile.anomalyType = AnomalyType.None;
                     profile.cleanupType = CleanupType.TableCleanup;
                     profile.failureMessage = "Os componentes estavam nas âncoras erradas: o efeito saiu torto.";
-                    break;
-                case DefectType.WrongOrder:
-                    profile.failureMessage = "A ordem dos processos estava errada.";
-                    break;
-                case DefectType.BadTiming:
-                    profile.failureMessage = "O tempo de processamento estava errado.";
                     break;
                 default:
                     profile.failureMessage = "A reação não se completou.";
