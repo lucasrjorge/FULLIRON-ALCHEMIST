@@ -30,11 +30,11 @@ namespace Fulliron.EditorTools
 
         static readonly MaterialSpec[] Specs =
         {
-            new MaterialSpec { Name = "M_Sala_Pedra", Hex = "#A9A395", Smoothness = 0.05f },
-            new MaterialSpec { Name = "M_Sala_PedraEscura", Hex = "#767166", Smoothness = 0.05f },
-            new MaterialSpec { Name = "M_Sala_PedraClara", Hex = "#C4BCA9", Smoothness = 0.05f },
-            new MaterialSpec { Name = "M_Sala_PedraFria", Hex = "#8E979A", Smoothness = 0.05f },
-            new MaterialSpec { Name = "M_Sala_Domo", Hex = "#D8D0BE", Smoothness = 0.04f },
+            new MaterialSpec { Name = "M_Sala_Pedra", Hex = "#B4B1A9", Smoothness = 0.05f },
+            new MaterialSpec { Name = "M_Sala_PedraEscura", Hex = "#807C74", Smoothness = 0.05f },
+            new MaterialSpec { Name = "M_Sala_PedraClara", Hex = "#D2CEC4", Smoothness = 0.05f },
+            new MaterialSpec { Name = "M_Sala_PedraFria", Hex = "#99A1A3", Smoothness = 0.05f },
+            new MaterialSpec { Name = "M_Sala_Domo", Hex = "#DDD7C9", Smoothness = 0.04f },
             new MaterialSpec { Name = "M_Sala_Madeira", Hex = "#6E4A2E", Smoothness = 0.08f },
             new MaterialSpec { Name = "M_Sala_MadeiraEscura", Hex = "#4A3120", Smoothness = 0.08f },
             new MaterialSpec { Name = "M_Sala_Ouro", Hex = "#D9A83D", Metallic = 0.25f, Smoothness = 0.55f },
@@ -54,20 +54,24 @@ namespace Fulliron.EditorTools
                 AssetDatabase.CreateFolder("Assets/FullironAlchemist/Materials", "Environment");
 
             var materials = EnsureMaterials();
+            ToonMaterialUtility.ConvertRoomMaterials();
             RemapModel(RoomModelPath, materials);
             RemapModel(BackdropModelPath, materials);
 
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TargetScene) != null)
-                AssetDatabase.DeleteAsset(TargetScene);
-
-            if (!AssetDatabase.CopyAsset(SourceScene, TargetScene))
+            bool sceneExists = AssetDatabase.LoadAssetAtPath<SceneAsset>(TargetScene) != null;
+            if (!sceneExists && !AssetDatabase.CopyAsset(SourceScene, TargetScene))
             {
                 Debug.LogError($"[Fulliron] Não foi possível copiar {SourceScene} para {TargetScene}.");
                 return;
             }
 
             var scene = EditorSceneManager.OpenScene(TargetScene, OpenSceneMode.Single);
-            foreach (var rootName in new[] { "FULLIRON_PROTOTYPE", "FULLIRON_HEX_ROOM", "HexFloor" })
+            foreach (var rootName in new[]
+                     {
+                         "FULLIRON_PROTOTYPE", "FULLIRON_HEX_ROOM", "HexFloor",
+                         "SalaDeAlquimia", "SalaDeAlquimia_Backdrop", "SalaDeAlquimia_Chao",
+                         "SalaDeAlquimia_Colisores", "Luz_Interna_Sala"
+                     })
             {
                 var found = GameObject.Find(rootName);
                 if (found != null)
@@ -107,11 +111,14 @@ namespace Fulliron.EditorTools
             EditorSceneManager.SaveScene(scene, TargetScene);
 
             var buildScenes = EditorBuildSettings.scenes.ToList();
-            if (!buildScenes.Any(entry => entry.path == TargetScene))
-            {
-                buildScenes.Add(new EditorBuildSettingsScene(TargetScene, true));
-                EditorBuildSettings.scenes = buildScenes.ToArray();
-            }
+            var buildSceneGuid = new GUID(AssetDatabase.AssetPathToGUID(TargetScene));
+            var buildSceneEntry = new EditorBuildSettingsScene(buildSceneGuid, true);
+            int buildSceneIndex = buildScenes.FindIndex(entry => entry.path == TargetScene);
+            if (buildSceneIndex < 0)
+                buildScenes.Add(buildSceneEntry);
+            else
+                buildScenes[buildSceneIndex] = buildSceneEntry;
+            EditorBuildSettings.scenes = buildScenes.ToArray();
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -281,8 +288,8 @@ namespace Fulliron.EditorTools
                 if (light != null)
                 {
                     light.type = LightType.Directional;
-                    light.color = new Color(1f, 0.92f, 0.80f);
-                    light.intensity = 1.35f;
+                    light.color = new Color(1f, 0.95f, 0.88f);
+                    light.intensity = 2.0f;
                     light.shadows = LightShadows.Soft;
                 }
             }
@@ -291,9 +298,9 @@ namespace Fulliron.EditorTools
             fill.transform.position = new Vector3(0f, 4.2f, 0f);
             var fillLight = fill.AddComponent<Light>();
             fillLight.type = LightType.Point;
-            fillLight.range = 20f;
-            fillLight.intensity = 2.0f;
-            fillLight.color = new Color(1f, 0.82f, 0.58f);
+            fillLight.range = 22f;
+            fillLight.intensity = 4.0f;
+            fillLight.color = new Color(1f, 0.92f, 0.84f);
             fillLight.shadows = LightShadows.None;
         }
     }

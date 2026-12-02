@@ -54,7 +54,8 @@ Leia nesta ordem:
 8. [`Docs/HEX_ROOM.md`](Docs/HEX_ROOM.md) — sala hexagonal, assets usados, materiais URP e layout do laboratório.
 9. [`Docs/COMPONENTS_3D.md`](Docs/COMPONENTS_3D.md) — modelos low-poly dos 10 componentes primários, fontes no Blender e exportação FBX.
 10. [`Docs/SALA_DE_ALQUIMIA.md`](Docs/SALA_DE_ALQUIMIA.md) — rascunho octogonal do cenário com cel-shading, dimensões, layout A–H e arquivos do Blender.
-11. [`Docs/MCP_SETUP.md`](Docs/MCP_SETUP.md) — conexão do OpenCode com Unity e Blender via MCP.
+11. [`Docs/TOON_SHADER.md`](Docs/TOON_SHADER.md) — shader toon próprio para URP, conversão de materiais e padrão para os próximos modelos.
+12. [`Docs/MCP_SETUP.md`](Docs/MCP_SETUP.md) — conexão do OpenCode com Unity e Blender via MCP.
 
 ## Estrutura do repositório
 

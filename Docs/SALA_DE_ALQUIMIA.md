@@ -65,7 +65,7 @@ As estações, bancadas e objetos de jogo **não foram modelados** nesta passada
 - A cúpula usa uma variação com rampa suave para evitar o padrão de pétalas e manter a leitura do volume.
 - **Freestyle** desenha as linhas de contorno.
 - O fundo usa os mesmos materiais toon, com o sol em emissão amarela.
-- Em Unity, esse visual não vem de graça: será preciso um shader toon ou um bake do look; o FBX sozinho carrega apenas as cores base.
+- Na Unity, o look é recriado pelo shader próprio **`Fulliron/ToonLit`**: bandas de luz, sombras, luz adicional, emissão e contorno inverted hull. Detalhes em [`TOON_SHADER.md`](TOON_SHADER.md).
 
 ## Integração na Unity
 
@@ -84,9 +84,10 @@ Assets/FullironAlchemist/Editor/SalaDeAlquimiaBuilder.cs
 - O jogador começa na borda sul, olhando para a aresta **FE** (Mesa do Símbolo).
 - A cena foi adicionada às **Build Settings**.
 - A `Laboratorium.unity` continua intacta, ainda com a sala hexagonal e todas as estações. A nova cena está vazia de estações e móveis de jogo.
-- Os materiais da Unity usam **URP Lit** com as cores do Blender; o look toon do Blender (bandas e contornos) **não** foi reproduzido automaticamente. Para isso será preciso um shader toon de URP ou um bake do visual.
+- Os materiais da sala e do fundo usam o shader **`Fulliron/ToonLit`**; o vidro permanece URP Lit transparente. O contorno foi desligado na cúpula, no campo e no sol para evitar bordas gigantes.
+- A captura abaixo é da cena real na Unity com o shader toon ativo.
 
-![Sala integrada na Unity](Images/SalaDeAlquimia/unity_play.png)
+![Sala integrada na Unity com toon](Images/SalaDeAlquimia/unity_toon.png)
 
 ## Arquivos
 
@@ -102,6 +103,11 @@ Docs/Images/SalaDeAlquimia/
   planta.png
   contact_sheet.png
   unity_play.png
+  unity_toon.png
+
+Assets/FullironAlchemist/Shaders/ToonLit.shader
+Assets/FullironAlchemist/Materials/Toon/M_Toon_Base.mat
+Docs/TOON_SHADER.md
 ```
 
 ## Como regerar
@@ -121,5 +127,7 @@ O script limpa a cena `SalaDeAlquimia`, reconstrói tudo, salva o `.blend` e, se
 - Unir malhas por material para reduzir draw calls; hoje a cena tem centenas de objetos pequenos.
 - Refinar colisões (janelas, cúpula, degraus), teleporte e luzes para o Quest.
 - Definir o fundo definitivo (campo/sol) e o tratamento das janelas na URP.
-- Criar um shader toon para URP ou assar a iluminação/cores do look atual.
+- Criar uma variante toon transparente para vidros e líquidos.
+- Converter os componentes primários existentes para o toon (rodar o construtor de prefabs) ou decidir mantê-los em URP Lit.
+- Otimizar os contornos/draw calls antes do build de Quest, unindo malhas por material.
 - Substituir a sala hexagonal pela octogonal na cena jogável quando as estações já estiverem reposicionadas.

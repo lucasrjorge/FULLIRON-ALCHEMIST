@@ -75,6 +75,13 @@ namespace Fulliron.EditorTools
             EnsureFolder("Assets/FullironAlchemist/Prefabs", "Components");
 
             var materials = EnsureMaterials();
+            foreach (var material in materials.Values)
+            {
+                if (material != null && material.name != "M_DewGlass")
+                    ToonMaterialUtility.Convert(material, 0.005f);
+            }
+            AssetDatabase.SaveAssets();
+
             var itemBase = AssetDatabase.LoadAssetAtPath<GameObject>(ItemBasePath);
             if (itemBase == null)
             {

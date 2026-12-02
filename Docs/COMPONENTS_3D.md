@@ -81,8 +81,9 @@ montage -background '#1b1d21' -fill '#f2f2f2' -font DejaVu-Sans -pointsize 24 \
 
 ## Integração com a Unity
 
-- Os FBX entram em `Assets/FullironAlchemist/Art/Components/Models/` em escala 1:1 e com os materiais remapeados para URP Lit.
-- Os materiais ficam em `Assets/FullironAlchemist/Materials/Components/` (`M_*`), com cor base, metálico e rugosidade iguais aos do Blender. O vidro do Orvalho usa URP Lit transparente; o sal permanece opaco para não pagar sorting no Quest.
+- Os FBX entram em `Assets/FullironAlchemist/Art/Components/Models/` em escala 1:1.
+- Os materiais ficam em `Assets/FullironAlchemist/Materials/Components/` (`M_*`). A primeira versão usava URP Lit; a partir do shader toon, o construtor converte os materiais opacos para **`Fulliron/ToonLit`** com contorno de **0,005 m**. O vidro do Orvalho permanece URP Lit transparente e o sal continua opaco para não pagar sorting no Quest.
+- Os materiais atuais dos componentes só mudam para toon quando o menu **Construir Prefabs dos Componentes** é rodado (ou pela conversão manual de materiais). Detalhes em [`TOON_SHADER.md`](TOON_SHADER.md).
 - Cada componente tem um prefab em `Assets/FullironAlchemist/Prefabs/Components/Item_<Nome>.prefab`. Eles são variantes do `Item_Base`: mantêm `AlchemicalItem`, `ComponentVisuals`, `Rigidbody` e `XRGrabInteractable`, trocam o visual provisório pelo modelo e usam um `BoxCollider` do tamanho da peça.
 - O `AlchemicalComponent` ganhou o campo **Visual Prefab**. Quando ele está preenchido, `ShelfRow`, `SymbolTable`, `CalcinationStation`, `DissolutionStation` e `SublimationStation` usam o modelo específico; quando está vazio, continuam usando o `Item_Base` genérico. Isso cobre também resultados de reação e resíduos no futuro.
 - Os cinco componentes do protótipo (Enxofre, Mercúrio, Sal, Orvalho e Ferro) e o Ouro estão ligados aos seus prefabs. Prata, Cobre, Estanho e Chumbo já têm prefab, mas ainda não têm `AlchemicalComponent`/resíduos definidos.
@@ -91,7 +92,7 @@ montage -background '#1b1d21' -fill '#f2f2f2' -font DejaVu-Sans -pointsize 24 \
 
 ### Menus
 
-- **Fulliron > Prototype > Construir Prefabs dos Componentes** — cria/atualiza materiais URP, remapeia os materiais dos FBX, reconstrói os 10 prefabs e liga os `visualPrefab` dos componentes que têm dados.
+- **Fulliron > Prototype > Construir Prefabs dos Componentes** — cria/atualiza materiais, converte os opacos para toon, remapeia os materiais dos FBX, reconstrói os 10 prefabs e liga os `visualPrefab` dos componentes que têm dados.
 - **Fulliron > Prototype > Atualizar Itens de Teste da Cena** — troca instâncias antigas do `Item_Base` que já tenham componente inicial por instâncias do prefab específico e salva a cena.
 
 Os dois menus são idempotentes e podem ser rodados de novo depois de mudar um modelo ou uma cor.
