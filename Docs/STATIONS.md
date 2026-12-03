@@ -85,3 +85,4 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 - As estações ficam 3 cm à frente do ponto mais saliente da parede (sill/guarda-corpo), para não cortar a base nas janelas.
 - As partes móveis (`Botao_Fileira_1..5`, `Soprador`, `Manivela`, `Grade_1..3`, `Alavanca_Vermelha/Azul`, etc.) continuam separadas e são as âncoras para os scripts de estação.
 - A cena `Laboratorium.unity` continua com a sala hexagonal e o protótipo antigo; a sala octogonal é a cena de integração atual.
+- O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (sockets, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte, sem substituir os modelos. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.

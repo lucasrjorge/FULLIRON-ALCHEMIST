@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 
 namespace Fulliron.Alchemy.Editor
 {
-    public static class PrototypeBuilder
+    public static partial class PrototypeBuilder
     {
         const string RootFolder = "Assets/FullironAlchemist";
         const string DataFolder = RootFolder + "/Data";
