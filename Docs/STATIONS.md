@@ -1,0 +1,87 @@
+# Estações do laboratório — modelos 3D
+
+Primeira passada das cinco estações do laboratório, modeladas no Blender 5.3 em low-poly com o mesmo acabamento toon do cenário.
+
+![Estações](Images/Stations/contact_sheet.png)
+
+## Arquivos
+
+```text
+Blender/
+  Stations.blend
+  build_stations.py
+
+Docs/Images/Stations/
+  Estante.png
+  MesaDoSimbolo.png
+  CalcinationStation.png
+  DissolutioStation.png
+  SublimationTable.png
+  contact_sheet.png
+```
+
+O arquivo `Stations.blend` contém apenas a cena `Stations`, com as cinco estações enfileiradas no estúdio. A `SalaDeAlquimia.blend` continua separada.
+
+Os FBX finais ficam em `Assets/FullironAlchemist/Art/Stations/Models/` e foram gerados por `Blender/export_stations_props.py`. Esse script exporta apenas malhas e empties; os textos de placa ficam de fora e viram `TMP_Text` na Unity.
+
+## Estações
+
+| Objeto raiz | Triângulos | Dimensões aproximadas | Conteúdo |
+| --- | ---: | --- | --- |
+| `Estante` | 3.280 | 2,4 × 0,46 × 1,7 m | 5 fileiras, 3 encaixes por fileira, botão por fileira, medalhão circular dourado |
+| `MesaDoSimbolo` | 1.736 | 4,9 × 1,0 × 0,92 m | Tampo, pernas, pergaminho, 4 âncoras, cesta com gizes, grimório e bandeja |
+| `CalcinationStation` | 1.128 | 3,2 × 1,2 × 1,8 m | Forno de pedra, tubo de vidro, soprador, botão e saída de resíduo com prato da Terra |
+| `DissolutioStation` | 2.020 | 3,0 × 1,3 × 1,9 m | Tubo de vidro com água e 3 grades, manivela, câmara, botão e saída de resíduo |
+| `SublimationTable` | 1.252 | 2,8 × 1,2 × 1,9 m | Câmara circular com janela, tubo, câmara quadrada, alavancas vermelha/azul e funil |
+
+Total: **9.416 triângulos**.
+
+A cesta com os gizes soma **436 triângulos** (limite pedido: 1.000).
+
+## Partes separadas para animação
+
+As estruturas estáticas foram unidas em `<Estação>_Estrutura`; as partes que devem se mover ficaram como objetos separados:
+
+- `Estante`: `Botao_Fileira_1` a `Botao_Fileira_5`.
+- `MesaDoSimbolo`: `Pergaminho`, `Grimorio`, `Bandeja`, `CestaDeGizes`, `Giz_1` a `Giz_6`.
+- `CalcinationStation`: `Soprador`, `Botao_Calcinatio`, `Portinhola_Tubo`.
+- `DissolutioStation`: `Manivela`, `Botao_Dissolutio`, `Dissolutio_Agua`, `Grade_1` a `Grade_3`.
+- `SublimationTable`: `Alavanca_Vermelha`, `Alavanca_Azul`.
+
+Os nomes podem ser usados como âncoras para os scripts de estação numa próxima etapa.
+
+## Materiais
+
+- Madeira, madeira escura, ouro, pedra, metal, couro, pergaminho e gizes usam materiais toon de 3–4 bandas.
+- Vidro, água e cristais usam materiais transparentes no Blender.
+- A água tem bolhas e os cristais são peças separadas na câmara de resfriamento.
+- Na Unity, os materiais opacos podem usar `Fulliron/ToonLit`; vidro/água ainda precisam de uma variante transparente ou URP Lit.
+
+## Observações
+
+- O Grimório, a bandeja, os gizes e os pratos de resíduo são versões simplificadas; a bandeja e o pote de giz definitivos vêm de `Blender/Props.blend`.
+- A Mesa do Símbolo foi nomeada `MesaDoSimbolo`; a Calcinatio seguiu o nome da classe existente, `CalcinationStation`.
+- O arquivo tem duas câmeras: `Cam_Estacoes` para close e `Cam_VisaoGeral` para a fileira.
+- O visual toon é do EEVEE; o shader da Unity é o `Fulliron/ToonLit` para os opacos.
+
+## Integração na Unity
+
+As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encostadas nas arestas do octógono e viradas para o centro:
+
+| Aresta | Objeto | Posição |
+| --- | --- | --- |
+| FE | `MesaDoSimbolo` | parede frontal |
+| FG | `Estante_FG` | parede diagonal esquerda-traseira |
+| ED | `Estante_ED` | parede diagonal direita-traseira |
+| GH | `CalcinationStation` | parede lateral esquerda |
+| DC | `DissolutioStation` | parede lateral direita |
+| AB | `SublimationTable` | parede traseira |
+
+![Estações na Unity](Images/Integration/contact_sheet.png)
+
+- O menu **Fulliron > Prototype > Integrar Estacoes e Props** (`Editor/StationsPropsIntegration.cs`) importa os FBX, cria os materiais toon e reposiciona tudo de forma idempotente.
+- Os materiais opacos usam `Fulliron/ToonLit`; vidro, água e cristal usam URP Lit transparente.
+- Cada estação recebeu um `BoxCollider` de contorno para teleporte e física simples.
+- As estações ficam 3 cm à frente do ponto mais saliente da parede (sill/guarda-corpo), para não cortar a base nas janelas.
+- As partes móveis (`Botao_Fileira_1..5`, `Soprador`, `Manivela`, `Grade_1..3`, `Alavanca_Vermelha/Azul`, etc.) continuam separadas e são as âncoras para os scripts de estação.
+- A cena `Laboratorium.unity` continua com a sala hexagonal e o protótipo antigo; a sala octogonal é a cena de integração atual.

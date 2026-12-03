@@ -30,6 +30,7 @@ namespace Fulliron.Alchemy
         [SerializeField] AlchemicalComponent calcinationResidueStrong;
 
         [Header("Aparência")]
+        [SerializeField] AlchemicalItem visualPrefab;
         [SerializeField] Color color = Color.white;
         [ColorUsage(false, true)]
         [SerializeField] Color emissionColor = Color.black;
@@ -44,6 +45,7 @@ namespace Fulliron.Alchemy
         public AlchemicalComponent DissolutionResidue => dissolutionResidue;
         public AlchemicalComponent CalcinationResidueWeak => calcinationResidueWeak;
         public AlchemicalComponent CalcinationResidueStrong => calcinationResidueStrong;
+        public AlchemicalItem VisualPrefab => visualPrefab;
         public string LineageId => string.IsNullOrWhiteSpace(lineageId) ? null : lineageId;
         public int ProcessStage => processStage;
         public ProcessType ProcessedBy => processedBy;

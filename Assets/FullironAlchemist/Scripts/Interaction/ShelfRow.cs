@@ -43,7 +43,8 @@ namespace Fulliron.Alchemy
                 PrototypeLog.Log($"Estante '{name}': componente não configurado.");
                 return;
             }
-            if (itemPrefab == null)
+            var prefab = component.VisualPrefab != null ? component.VisualPrefab : itemPrefab;
+            if (prefab == null)
             {
                 PrototypeLog.Log($"Estante '{name}': prefab de item não configurado.");
                 return;
@@ -63,7 +64,7 @@ namespace Fulliron.Alchemy
                 if (slot == null || IsSlotOccupied(slot))
                     continue;
 
-                var item = Instantiate(itemPrefab, slot.position, slot.rotation, slot);
+                var item = Instantiate(prefab, slot.position, slot.rotation, slot);
                 item.SetData(component, component.DefaultState);
                 spawned.Add(item);
                 created++;

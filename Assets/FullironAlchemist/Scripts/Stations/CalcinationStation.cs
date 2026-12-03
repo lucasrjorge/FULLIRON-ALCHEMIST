@@ -154,10 +154,13 @@ namespace Fulliron.Alchemy
             tracked.ApplyProcess(ProcessType.Calcinatio, intensity, outcome);
             finished = true;
 
-            if (residue != null && residueItemPrefab != null && residueSpawn != null)
+            var spawnPrefab = residue != null && residue.VisualPrefab != null
+                ? residue.VisualPrefab
+                : residueItemPrefab;
+            if (residue != null && spawnPrefab != null && residueSpawn != null)
             {
                 var residueItem = Instantiate(
-                    residueItemPrefab,
+                    spawnPrefab,
                     residueSpawn.position + Random.insideUnitSphere * 0.03f,
                     residueSpawn.rotation);
                 residueItem.SetData(residue, ComponentState.Residue);

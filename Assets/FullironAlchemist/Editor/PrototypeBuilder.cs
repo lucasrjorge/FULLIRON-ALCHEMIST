@@ -2393,7 +2393,8 @@ namespace Fulliron.Alchemy.Editor
             Vector3 localPosition,
             string name)
         {
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab.gameObject);
+            var source = component != null && component.VisualPrefab != null ? component.VisualPrefab : prefab;
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(source.gameObject);
             instance.name = name;
             instance.transform.SetParent(parent, false);
             instance.transform.localPosition = localPosition;

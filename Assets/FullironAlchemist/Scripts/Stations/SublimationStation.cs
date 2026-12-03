@@ -148,13 +148,16 @@ namespace Fulliron.Alchemy
 
         void Spawn(AlchemicalComponent component, ComponentState state, Transform target)
         {
-            if (component == null || outputItemPrefab == null || target == null)
+            var spawnPrefab = component != null && component.VisualPrefab != null
+                ? component.VisualPrefab
+                : outputItemPrefab;
+            if (component == null || spawnPrefab == null || target == null)
             {
                 SetStatus("Saída de Sublimatio não configurada.");
                 return;
             }
 
-            var item = Instantiate(outputItemPrefab, target.position, target.rotation);
+            var item = Instantiate(spawnPrefab, target.position, target.rotation);
             item.SetData(component, state);
         }
 

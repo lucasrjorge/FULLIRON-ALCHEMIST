@@ -24,6 +24,7 @@ MonoBehaviour:
   dissolutionResidue: {fileID: 11400000, guid: d80784daf9a859e468de45e69b6450c6, type: 2}
   calcinationResidueWeak: {fileID: 11400000, guid: 4ef8efcf6393e1b43812bf1760666024, type: 2}
   calcinationResidueStrong: {fileID: 11400000, guid: 110840234694b0249bc679fd4cd3fad5, type: 2}
+  visualPrefab: {fileID: 5765603701257505987, guid: 134560e90e37f584aa88c84f695c429b, type: 3}
   color: {r: 0.84705883, g: 0.7058824, b: 0.22745098, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

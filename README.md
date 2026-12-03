@@ -2,7 +2,7 @@
 
 Protótipo de jogo VR de alquimia para Meta Quest. O jogador interpreta um alquimista que descobre receitas por observação e experimentação: pega ingredientes físicos, passa por processos alquímicos em tempo real, desenha símbolos e sigilos, posiciona componentes e conjura reações. Erros não são apenas falhas: viram componentes novos, pistas e, às vezes, caos mágico que precisa ser cuidado.
 
-> **Status atual:** documentação de conceito, mecânicas, arquitetura e plano do protótipo; scripts da Fase 0+1 e uma fatia vertical de **Calcinatio + Mesa do Símbolo + Grimório**. O laboratório agora é uma **sala hexagonal de 8 m por lado** montada com os kits baixados; ela é gerada por `Fulliron > Prototype > Construir Sala Hexagonal`. Use `Fulliron > Prototype > Construir Fase 0+1` para reconstruir dados, materiais, prefab e a fatia jogável. O guia da fatia está em `Docs/PHASE_0_1_GUIDE.md` e o da sala em `Docs/HEX_ROOM.md`. Este README e a pasta `Docs/` são a fonte de verdade para os próximos agentes e para a implementação.
+> **Status atual:** documentação de conceito, mecânicas, arquitetura e plano do protótipo; scripts da Fase 0+1 e uma fatia vertical de **Calcinatio + Mesa do Símbolo + Grimório**. O laboratório jogável é a **sala hexagonal de 8 m por lado**, gerada por `Fulliron > Prototype > Construir Sala Hexagonal`. A **sala octogonal** `SalaDeAlquimia.unity` já recebeu as cinco estações e os props de interação pelo menu `Fulliron > Prototype > Integrar Estacoes e Props`. O guia da fatia está em `Docs/PHASE_0_1_GUIDE.md` e o da sala em `Docs/HEX_ROOM.md`. Este README e a pasta `Docs/` são a fonte de verdade para os próximos agentes e para a implementação.
 
 ## Stack
 
@@ -52,6 +52,12 @@ Leia nesta ordem:
 6. [`Docs/DESIGN_DECISIONS.md`](Docs/DESIGN_DECISIONS.md) — decisões registradas do Q&A, alternativas descartadas e questões em aberto.
 7. [`Docs/PHASE_0_1_GUIDE.md`](Docs/PHASE_0_1_GUIDE.md) — guia de montagem da primeira fatia (Fase 0 + Fase 1).
 8. [`Docs/HEX_ROOM.md`](Docs/HEX_ROOM.md) — sala hexagonal, assets usados, materiais URP e layout do laboratório.
+9. [`Docs/COMPONENTS_3D.md`](Docs/COMPONENTS_3D.md) — modelos low-poly dos 10 componentes primários, fontes no Blender e exportação FBX.
+10. [`Docs/SALA_DE_ALQUIMIA.md`](Docs/SALA_DE_ALQUIMIA.md) — rascunho octogonal do cenário com cel-shading, dimensões, layout A–H e arquivos do Blender.
+11. [`Docs/TOON_SHADER.md`](Docs/TOON_SHADER.md) — shader toon próprio para URP, conversão de materiais e padrão para os próximos modelos.
+12. [`Docs/STATIONS.md`](Docs/STATIONS.md) — modelos 3D das cinco estações, partes animáveis e triângulos.
+13. [`Docs/PROPS.md`](Docs/PROPS.md) — balde, papiros, case/pistola-varinha, bandeja e pote de giz.
+14. [`Docs/MCP_SETUP.md`](Docs/MCP_SETUP.md) — conexão do OpenCode com Unity e Blender via MCP.
 
 ## Estrutura do repositório
 
@@ -59,11 +65,14 @@ Leia nesta ordem:
 Assets/
   Scenes/
     BasicScene.unity          # cena base com XR Origin, manager e chão
+    Laboratorium.unity        # cena jogável atual, sala hexagonal com estações
+    SalaDeAlquimia.unity      # sala octogonal com estações e props integrados
     SampleScene.unity         # tutorial original do template; não alterar
   Samples/                    # amostras dos pacotes XR; não alterar sem pedido
   VRTemplateAssets/           # assets do template; reutilizar com cuidado
   XR/ XRI/                    # configurações de XR e XR Interaction Toolkit
   FullironAlchemist/          # scripts, editor, dados, prefabs, materiais e cena do projeto
+Blender/                      # cenas-fonte e scripts dos componentes e da Sala de Alquimia
 Docs/                         # documentação de design, mecânicas e arquitetura
 Packages/                     # manifesto de pacotes Unity
 ProjectSettings/              # configurações do projeto

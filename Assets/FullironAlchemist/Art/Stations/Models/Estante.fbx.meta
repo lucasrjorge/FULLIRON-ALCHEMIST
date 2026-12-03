@@ -1,0 +1,305 @@
+fileFormatVersion: 2
+guid: 7ce1577aea45de0aea4d92053a81b0d6
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Agua
+    second: {fileID: 2100000, guid: dc60931f0d5be512e8e717af88256623, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Azul
+    second: {fileID: 2100000, guid: 45b487d8199cbe93983f88593ece98fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Brasa
+    second: {fileID: 2100000, guid: 1eab29cf5b98376d0ba6162a9419ddb0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Couro
+    second: {fileID: 2100000, guid: 0a6a7b36ae5be39fb8b5c110b47be9d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Cristal
+    second: {fileID: 2100000, guid: b6ccd3f7c8ca0e43d953294203c75503, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Fogo
+    second: {fileID: 2100000, guid: f29087ad282180409994cc0722d0c7be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_GizAmarelo
+    second: {fileID: 2100000, guid: f9f4dcbb3e087807a9cb264c933035ed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_GizAzul
+    second: {fileID: 2100000, guid: f577c666241e1ce75b0cf4ea8b0513f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_GizBranco
+    second: {fileID: 2100000, guid: f5f3d4ed367188593b0678dcca19cf40, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_GizVerde
+    second: {fileID: 2100000, guid: 8d4e2f0f525dca0229921e154047759e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_GizVermelho
+    second: {fileID: 2100000, guid: 2170ac155d7e5c58687e9ebef2749e89, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Madeira
+    second: {fileID: 2100000, guid: cdc9edfbd892d343585d4a20f9ff4e8b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_MadeiraEscura
+    second: {fileID: 2100000, guid: dde84e050fe52c1af94c0ea207774162, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Metal
+    second: {fileID: 2100000, guid: 8ea3ae7c802c2cae3958c3e0d2183f1d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_MetalEscuro
+    second: {fileID: 2100000, guid: 5fcdf96f7dcc399d69655e30fe059df7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Ouro
+    second: {fileID: 2100000, guid: c4891b67f424f65ed9d38ac8f695ef47, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Pedra
+    second: {fileID: 2100000, guid: a8e219fd7fdea060aa70ee81424051d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_PedraEscura
+    second: {fileID: 2100000, guid: abf7570071396afdba1c384acf80bc04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Pergaminho
+    second: {fileID: 2100000, guid: 27c2410493bfbbb6bbf5429168aba03d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Vermelho
+    second: {fileID: 2100000, guid: 1879d8869aacc2d46b19a85a6b3cf707, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Est_Vidro
+    second: {fileID: 2100000, guid: 79bda6685d64e51a784b58da0ce15697, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Agua
+    second: {fileID: 2100000, guid: 806eaceede9fbee12aa3abba3af0e627, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Couro
+    second: {fileID: 2100000, guid: 93dfae5b3fb9097fb9a4e19420240a15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Cristal
+    second: {fileID: 2100000, guid: cc782de79abdcb2db8987656b7130d89, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Giz
+    second: {fileID: 2100000, guid: 37ab16d450ced49d7bcc2a4b8f17572b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Madeira
+    second: {fileID: 2100000, guid: f2d28371c5b3cabe7bb7d4321ca59c06, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_MadeiraClara
+    second: {fileID: 2100000, guid: 7f227d9b07f54c8d2984eb84a582fe5b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_MadeiraEscura
+    second: {fileID: 2100000, guid: 6e55a8b41a79a547ab9dc65c37b7f278, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Metal
+    second: {fileID: 2100000, guid: 90fbc61c96438189284884c13907702f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_MetalEscuro
+    second: {fileID: 2100000, guid: 83bebfcf0d2c16731bb6ff1f32e381b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Ouro
+    second: {fileID: 2100000, guid: 13fc75ef87c1199cab73cc8e2c63a23a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Papel
+    second: {fileID: 2100000, guid: b25fdfd082a0504f588b1331c677cbb2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_PapelVelho
+    second: {fileID: 2100000, guid: d82f70b6c4ac3b7958b37d6f70ff5cf8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Pedra
+    second: {fileID: 2100000, guid: 71251e7f715ec65e8baf8f509b290778, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Simbolo
+    second: {fileID: 2100000, guid: ed2af6d6eeeebf593ae7af986f7fac55, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_SimboloAzul
+    second: {fileID: 2100000, guid: 5ef187c9dfbf7266e852aaebaa60c28b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Tinta
+    second: {fileID: 2100000, guid: d43ecda80c5e282218f3d9e879ebed4c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Vermelho
+    second: {fileID: 2100000, guid: 8b9ff4585eb475fc7ad7a03aa104cec0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Prop_Vidro
+    second: {fileID: 2100000, guid: 0e0d4bbe78982562a9164dd8d498e84d, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
