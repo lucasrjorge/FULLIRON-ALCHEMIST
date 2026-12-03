@@ -30,9 +30,7 @@ Cada componente tem:
 ```text
 AlchemicalComponent
   bool primary
-  AlchemicalComponent dissolutionResidue
-  AlchemicalComponent calcinationResidueWeak
-  AlchemicalComponent calcinationResidueStrong
+  AlchemicalComponent residue   // a Terra do componente, 1 por primário
   string description          // lore/significado
 ```
 
@@ -68,12 +66,12 @@ ProcessingOutcome
   AlchemicalComponent output
   ComponentState outputState
   int residueAmount
+  ComponentState vaporState   // Sublimatio: faixa do vapor (cor); não gera item
   string message
 ```
 
 O tipo de resíduo vem do próprio componente:
-- `dissolutionResidue`: 1 tipo por componente; `residueAmount` muda por estado.
-- `calcinationResidueWeak` / `calcinationResidueStrong`: 2 variações por componente.
+- `residue`: 1 tipo por componente (a Terra daquele primário), o mesmo para Dissolutio e Calcinatio, independente da potência da chama ou do estágio; só o `residueAmount` muda por bancada e por estado.
 
 Regras:
 
@@ -113,29 +111,26 @@ Regras:
 - **Controle:** bombear ar aumenta a potência da chama. A chama **decai continuamente**; o jogador deve manter a potência desejada com o fole.
 - **Estágios:** `Raw` (cru, o próprio primário) -> `Calcined` -> `Supercalcined` -> `Ash` (cinza).
 - **Progressão:** o componente avança conforme o tempo exposto à chama; chama mais forte acelera. Ao chegar ao estágio desejado, o jogador sela a chama.
-- **Resíduo:** 2 variações por componente:
-  - `calcinationResidueWeak` para chama fraca;
-  - `calcinationResidueStrong` para chama forte.
+- **Resíduo:** `component.residue`, o mesmo em qualquer potência de chama e em qualquer estágio; só a quantidade muda.
 - **Pausa:** desligar o fogo ou remover o item interrompe; o estágio atingido não regride.
 - **Feedback:** intensidade do fogo, cor, fumaça, som e medidor.
 
 ### 4.3 Sublimatio
 
-- **Entrada:** item no aquecedor.
-- **Controle:** ligar/desligar o aquecedor; o tempo de aquecimento determina o estado do gás.
-- **Estados de gás:** `GasWeak`, `GasStable`, `GasUnstable`, lidos pela cor do vapor.
-- **Gás físico:** o gás extraído é um componente único por **origem + estado** (ex.: gás de Enxofre no estado estável).
-- **Escolha:** usar o gás diretamente ou cristalizar. Cristalizar é binário.
-- **Cristal:** depende da **origem + estado do gás**, gerando um componente diferente por combinação.
-- **Ignorar:** o gás passa do ponto e vira um estado errado; não é o pedido.
-- **Pausa:** desligar o aquecedor ou remover o item interrompe.
-- **Feedback:** cor do vapor, som, vibração e mudança visual do componente.
+- **Entrada:** item na câmara de aquecimento.
+- **Controle:** ligar/desligar o aquecedor; o tempo de aquecimento define a faixa de vapor (`GasWeak`, `GasStable`, `GasUnstable`), lida pela cor do vapor.
+- **Gás:** não é extraível. O vapor é canalizado automaticamente para a câmara de resfriamento; não existe botão de extrair gás.
+- **Cristalização:** o resfriamento (8 s) congela o vapor em um cristal, que é o **único produto** da Sublimatio.
+- **Cristal:** depende do **componente + faixa de tempo no aquecedor**, gerando um componente diferente por combinação.
+- **Ignorar:** o vapor passa do ponto e o cristal sai na faixa errada; não é o pedido.
+- **Encerrar:** desligar o aquecedor (ou tirar o item) encerra o aquecimento; o vapor já na câmara resfria e cristaliza na faixa em que o processo parou.
+- **Feedback:** cor do vapor, som, vibração, geada na câmara e mudança visual do componente.
 
 ### 4.4 Terra
 
 - Terra é resíduo, não uma estação.
-- Dissolutio: 1 tipo de resíduo por componente; a quantidade muda com o estado.
-- Calcinatio: 2 variações por componente (chama fraca/forte).
+- Dissolutio: `component.residue`; a quantidade muda com o estado.
+- Calcinatio: o mesmo `component.residue`; a quantidade muda com o estágio. A potência da chama não troca o resíduo.
 - Os resíduos ficam em extensões das bancadas de Dissolutio e Calcinatio, com o símbolo da Terra na própria extensão.
 - O resíduo é um item físico com componente próprio, tags próprias e uso potencial em outras receitas.
 - O jogador pode descartar/limpar resíduos que não quer manter.
@@ -353,8 +348,8 @@ Regras:
 | Calcinatio: estágios incluem cru | sim |
 | Calcinatio: faixas de estágio | 0–30 cru, 30–55 calcinado, 55–80 supercalcinado, 80–100 cinza |
 | Sublimatio: tempo total de aquecimento | 20 s |
-| Sublimatio: faixas de gás | 0–5 fraco, 5–12 estável, 12–20 instável |
-| Sublimatio: cristal | origem + estado do gás |
+| Sublimatio: faixas de vapor | 0–5 fraco, 5–12 estável, 12–20 instável |
+| Sublimatio: cristal | componente + faixa de vapor |
 | Sublimatio: resfriamento | 8 s |
 | Tolerância de conexão da âncora | ~16 cm no espaço da mesa |
 | Comprimento mínimo do símbolo | definido no template |
@@ -374,7 +369,7 @@ Todos esses valores devem ficar em campos do Inspector ou em ScriptableObjects, 
 - Testar perfis de falha: fogo, gravidade invertida, golem e efeito de posição errada.
 - Testar pausa/interrupção removendo o item ou desligando a fonte.
 - Testar o dwell da Dissolutio: parar no estado, aguardar, extração automática e quantidade de resíduo.
-- Testar os 2 resíduos da Calcinatio (chama fraca/forte) e a manutenção/decaimento da chama.
-- Testar a matriz da Sublimatio: origem + estado do gás → gás físico e cristal.
+- Testar o resíduo da Calcinatio (um só por primário) e a manutenção/decaimento da chama.
+- Testar a matriz da Sublimatio: componente + faixa de vapor → cristal.
 - Testar o label no hover/seleção e o sumiço quando o item entra em um socket.
 - Testar persistência do Grimório entre sessões.

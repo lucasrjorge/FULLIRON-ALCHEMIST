@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -9,10 +11,7 @@ namespace Fulliron.Alchemy
         [SerializeField] AlchemyDatabase database;
         [SerializeField] ItemSocket itemSocket;
         [SerializeField] ToggleButton heaterToggle;
-        [SerializeField] ToggleButton fanToggle;
-        [SerializeField] SimpleButton extractButton;
         [SerializeField] TMP_Text statusText;
-        [SerializeField] Transform gasSpawn;
         [SerializeField] Transform crystalSpawn;
         [SerializeField] AlchemicalItem outputItemPrefab;
         [SerializeField] Renderer vaporRenderer;
@@ -20,14 +19,27 @@ namespace Fulliron.Alchemy
         [SerializeField] StationAlert alert;
         [SerializeField] GrimoireManager grimoire;
 
+        public event Action<AlchemicalItem> CrystalSpawned;
+
+        [Header("Animação")]
+        [SerializeField, Min(0f)] float crystalSpawnDelay = 1.4f;
+
         [Header("Ajustes")]
         [SerializeField, Min(1f)] float heatDuration = 20f;
         [SerializeField] bool resetOnRemove = true;
 
         AlchemicalItem tracked;
         float exposure;
-        bool gasExtracted;
         bool crystallized;
+
+        public AlchemicalItem TrackedItem => tracked;
+        public float Exposure01 => exposure;
+        public bool IsHeating => heaterToggle != null && heaterToggle.IsOn;
+        public bool IsCrystallized => crystallized;
+        public ProcessingOutcome CurrentOutcomePublic => CurrentOutcome;
+        public Color CurrentVaporColor => CurrentOutcome != null
+            ? VaporColor(CurrentOutcome.vaporState)
+            : new Color(0.65f, 0.82f, 1f);
 
         ProcessingOutcome CurrentOutcome
         {
@@ -46,18 +58,14 @@ namespace Fulliron.Alchemy
             if (grimoire == null)
                 grimoire = GrimoireManager.Instance;
 
-            if (extractButton != null)
-                extractButton.OnPressed.AddListener(ExtractGas);
-            if (fanToggle != null)
-                fanToggle.Toggled += OnFanToggled;
+            if (heaterToggle != null)
+                heaterToggle.Toggled += OnHeaterToggled;
         }
 
         void OnDestroy()
         {
-            if (extractButton != null)
-                extractButton.OnPressed.RemoveListener(ExtractGas);
-            if (fanToggle != null)
-                fanToggle.Toggled -= OnFanToggled;
+            if (heaterToggle != null)
+                heaterToggle.Toggled -= OnHeaterToggled;
         }
 
         void Update()
@@ -66,11 +74,13 @@ namespace Fulliron.Alchemy
 
             if (item == null || item.Component == null)
             {
+                if (tracked != null && !crystallized && exposure > 0f)
+                    Crystallize();
+
                 if (resetOnRemove)
                 {
                     tracked = null;
                     exposure = 0f;
-                    gasExtracted = false;
                     crystallized = false;
                 }
 
@@ -82,7 +92,6 @@ namespace Fulliron.Alchemy
             {
                 tracked = item;
                 exposure = 0f;
-                gasExtracted = false;
                 crystallized = false;
             }
 
@@ -93,72 +102,33 @@ namespace Fulliron.Alchemy
             UpdateVisuals(CurrentOutcome);
         }
 
-        void OnFanToggled(bool on)
+        void OnHeaterToggled(bool on)
         {
-            if (on)
+            if (!on)
                 Crystallize();
-        }
-
-        public void ExtractGas()
-        {
-            var outcome = CurrentOutcome;
-            if (outcome == null || outcome.output == null)
-            {
-                SetStatus("Nada para extrair ainda.");
-                return;
-            }
-
-            if (crystallized)
-            {
-                SetStatus("Este gás já foi cristalizado.");
-                return;
-            }
-
-            if (gasExtracted)
-            {
-                SetStatus("O gás deste estado já foi extraído.");
-                return;
-            }
-
-            Spawn(outcome.output, outcome.outputState, gasSpawn);
-            gasExtracted = true;
-            grimoire?.DiscoverComponent(outcome.output);
-            SetStatus("Gás extraído: " + outcome.output.DisplayName + ".");
         }
 
         public void Crystallize()
         {
             var outcome = CurrentOutcome;
-            if (outcome == null || outcome.crystalOutput == null)
+            if (outcome == null || outcome.output == null)
             {
-                SetStatus("Não há gás para cristalizar.");
-                return;
-            }
-
-            if (gasExtracted)
-            {
-                SetStatus("Este gás já foi extraído.");
+                SetStatus("Nada para cristalizar.");
                 return;
             }
 
             if (crystallized)
-            {
-                SetStatus("Este gás já foi cristalizado.");
                 return;
-            }
 
-            Spawn(outcome.crystalOutput, outcome.crystalState, crystalSpawn);
+            if (exposure <= 0f)
+                return;
+
             crystallized = true;
-            grimoire?.DiscoverComponent(outcome.crystalOutput);
-            SetStatus("Cristalizado: " + outcome.crystalOutput.DisplayName + ".");
+            StartCoroutine(SpawnCrystalAfterDelay(outcome.output, outcome.outputState));
+            SetStatus("Cristalizando: " + outcome.output.DisplayName + "...");
         }
 
-        bool CanOutput(ProcessingOutcome outcome)
-        {
-            return outcome != null && tracked != null && tracked.Component != null;
-        }
-
-        void Spawn(AlchemicalComponent component, ComponentState state, Transform target)
+        AlchemicalItem Spawn(AlchemicalComponent component, ComponentState state, Transform target)
         {
             var spawnPrefab = component != null && component.VisualPrefab != null
                 ? component.VisualPrefab
@@ -166,21 +136,50 @@ namespace Fulliron.Alchemy
             if (component == null || spawnPrefab == null || target == null)
             {
                 SetStatus("Saída de Sublimatio não configurada.");
-                return;
+                return null;
             }
 
             var item = Instantiate(spawnPrefab, target.position, target.rotation);
             item.SetData(component, state);
+            return item;
+        }
+
+        IEnumerator SpawnCrystalAfterDelay(AlchemicalComponent component, ComponentState state)
+        {
+            if (crystalSpawnDelay > 0f)
+                yield return new WaitForSeconds(crystalSpawnDelay);
+
+            var item = Spawn(component, state, crystalSpawn);
+            if (item == null)
+                yield break;
+
+            grimoire?.DiscoverComponent(component);
+            CrystalSpawned?.Invoke(item);
+            SetStatus("Cristalizado: " + component.DisplayName + ".");
+        }
+
+        public void ConsumeInput()
+        {
+            var item = tracked;
+            tracked = null;
+            exposure = 0f;
+            crystallized = false;
+
+            if (itemSocket != null)
+                itemSocket.Release();
+
+            if (item != null)
+                item.Consume();
+
+            UpdateVisuals(null);
         }
 
         public void ResetStation()
         {
             tracked = null;
             exposure = 0f;
-            gasExtracted = false;
             crystallized = false;
             heaterToggle?.SetState(false);
-            fanToggle?.SetState(false);
             alert?.SetLevel(0f);
             UpdateVisuals(null);
         }
@@ -189,19 +188,20 @@ namespace Fulliron.Alchemy
         {
             alert?.SetLevel(exposure);
 
+            var vaporColor = outcome != null ? VaporColor(outcome.vaporState) : Color.clear;
+
             if (vaporRenderer != null)
             {
-                var color = outcome != null && outcome.output != null ? outcome.output.Tint : Color.clear;
-                vaporRenderer.material.SetColor("_BaseColor", color);
-                vaporRenderer.material.SetColor("_Color", color);
+                vaporRenderer.material.SetColor("_BaseColor", vaporColor);
+                vaporRenderer.material.SetColor("_Color", vaporColor);
             }
 
             if (vaporLight != null)
             {
-                if (outcome != null && outcome.output != null)
+                if (outcome != null)
                 {
                     vaporLight.enabled = true;
-                    vaporLight.color = outcome.output.Tint;
+                    vaporLight.color = vaporColor;
                     vaporLight.intensity = 0.5f + exposure * 2f;
                 }
                 else
@@ -225,8 +225,18 @@ namespace Fulliron.Alchemy
                 return;
             }
 
-            string state = outcome != null ? outcome.outputState.ToString() : "aquecendo";
+            string state = outcome != null ? outcome.vaporState.ToString() : "aquecendo";
             statusText.text = $"{state}\nAquecimento {exposure * 100f:0}%";
+        }
+
+        static Color VaporColor(ComponentState state)
+        {
+            switch (state)
+            {
+                case ComponentState.GasWeak: return new Color(0.72f, 0.78f, 0.86f);
+                case ComponentState.GasUnstable: return new Color(0.86f, 0.36f, 0.32f);
+                default: return new Color(0.45f, 0.86f, 0.72f);
+            }
         }
 
         void SetStatus(string message)

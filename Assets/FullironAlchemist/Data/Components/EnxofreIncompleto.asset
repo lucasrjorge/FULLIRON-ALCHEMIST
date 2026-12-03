@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: sulfur_dissolutio
   processStage: 1
   processedBy: 1
-  dissolutionResidue: {fileID: 0}
-  calcinationResidueWeak: {fileID: 0}
-  calcinationResidueStrong: {fileID: 0}
+  residue: {fileID: 0}
   color: {r: 0.7882353, g: 0.6901961, b: 0.41568628, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

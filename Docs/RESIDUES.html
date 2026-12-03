@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>FULLIRON ALCHEMIST — Resíduos (Terra) por primário</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #111; background: #fff; margin: 24px; }
+  h1 { font-size: 18px; margin: 0 0 4px 0; }
+  h2 { font-size: 14px; margin: 22px 0 8px 0; }
+  p.sub { font-size: 11px; color: #555; margin: 0 0 14px 0; }
+  ul { margin: 0 0 16px 0; padding-left: 18px; font-size: 11.5px; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 10px; }
+  th, td { border: 1px solid #8a8a8a; padding: 4px 6px; vertical-align: middle; font-size: 11px; }
+  th { background: #e8e8e8; text-align: left; font-weight: bold; }
+  td.comp { background: #f2f2f2; font-weight: bold; }
+  td.qtd { text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>FULLIRON ALCHEMIST — Resíduos (Terra) por primário</h1>
+<p class="sub">Um único resíduo por primário. A mesma Terra sai da Dissolutio e da Calcinatio, qualquer que seja a potência da chama ou o estágio alcançado.</p>
+
+<ul>
+  <li><b>1 resíduo por componente primário</b> (10 no total). Fim das variações fraca/forte.</li>
+  <li><b>Campo único:</b> <code>AlchemicalComponent residue</code>. As duas bancadas leem o mesmo campo.</li>
+  <li><b>O que muda é só a quantidade:</b> Dissolutio = 3 / 2 / 1 (Incompleto / Dissolvido / Superdissolvido); Calcinatio = 0 / 1 / 2 / 3 (Cru / Calcinado / Supercalcinado / Cinza).</li>
+  <li><b>Onde aparece:</b> na extensão da bancada, com o símbolo da Terra, quando o processo conclui.</li>
+</ul>
+
+<h2>Resíduos por primário</h2>
+
+<table>
+  <tr>
+    <th style="width:14%">Primário</th>
+    <th style="width:17%">Resíduo</th>
+    <th style="width:30%">Aparência</th>
+    <th style="width:16%">Tags</th>
+    <th style="width:11.5%">Dissolutio</th>
+    <th style="width:11.5%">Calcinatio</th>
+  </tr>
+  <tr>
+    <td class="comp">Enxofre (S)</td>
+    <td>Terra de Enxofre</td>
+    <td>Pó amarelo pálido, acre, que gruda nos dedos</td>
+    <td>Dry, Volatile</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Mercúrio (Hg)</td>
+    <td>Terra de Mercúrio</td>
+    <td>Limo cinza-azulado, frio, escorre devagar</td>
+    <td>Moist, Cold</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Sal (âncora Cl)</td>
+    <td>Terra de Sal</td>
+    <td>Cristais grandes e secos, que estalam</td>
+    <td>Dry, Pure</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Orvalho (âncora O)</td>
+    <td>Terra de Orvalho</td>
+    <td>Crosta fina esbranquiçada, úmida e fria</td>
+    <td>Moist, Pure</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Ouro (Au)</td>
+    <td>Terra de Ouro</td>
+    <td>Poeira dourada impalpável, quase nada</td>
+    <td>Pure</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Prata (Ag)</td>
+    <td>Terra de Prata</td>
+    <td>Borra cinza-escura com fios metálicos</td>
+    <td>Dry, Cold</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Cobre (Cu)</td>
+    <td>Terra de Cobre</td>
+    <td>Pó verde-azulado, macio, ácido ao cheiro</td>
+    <td>Moist, Corrosive</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Ferro (Fe)</td>
+    <td>Terra de Ferro</td>
+    <td>Pó ocre, seco, que se esfarela</td>
+    <td>Dry, Corrosive</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Estanho (Sn)</td>
+    <td>Terra de Estanho</td>
+    <td>Pó branco muito leve, voa fácil</td>
+    <td>Dry, Volatile</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+  <tr>
+    <td class="comp">Chumbo (Pb)</td>
+    <td>Terra de Chumbo</td>
+    <td>Escamas amarelas e brilhantes (litargírio)</td>
+    <td>Dry, Heat</td>
+    <td class="qtd">3 / 2 / 1</td>
+    <td class="qtd">0 / 1 / 2 / 3</td>
+  </tr>
+</table>
+
+<h2>Migração aplicada no código</h2>
+<ul>
+  <li><code>AlchemicalComponent</code>: campo único <code>residue</code> (com a propriedade <code>Residue</code>).</li>
+  <li><code>CalcinationStation</code>: sem <code>strongThreshold</code>; usa <code>input.Residue</code> em qualquer potência.</li>
+  <li><code>DissolutionStation</code>: usa <code>input.Residue</code>.</li>
+  <li>160 assets <code>*Component*.asset</code> migrados de três chaves YAML para <code>residue</code>.</li>
+  <li><code>TerraDeX{Forte,Fraca}</code>: o construtor apaga no próximo build (<code>DeleteOldAssets</code>).</li>
+</ul>
+
+</body>
+</html>

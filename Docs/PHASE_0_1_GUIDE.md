@@ -300,8 +300,7 @@ Não existem mais os assets antigos `Ferrum`, `Sulfur`, `Aqua`, `TerraFerrosa`, 
 Cada primário tem:
 
 - `Primary`: ligado.
-- `Dissolution Residue`: 1 resíduo.
-- `Calcination Residue Weak` / `Strong`: 2 resíduos.
+- `Residue`: 1 resíduo, a Terra do primário. É usado pelas duas bancadas (Dissolutio e Calcinatio); a potência da chama não troca o resíduo.
 
 ### 2.2 Processados demo
 

@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: tin_calcinatio
   processStage: 3
   processedBy: 2
-  dissolutionResidue: {fileID: 0}
-  calcinationResidueWeak: {fileID: 0}
-  calcinationResidueStrong: {fileID: 0}
+  residue: {fileID: 0}
   color: {r: 0.44647062, g: 0.44647062, b: 0.4264706, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

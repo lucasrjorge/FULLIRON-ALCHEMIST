@@ -123,12 +123,11 @@ Todos os estados de todas as bancadas são componentes válidos e permanentes. S
 
 ### Sublimatio (Ar)
 
-- O jogador coloca o componente em um aquecedor potente (ou pelicano) para transformá-lo em gás.
-- O tempo de aquecimento importa: o componente pode liberar **3 gases de cores diferentes**, dependendo do tempo aquecido.
-- O gás extraído é um componente físico único por **origem + estado**.
-- O jogador pode extrair o gás diretamente ou abrir a ventoinha para cristalizar. A cristalização é binária e gera outro componente físico.
-- O cristal depende da **origem e do estado do gás**, gerando um componente diferente por combinação.
-- Feedback: cor do vapor, som, vibração e mudança visual do componente.
+- O jogador coloca o componente em um aquecedor potente (ou pelicano) para transformá-lo em vapor.
+- O tempo de aquecimento importa: o vapor passa por **3 estados de cor**, dependendo do tempo aquecido.
+- O gás **não é extraído**: o vapor vai para a câmara de resfriamento e congela.
+- O único produto da Sublimatio é o **cristal**, que depende do componente e do tempo de aquecimento (3 faixas).
+- Feedback: cor do vapor, som, vibração, geada e mudança visual do componente.
 
 ### Terra (resíduos)
 

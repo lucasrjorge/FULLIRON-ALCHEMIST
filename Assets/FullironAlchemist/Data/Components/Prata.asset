@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: 
   processStage: 0
   processedBy: 0
-  dissolutionResidue: {fileID: 11400000, guid: 38487adf9e2016b48bcf08188bc55490, type: 2}
-  calcinationResidueWeak: {fileID: 11400000, guid: ae4ae9b1902e38549907b7d6840aba95, type: 2}
-  calcinationResidueStrong: {fileID: 11400000, guid: 6192de5e50bf6cf448bdd52285f2a2e0, type: 2}
+  residue: {fileID: 11400000, guid: 38487adf9e2016b48bcf08188bc55490, type: 2}
   color: {r: 0.84705883, g: 0.8627451, b: 0.8784314, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

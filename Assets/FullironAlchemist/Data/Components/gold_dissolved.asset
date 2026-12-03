@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: gold_dissolutio
   processStage: 2
   processedBy: 1
-  dissolutionResidue: {fileID: 0}
-  calcinationResidueWeak: {fileID: 0}
-  calcinationResidueStrong: {fileID: 0}
+  residue: {fileID: 0}
   color: {r: 0.94705886, g: 0.7811765, b: 0.41764706, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

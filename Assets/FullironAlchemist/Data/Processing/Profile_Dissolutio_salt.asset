@@ -22,24 +22,18 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 34eea578677846842a8e5d6c74236fd0, type: 2}
     outputState: 1
     residueAmount: 1
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: Dissolutio incompleta.
   - minProgress: 0.35
     maxProgress: 0.7
     output: {fileID: 11400000, guid: a69422d84ca381846b89ec8b32f1c703, type: 2}
     outputState: 2
     residueAmount: 1
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: Dissolvido.
   - minProgress: 0.7
     maxProgress: 1
     output: {fileID: 11400000, guid: a8f8a910200ee4a4687a093a9048c81c, type: 2}
     outputState: 3
     residueAmount: 2
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: Superdissolvido.
   interruptOutcome:
     minProgress: 0
@@ -47,6 +41,4 @@ MonoBehaviour:
     output: {fileID: 0}
     outputState: 0
     residueAmount: 1
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: 

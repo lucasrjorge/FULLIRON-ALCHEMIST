@@ -240,6 +240,28 @@ def join_parts(parts, name):
     return result
 
 
+def add_pivot(name, location, col, root):
+    pivot = bpy.data.objects.new(name, None)
+    col.objects.link(pivot)
+    pivot.empty_display_type = 'PLAIN_AXES'
+    pivot.empty_display_size = 0.08
+    pivot.location = location
+    if root is not None:
+        pivot.parent = root
+    return pivot
+
+
+def attach_to_pivot(obj, pivot):
+    if obj is None or pivot is None:
+        return obj
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    pivot.select_set(True)
+    bpy.context.view_layer.objects.active = pivot
+    bpy.ops.object.parent_set(type='OBJECT', keep_transform=True)
+    return obj
+
+
 def new_station(scene, name, collection_name):
     collection = station_collection(scene, collection_name)
     root = bpy.data.objects.new(name, None)
@@ -480,12 +502,25 @@ def build_calcination(scene, mats):
                                      mats["metal"], collection, root, vertices=12))
     static_parts.append(add_cylinder("Tubo_Aro_Topo", 0.17, 0.07, (0.05, 0, 1.76),
                                      mats["metal"], collection, root, vertices=12))
-    static_parts.append(add_cylinder("Tubo_Tampa", 0.16, 0.05, (0.05, 0, 1.81),
-                                     mats["metal_dark"], collection, root, vertices=12))
+    tube_cap = add_cylinder("Tubo_Tampa", 0.16, 0.05, (0.05, 0, 1.81),
+                            mats["metal_dark"], collection, root, vertices=12)
+    pivot_cap = add_pivot("Pivot_Tampa_Tubo", (0.05, 0.16, 1.81), collection, root)
+    attach_to_pivot(tube_cap, pivot_cap)
     static_parts.append(add_beam("Tubo_Ligacao_Forno", (-0.55, 0.10, 1.25), (0.05, 0.10, 1.02),
                                  0.055, mats["metal_dark"], collection, root, vertices=8))
-    add_cylinder("Portinhola_Tubo", 0.085, 0.025, (0.05, -0.155, 1.42),
-                 mats["metal_dark"], collection, root, vertices=12, rotation=(math.pi * 0.5, 0, 0))
+    port = add_cylinder("Portinhola_Tubo", 0.085, 0.025, (0.05, -0.155, 1.42),
+                        mats["metal_dark"], collection, root, vertices=12, rotation=(math.pi * 0.5, 0, 0))
+    pivot_port = add_pivot("Pivot_Portinhola_Tubo", (0.05, -0.155, 1.505), collection, root)
+    attach_to_pivot(port, pivot_port)
+
+    furnace_door = add_box("Porta_Forno", (-1.05, -0.515, 0.66),
+                           (0.60, 0.035, 0.46), mats["metal_dark"], collection, root, 0.01)
+    furnace_handle = add_box("Porta_Forno_Puxador", (-1.05, -0.545, 0.66),
+                             (0.14, 0.02, 0.03), mats["gold"], collection, root)
+    pivot_door = add_pivot("Pivot_Porta_Forno", (-1.35, -0.515, 0.66), collection, root)
+    attach_to_pivot(furnace_door, pivot_door)
+    attach_to_pivot(furnace_handle, pivot_door)
+    pivot_door.rotation_euler = (0, 0, math.radians(100))
 
     static_parts.append(add_box("Soprador_Suporte", (0.72, -0.62, 0.63),
                                 (0.30, 0.30, 0.9), mats["wood_dark"], collection, root, 0.01))
@@ -573,10 +608,13 @@ def build_dissolution(scene, mats):
                                      mats["metal"], collection, root, vertices=16))
     static_parts.append(add_cylinder("Dissolutio_Aro_Topo", 0.24, 0.08, (-0.45, 0, 1.91),
                                      mats["metal"], collection, root, vertices=16))
-    static_parts.append(add_cylinder("Dissolutio_Tampa", 0.23, 0.05, (-0.45, 0, 1.96),
-                                     mats["metal_dark"], collection, root, vertices=16))
-    static_parts.append(add_beam("Dissolutio_Tampa_Dobra", (-0.45, 0.20, 1.93),
-                                 (-0.45, 0.26, 1.83), 0.02, mats["metal"], collection, root))
+    cap = add_cylinder("Dissolutio_Tampa", 0.23, 0.05, (-0.45, 0, 1.96),
+                       mats["metal_dark"], collection, root, vertices=16)
+    cap_handle = add_beam("Dissolutio_Tampa_Dobra", (-0.45, 0.20, 1.93),
+                          (-0.45, 0.26, 1.83), 0.02, mats["metal"], collection, root)
+    pivot_cap = add_pivot("Pivot_Tampa_Dissolutio", (-0.45, 0.24, 1.96), collection, root)
+    attach_to_pivot(cap, pivot_cap)
+    attach_to_pivot(cap_handle, pivot_cap)
 
     static_parts.append(add_box("Dissolutio_Camara", (0.72, 0, 0.74),
                                 (0.8, 0.8, 0.58), mats["metal_dark"], collection, root, 0.02))
@@ -652,15 +690,19 @@ def build_sublimation(scene, mats):
     static_parts.append(add_torus("Sublimation_Janela_Aro", 0.25, 0.03, (-0.62, -0.49, 1.26),
                                   mats["metal_dark"], collection, root,
                                   rotation=(math.pi * 0.5, 0, 0), major_segments=16, minor_segments=4))
-    static_parts.append(add_cylinder("Sublimation_Janela", 0.24, 0.02, (-0.62, -0.49, 1.26),
-                                     mats["glass"], collection, root, vertices=16,
-                                     rotation=(math.pi * 0.5, 0, 0)))
+    window = add_cylinder("Sublimation_Janela", 0.24, 0.02, (-0.62, -0.49, 1.26),
+                          mats["glass"], collection, root, vertices=16,
+                          rotation=(math.pi * 0.5, 0, 0))
+    pivot_window = add_pivot("Pivot_Janela_Sublimatio", (-0.86, -0.49, 1.26), collection, root)
+    attach_to_pivot(window, pivot_window)
     static_parts.append(add_cylinder("Sublimation_Brasa", 0.18, 0.02, (-0.62, -0.475, 1.26),
                                      mats["glow"], collection, root, vertices=16,
                                      rotation=(math.pi * 0.5, 0, 0)))
 
-    static_parts.append(add_cylinder("Sublimation_Tampa", 0.44, 0.07, (-0.62, 0, 1.64),
-                                     mats["metal_dark"], collection, root, vertices=16))
+    top_lid = add_cylinder("Sublimation_Tampa", 0.44, 0.07, (-0.62, 0, 1.64),
+                           mats["metal_dark"], collection, root, vertices=16)
+    pivot_top = add_pivot("Pivot_Tampa_Sublimatio", (-0.62, 0.44, 1.60), collection, root)
+    attach_to_pivot(top_lid, pivot_top)
     static_parts.append(add_cylinder("Sublimation_Tubo_Vertical", 0.11, 0.32, (-0.62, 0, 1.80),
                                      mats["glass"], collection, root, vertices=12))
     static_parts.append(add_beam("Sublimation_Tubo_Diagonal", (-0.62, 0, 1.94),
@@ -685,8 +727,18 @@ def build_sublimation(scene, mats):
 
     static_parts.append(add_box("Sublimation_Compartimento", (0.65, 0, 1.00),
                                 (0.55, 0.55, 0.28), mats["metal_dark"], collection, root, 0.015))
-    static_parts.append(add_box("Sublimation_Porta", (0.65, -0.30, 1.00),
-                                (0.34, 0.03, 0.20), mats["metal"], collection, root))
+    bottom_door = add_box("Sublimation_Porta", (0.65, -0.30, 1.00),
+                          (0.34, 0.03, 0.20), mats["metal"], collection, root)
+    pivot_bottom = add_pivot("Pivot_Porta_Sublimatio", (0.48, -0.30, 1.00), collection, root)
+    attach_to_pivot(bottom_door, pivot_bottom)
+
+    right_door = add_box("Sublimation_Porta_Direita", (0.965, 0, 1.55),
+                         (0.035, 0.50, 0.55), mats["metal_dark"], collection, root, 0.01)
+    right_handle = add_box("Sublimation_Porta_Direita_Puxador", (0.99, -0.16, 1.55),
+                           (0.02, 0.08, 0.03), mats["gold"], collection, root)
+    pivot_right = add_pivot("Pivot_Porta_Direita_Sublimatio", (0.965, 0.30, 1.55), collection, root)
+    attach_to_pivot(right_door, pivot_right)
+    attach_to_pivot(right_handle, pivot_right)
 
     static_parts.append(add_beam("Sublimation_Funil_Tubo", (0.98, 0, 1.35), (1.15, 0, 1.35),
                                  0.05, mats["metal"], collection, root, vertices=8))
@@ -697,12 +749,14 @@ def build_sublimation(scene, mats):
                                  mats["metal"], collection, root, vertices=12))
     static_parts.append(add_cylinder("Sublimation_Prato", 0.20, 0.035, (1.18, 0, 0.96),
                                      mats["metal"], collection, root, vertices=16))
+    crystals = add_pivot("Cristais_Base", (1.18, 0, 0.97), collection, root)
     for index in range(4):
         x = 1.10 + (index % 2) * 0.12
         y = -0.05 + (index // 2) * 0.10
-        static_parts.append(add_ico(f"Sublimation_Cristal_{index + 1}", 0.045,
-                                    (x, y, 1.01), mats["crystal"], collection, root,
-                                    subdivisions=1, scale=(1.0, 1.0, 1.3)))
+        crystal = add_ico(f"Sublimation_Cristal_{index + 1}", 0.045,
+                          (x, y, 1.01), mats["crystal"], collection, root,
+                          subdivisions=1, scale=(1.0, 1.0, 1.3))
+        attach_to_pivot(crystal, crystals)
 
     red_parts = []
     red_parts.append(add_box("Alavanca_Vermelha_Base", (-0.08, -0.38, 1.02),
@@ -789,7 +843,13 @@ def build_scene():
     light("Luz_Fill", (-9, -6, 6), 900, 10, (0.78, 0.88, 1.0))
     light("Luz_Rim", (0, 8, 9), 1200, 7, (1.0, 0.92, 0.78))
 
-    scene.render.engine = 'BLENDER_EEVEE'
+    try:
+        scene.render.engine = 'BLENDER_EEVEE'
+    except TypeError:
+        try:
+            scene.render.engine = 'BLENDER_EEVEE_NEXT'
+        except TypeError:
+            pass
     scene.render.resolution_x = RENDER_RES[0]
     scene.render.resolution_y = RENDER_RES[1]
     scene.render.resolution_percentage = 100
@@ -808,7 +868,8 @@ def build_scene():
     scene.render.line_thickness = 1.1
     scene.view_settings.view_transform = 'Standard'
     scene.view_settings.look = 'None'
-    scene.eevee.taa_render_samples = RENDER_SAMPLES
+    if hasattr(scene, "eevee"):
+        scene.eevee.taa_render_samples = RENDER_SAMPLES
 
     camera_data = bpy.data.cameras.new("Cam_Estacoes")
     camera_data.lens = 50

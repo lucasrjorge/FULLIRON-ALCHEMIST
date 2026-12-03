@@ -540,19 +540,10 @@ namespace Fulliron.Alchemy.Editor
             var socket = CreateElementSocket(socketParent.transform, "SublimationSocket", AlchemicalElement.None, Vector3.zero);
 
             var heaterPosition = red != null ? red.position + Vector3.up * 0.05f : bounds.center + front * 0.5f;
-            var fanPosition = blue != null ? blue.position + Vector3.up * 0.05f : bounds.center + front * 0.5f + right * 0.4f;
             var heaterToggle = CreateToggle(parent, "HeaterToggle", heaterPosition, materials, "AQUECER");
-            var fanToggle = CreateToggle(parent, "FanToggle", fanPosition, materials, "VENTILAR");
-
-            var extractButton = CreateButton(parent, "ExtractButton",
-                bounds.center + front * 0.5f + Vector3.up * 0.95f, materials, "EXTRAIR");
-
             var crystalPosition = blue != null
                 ? blue.position - right * 0.12f - Vector3.up * 0.35f
                 : bounds.center + right * 0.8f + Vector3.up * 0.9f;
-            var gasSpawn = new GameObject("Mecanica_GasSpawn").transform;
-            gasSpawn.SetParent(parent, true);
-            gasSpawn.position = crystalPosition + Vector3.up * 0.45f;
             var crystalSpawn = new GameObject("Mecanica_CrystalSpawn").transform;
             crystalSpawn.SetParent(parent, true);
             crystalSpawn.position = crystalPosition;
@@ -583,10 +574,7 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("database").objectReferenceValue = data.Database;
             serialized.FindProperty("itemSocket").objectReferenceValue = socket;
             serialized.FindProperty("heaterToggle").objectReferenceValue = heaterToggle;
-            serialized.FindProperty("fanToggle").objectReferenceValue = fanToggle;
-            serialized.FindProperty("extractButton").objectReferenceValue = extractButton;
             serialized.FindProperty("statusText").objectReferenceValue = status;
-            serialized.FindProperty("gasSpawn").objectReferenceValue = gasSpawn;
             serialized.FindProperty("crystalSpawn").objectReferenceValue = crystalSpawn;
             serialized.FindProperty("outputItemPrefab").objectReferenceValue = itemPrefab;
             serialized.FindProperty("vaporRenderer").objectReferenceValue = vaporRenderer;

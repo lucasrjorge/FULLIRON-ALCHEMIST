@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: dew_crystal
   processStage: 2
   processedBy: 3
-  dissolutionResidue: {fileID: 0}
-  calcinationResidueWeak: {fileID: 0}
-  calcinationResidueStrong: {fileID: 0}
+  residue: {fileID: 0}
   visualPrefab: {fileID: 0}
   color: {r: 0.62352943, g: 0.7882353, b: 0.88823533, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}

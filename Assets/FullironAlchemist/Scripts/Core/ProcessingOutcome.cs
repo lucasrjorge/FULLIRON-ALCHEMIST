@@ -12,10 +12,9 @@ namespace Fulliron.Alchemy
         public ComponentState outputState = ComponentState.Raw;
         [Min(0)] public int residueAmount = 1;
 
-        [Header("Sublimatio (cristalização)")]
-        [Tooltip("Componente obtido ao cristalizar este estado de gás. Opcional.")]
-        public AlchemicalComponent crystalOutput;
-        public ComponentState crystalState = ComponentState.Crystallized;
+        [Header("Sublimatio (vapor)")]
+        [Tooltip("Faixa do vapor durante o aquecimento. Define a cor; não gera item.")]
+        public ComponentState vaporState = ComponentState.GasWeak;
 
         [TextArea(1, 3)] public string message;
 

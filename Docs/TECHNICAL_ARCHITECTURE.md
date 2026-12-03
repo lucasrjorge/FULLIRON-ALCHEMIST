@@ -174,9 +174,7 @@ AlchemicalComponent
   ComponentState defaultState
   Color color
   EffectTag tags
-  AlchemicalComponent dissolutionResidue
-  AlchemicalComponent calcinationResidueWeak
-  AlchemicalComponent calcinationResidueStrong
+  AlchemicalComponent residue   // Terra do componente (1 por primário)
   Material optionalMaterial
 
 ProcessingProfile
@@ -192,6 +190,7 @@ ProcessingOutcome
   AlchemicalComponent output
   ComponentState outputState
   int residueAmount
+  ComponentState vaporState   // Sublimatio: faixa do vapor (cor); não gera item
   string message
 
 ReactionRecipe
@@ -282,8 +281,8 @@ A categoria da consequência vem do `DefectType`; a receita detalha os parâmetr
 `SublimationStation`:
 
 - `ToggleButton` liga/desliga aquecedor.
-- Timer define `GasWeak/GasStable/GasUnstable`.
-- `ToggleButton` da ventoinha cristaliza; o resultado depende do estado do gás.
+- Timer define a faixa de vapor (`GasWeak/GasStable/GasUnstable`).
+- O vapor é canalizado para a câmara de resfriamento; o resfriamento fixa o cristal (componente + faixa). Não há extração de gás.
 - VFX de vapor por cor.
 
 `StationAlert`:

@@ -25,9 +25,7 @@ namespace Fulliron.Alchemy
         [SerializeField] ProcessType processedBy = ProcessType.None;
 
         [Header("Resíduos (Terra)")]
-        [SerializeField] AlchemicalComponent dissolutionResidue;
-        [SerializeField] AlchemicalComponent calcinationResidueWeak;
-        [SerializeField] AlchemicalComponent calcinationResidueStrong;
+        [SerializeField] AlchemicalComponent residue;
 
         [Header("Aparência")]
         [SerializeField] AlchemicalItem visualPrefab;
@@ -42,9 +40,7 @@ namespace Fulliron.Alchemy
         public bool IsPrimary => primary;
         public ComponentState DefaultState => defaultState;
         public EffectTag Tags => tags;
-        public AlchemicalComponent DissolutionResidue => dissolutionResidue;
-        public AlchemicalComponent CalcinationResidueWeak => calcinationResidueWeak;
-        public AlchemicalComponent CalcinationResidueStrong => calcinationResidueStrong;
+        public AlchemicalComponent Residue => residue;
         public AlchemicalItem VisualPrefab => visualPrefab;
         public string LineageId => string.IsNullOrWhiteSpace(lineageId) ? null : lineageId;
         public int ProcessStage => processStage;

@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: mercury_calcinatio
   processStage: 2
   processedBy: 2
-  dissolutionResidue: {fileID: 0}
-  calcinationResidueWeak: {fileID: 0}
-  calcinationResidueStrong: {fileID: 0}
+  residue: {fileID: 0}
   color: {r: 0.62509805, g: 0.42607844, b: 0.33117646, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

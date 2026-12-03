@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -19,6 +20,8 @@ namespace Fulliron.Alchemy
         [SerializeField] StationAlert alert;
         [SerializeField] GrimoireManager grimoire;
 
+        public event Action<AlchemicalItem> ResidueSpawned;
+
         [Header("Ajustes")]
         [SerializeField, Min(0f)] float dwellTime = 1.5f;
         [SerializeField, Range(0f, 1f)] float minProgress = 0.02f;
@@ -30,6 +33,11 @@ namespace Fulliron.Alchemy
         float dwellTimer;
         float dwellProgress;
         bool finished;
+
+        public AlchemicalItem TrackedItem => tracked;
+        public float Progress01 => crank != null ? crank.Progress01 : 0f;
+        public float NetCrankDegrees => crank != null ? crank.NetDegrees : 0f;
+        public bool IsFinished => finished;
 
         void Start()
         {
@@ -125,7 +133,7 @@ namespace Fulliron.Alchemy
 
         void SpawnResidue(AlchemicalComponent input, ProcessingOutcome outcome)
         {
-            var residue = input != null ? input.DissolutionResidue : null;
+            var residue = input != null ? input.Residue : null;
             var spawnPrefab = residue != null && residue.VisualPrefab != null
                 ? residue.VisualPrefab
                 : residueItemPrefab;
@@ -138,9 +146,10 @@ namespace Fulliron.Alchemy
             {
                 var item = Instantiate(
                     spawnPrefab,
-                    residueSpawn.position + Random.insideUnitSphere * 0.03f,
+                    residueSpawn.position + UnityEngine.Random.insideUnitSphere * 0.03f,
                     residueSpawn.rotation);
                 item.SetData(residue, ComponentState.Residue);
+                ResidueSpawned?.Invoke(item);
             }
 
             grimoire?.DiscoverComponent(residue);

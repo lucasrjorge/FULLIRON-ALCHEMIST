@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: copper_crystal
   processStage: 1
   processedBy: 3
-  dissolutionResidue: {fileID: 0}
-  calcinationResidueWeak: {fileID: 0}
-  calcinationResidueStrong: {fileID: 0}
+  residue: {fileID: 0}
   color: {r: 0.89215684, g: 0.7392157, b: 0.6137255, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

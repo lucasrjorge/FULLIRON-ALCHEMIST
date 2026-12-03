@@ -42,7 +42,7 @@ As decisões abaixo são a base para os outros documentos. Quando houver conflit
 
 - **Dissolutio:** menos giro = incompleto; mais giro = superdissolvido. Ambos são componentes novos.
 - **Calcinatio:** estágios visíveis (cru -> calcinado -> supercalcinado -> cinza). Cada estágio é um componente.
-- **Sublimatio:** o tempo de aquecimento produz 3 estados de gás (lidos pela cor do vapor). O jogador pode usar o gás ou cristalizar; a cristalização é binária e o cristal depende do estado do gás.
+- **Sublimatio:** o tempo de aquecimento produz 3 estados de vapor (lidos pela cor). O gás não é extraído: ele é congelado na câmara de resfriamento e o único produto é o cristal, que depende do componente e do tempo de aquecimento.
 
 **Por quê:** cada processo tem uma fantasia própria; uma regra única empobreceria as estações.
 
@@ -299,10 +299,9 @@ Os significados dos primários são lore/descrição por enquanto. Eles não ent
 
 ### 6.8 Sublimatio
 
-- 3 estados/cores de gás, dependentes do tempo de aquecimento.
-- O jogador pode extrair o gás diretamente ou abrir a ventoinha para cristalizar.
-- O gás extraído é um componente físico único por **origem + estado**.
-- O cristal depende da **origem + estado do gás**, gerando um componente diferente por combinação.
+- 3 estados/cores de vapor, dependentes do tempo de aquecimento.
+- O gás **não é extraível**: o vapor é canalizado para a câmara de resfriamento e só sai como cristal.
+- O cristal depende do **componente + tempo de aquecimento** (3 faixas), gerando um componente diferente por combinação.
 
 ### 6.9 Iluminação e cena
 
@@ -317,7 +316,7 @@ Os significados dos primários são lore/descrição por enquanto. Eles não ent
 
 1. Quais são as **2 cadeias de reações** do protótipo? Quais componentes primários, processos e resultados cada uma usa?
 2. O subconjunto de 5 primários (Enxofre, Mercúrio, Sal, Orvalho, Ferro) é o correto para essas cadeias?
-3. Nomes e cores exatas dos 3 estados de gás e dos cristais de cada primário.
+3. Nomes e cores exatas dos 3 estados de vapor e dos cristais de cada primário.
 4. Os componentes processados também terão resíduos próprios quando passarem por novos processos?
 5. A ordem das operações e o histórico de processos serão exigidos nas receitas demo ou ficam para depois?
 6. O comportamento exato do dwell da Dissolutio (tempo por estado, extração automática) e da manutenção da chama da Calcinatio (decaimento, faixa de potência, tempo) precisa de números de protótipo.
@@ -332,8 +331,8 @@ A consequência de uma reação é definida pelo **tipo de erro** (`DefectType`)
 
 | DefectType | Gatilho | Consequência | Correção |
 |---|---|---|---|
-| `Overprocessed` | Componente usado além do estado-alvo (superdissolvido, supercalcinado, cinza, gás além do pedido). | Reação explode e o laboratório pega fogo. | Encher um balde d'água e jogar no fogo. |
-| `Underprocessed` | Componente usado abaixo do estado-alvo (cru, incompleto, gás fraco quando exigia mais). | Reação falha; gravidade invertida: **apenas objetos do cenário flutuam**, o jogador não. | Pegar o Papiro de Correção, fazer um desenho rápido e usar. |
+| `Overprocessed` | Componente usado além do estado-alvo (superdissolvido, supercalcinado, cinza, vapor além do pedido). | Reação explode e o laboratório pega fogo. | Encher um balde d'água e jogar no fogo. |
+| `Underprocessed` | Componente usado abaixo do estado-alvo (cru, incompleto, vapor fraco quando exigia mais). | Reação falha; gravidade invertida: **apenas objetos do cenário flutuam**, o jogador não. | Pegar o Papiro de Correção, fazer um desenho rápido e usar. |
 | `WrongComponent` | Componente/química errada em uma âncora (inclui componente gerado por ordem de processos errada). | Um **golem** surge da Mesa do Símbolo e arremessa objetos pela sala. | Pegar o martelo de emergência, **quebrar a vitrine de vidro**, pegar a Arma Varinha e atirar no golem. |
 | `WrongPlacement` | Componentes certos nas âncoras erradas. | Efeito parecido, porém errado, definido pela receita (ex.: árvore aparece e depois pega fogo). | Depende do efeito: tomar as medidas e limpar a reação na mesa. |
 

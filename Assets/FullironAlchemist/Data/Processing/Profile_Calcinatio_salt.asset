@@ -22,32 +22,24 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 47b4ecfe775799244823bb3b2453edfe, type: 2}
     outputState: 0
     residueAmount: 0
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: Ainda cru.
   - minProgress: 0.15
     maxProgress: 0.45
     output: {fileID: 11400000, guid: aa56324a49b042d499b4ac4541d4003a, type: 2}
     outputState: 4
     residueAmount: 1
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: Calcinado.
   - minProgress: 0.45
     maxProgress: 0.75
     output: {fileID: 11400000, guid: b155eefaa9bf7b142b5f82c78ae297d2, type: 2}
     outputState: 5
     residueAmount: 1
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: Supercalcinado.
   - minProgress: 0.75
     maxProgress: 1
     output: {fileID: 11400000, guid: 1e63ede2425fcfc4397746c0af00fb39, type: 2}
     outputState: 6
     residueAmount: 1
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: Cinza.
   interruptOutcome:
     minProgress: 0
@@ -55,6 +47,4 @@ MonoBehaviour:
     output: {fileID: 0}
     outputState: 0
     residueAmount: 1
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: 

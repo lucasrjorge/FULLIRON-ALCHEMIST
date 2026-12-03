@@ -201,11 +201,11 @@ namespace Fulliron.Alchemy
             }
             else if (process == ProcessType.Sublimatio)
             {
-                AddGasOutcome(outcomes, 0f, 0.33f, input, "gas_weak", "crystal_weak", "Gás Fraco", "Cristal Fraco",
+                AddCrystalOutcome(outcomes, 0f, 0.33f, input, "crystal_weak", "Cristal Fraco",
                     ComponentState.GasWeak, 1, lineage, new Color(0.95f, 0.95f, 0.8f), 0.4f);
-                AddGasOutcome(outcomes, 0.33f, 0.66f, input, "gas_stable", "crystal_stable", "Gás Estável", "Cristal Estável",
+                AddCrystalOutcome(outcomes, 0.33f, 0.66f, input, "crystal_stable", "Cristal Estável",
                     ComponentState.GasStable, 2, lineage, new Color(0.85f, 0.85f, 0.7f), 0.2f);
-                AddGasOutcome(outcomes, 0.66f, 1f, input, "gas_unstable", "crystal_unstable", "Gás Instável", "Cristal Instável",
+                AddCrystalOutcome(outcomes, 0.66f, 1f, input, "crystal_unstable", "Cristal Instável",
                     ComponentState.GasUnstable, 3, lineage, new Color(0.55f, 0.5f, 0.45f), 0.3f);
             }
 
@@ -251,39 +251,26 @@ namespace Fulliron.Alchemy
             });
         }
 
-        void AddGasOutcome(
+        void AddCrystalOutcome(
             List<ProcessingOutcome> outcomes,
             float min,
             float max,
             AlchemicalComponent input,
-            string gasSuffix,
             string crystalSuffix,
-            string gasLabel,
             string crystalLabel,
-            ComponentState gasState,
+            ComponentState vaporState,
             int stage,
             string lineage,
             Color target,
             float blend)
         {
-            var gas = GetOrCreateRuntimeComponent(
-                input.Id + "_" + gasSuffix,
-                input.DisplayName + " " + gasLabel,
-                "Gás obtido de " + input.DisplayName + ".",
-                gasState,
-                input.Tags | EffectTag.Volatile,
-                Color.Lerp(input.Tint, target, blend),
-                lineage,
-                stage,
-                ProcessType.Sublimatio);
-
             var crystal = GetOrCreateRuntimeComponent(
                 input.Id + "_" + crystalSuffix,
                 input.DisplayName + " " + crystalLabel,
                 "Cristal obtido de " + input.DisplayName + ".",
                 ComponentState.Crystallized,
                 input.Tags | EffectTag.Pure,
-                Color.Lerp(input.Tint, Color.white, 0.35f),
+                Color.Lerp(input.Tint, target, blend),
                 input.Id + "_crystal",
                 stage,
                 ProcessType.Sublimatio);
@@ -292,12 +279,11 @@ namespace Fulliron.Alchemy
             {
                 minProgress = min,
                 maxProgress = max,
-                output = gas,
-                outputState = gasState,
+                output = crystal,
+                outputState = ComponentState.Crystallized,
                 residueAmount = 0,
-                crystalOutput = crystal,
-                crystalState = ComponentState.Crystallized,
-                message = gasLabel + "."
+                vaporState = vaporState,
+                message = crystalLabel + "."
             });
         }
 

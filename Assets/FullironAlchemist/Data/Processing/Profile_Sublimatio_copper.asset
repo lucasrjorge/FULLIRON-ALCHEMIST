@@ -19,27 +19,24 @@ MonoBehaviour:
   outcomes:
   - minProgress: 0
     maxProgress: 0.33
-    output: {fileID: 11400000, guid: 78bad986402f26e4fa4c680440b79216, type: 2}
-    outputState: 7
+    output: {fileID: 11400000, guid: 81d16f6f6c133af4aada98b79102b5af, type: 2}
+    outputState: 10
     residueAmount: 0
-    crystalOutput: {fileID: 11400000, guid: 81d16f6f6c133af4aada98b79102b5af, type: 2}
-    crystalState: 10
+    vaporState: 7
     message: "G\xE1s fraco."
   - minProgress: 0.33
     maxProgress: 0.66
-    output: {fileID: 11400000, guid: f4847fbde64d1f5448840cb63cf218be, type: 2}
-    outputState: 8
+    output: {fileID: 11400000, guid: 2149f4190a5f4fb4c85f39b516696a94, type: 2}
+    outputState: 10
     residueAmount: 0
-    crystalOutput: {fileID: 11400000, guid: 2149f4190a5f4fb4c85f39b516696a94, type: 2}
-    crystalState: 10
+    vaporState: 8
     message: "G\xE1s est\xE1vel."
   - minProgress: 0.66
     maxProgress: 1
-    output: {fileID: 11400000, guid: 669a091ebab9dc847862236deedb9074, type: 2}
-    outputState: 9
+    output: {fileID: 11400000, guid: de5a659de9f8630479995fc9d294a96b, type: 2}
+    outputState: 10
     residueAmount: 0
-    crystalOutput: {fileID: 11400000, guid: de5a659de9f8630479995fc9d294a96b, type: 2}
-    crystalState: 10
+    vaporState: 9
     message: "G\xE1s inst\xE1vel."
   interruptOutcome:
     minProgress: 0
@@ -47,6 +44,4 @@ MonoBehaviour:
     output: {fileID: 0}
     outputState: 0
     residueAmount: 1
-    crystalOutput: {fileID: 0}
-    crystalState: 10
     message: 

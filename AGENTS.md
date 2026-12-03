@@ -18,6 +18,7 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 12. `Docs/TOON_SHADER.md` — shader toon próprio para URP: propriedades, contorno, conversão de materiais e uso nos próximos modelos.
 13. `Docs/STATIONS.md` — modelos 3D das cinco estações, partes animáveis, triângulos e pendências de integração.
 14. `Docs/PROPS.md` — balde, papiros, case/pistola-varinha, bandeja e pote de giz: modelos, partes e triângulos.
+15. `Docs/ANIMATIONS.md` — animações procedurais das estações, pivôs, VFX e sequências de operação.
 
 ## Fatos do projeto
 
@@ -33,7 +34,7 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - Prefabs baixados usam o shader Standard (Built-in) e ficam magenta na URP. O utilitário `Editor/ImportedAssetUtility.cs` converte os materiais para URP Lit e copia os mapas; os materiais convertidos ficam em `Assets/FullironAlchemist/Materials/Imported`.
 - A máquina tem **MCP para Unity e Blender** configurado em `opencode.json`: Unity MCP v10.3.0 no `Packages/manifest.json` com servidor HTTP em `127.0.0.1:8080`; Blender MCP via `uvx mcp-for-blender` com add-on no Blender 5.3.0 (`~/opt/blender`); os componentes primários foram modelados no 4.5 e continuam compatíveis. Detalhes e o que falta configurar em `Docs/MCP_SETUP.md`.
 - Os **props de interação** (Balde, Papiros de Correção, Case/Pistola-Varinha, Bandeja e Pote de Giz) estão em `Blender/Props.blend`, com **4.768 triângulos** somados (a pistola foi detalhada para 1.596), textos de placa como `TMP_Text` na Unity e partes separadas para pegar/quebrar. Os FBX ficam em `Assets/FullironAlchemist/Art/Props/Models/` e são posicionados na `SalaDeAlquimia.unity` pelo menu de integração. Detalhes em `Docs/PROPS.md`.
-- As **cinco estações** (Estante, Mesa do Símbolo, Calcinatio, Dissolutio e Sublimatio) estão em `Blender/Stations.blend`, com 9.416 triângulos no total, materiais toon e partes móveis separadas para animação. Os FBX ficam em `Assets/FullironAlchemist/Art/Stations/Models/` e estão posicionados nas arestas da `SalaDeAlquimia.unity`. Detalhes em `Docs/STATIONS.md`.
+- As **cinco estações** (Estante, Mesa do Símbolo, Calcinatio, Dissolutio e Sublimatio) estão em `Blender/Stations.blend`, com 9.528 triângulos no total, materiais toon e partes móveis separadas para animação. Os FBX ficam em `Assets/FullironAlchemist/Art/Stations/Models/` e estão posicionados nas arestas da `SalaDeAlquimia.unity`. Detalhes em `Docs/STATIONS.md`.
 - Os **10 componentes primários** têm uma primeira passada de modelos low-poly no Blender em `Blender/PrimaryComponents.blend`, com FBX em `Assets/FullironAlchemist/Art/Components/Models/` e prefabs em `Assets/FullironAlchemist/Prefabs/Components/`. Enxofre, Mercúrio, Sal, Orvalho, Ferro e Ouro já estão ligados via `AlchemicalComponent.visualPrefab`; os menus `Fulliron > Prototype > Construir Prefabs dos Componentes` e `Atualizar Itens de Teste da Cena` refazem a integração. Detalhes e pendências em `Docs/COMPONENTS_3D.md`.
 - O construtor atual monta o laboratório com **modelos procedurais em escala métrica única** (bancadas, forno, estantes, púlpito e botões). Não há títulos/logs/textos flutuantes fixos: nomes de elementos e instruções de botões usam `HoverLabel` e aparecem apenas no hover/seleção; o conteúdo do Grimório fica nas páginas físicas do livro.
 - O projeto usa o novo Input System e não tem assembly definitions próprias nesta fase. O código novo deve compilar em `Assembly-CSharp`.
@@ -47,7 +48,7 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - Processos funcionam em **tempo real**. Alguns são ativos; outros continuam sozinhos. Ignorar gera um componente errado. Remover o item ou desligar a fonte pausa/interrompe.
 - Dissolutio: menos giro = incompleto; mais giro = superdissolvido. Ambos são componentes novos.
 - Calcinatio: estágios visíveis (cru, calcinado, supercalcinado, cinza). Cada estágio é um componente.
-- Sublimatio: 3 estados de gás lidos pela cor do vapor. O jogador escolhe usar o gás ou cristalizar; a cristalização é binária e o cristal depende do estado do gás.
+- Sublimatio: 3 estados de vapor lidos pela cor. O gás **não é extraído**: o vapor é congelado na câmara de resfriamento e o único produto é o cristal, que depende do componente e do tempo de aquecimento.
 - O jogador desenha **apenas o símbolo que conecta as âncoras**, à mão livre. As âncoras (Aqua, Ignis, Terra, Aer) são posições físicas e não são desenhadas. O símbolo tem alta tolerância e precisa passar perto/conectar todas as âncoras.
 - O gesto de conjurar é **juntar as palmas/controles como em uma prece**. A validação do desenho e a reação acontecem nesse gesto.
 - Se o desenho for inválido, tocar um efeito de “magia não se concentra”: som/visual, sem reação e sem consumir componentes.
@@ -78,7 +79,7 @@ A estrutura completa está em `Docs/TECHNICAL_ARCHITECTURE.md`. Resumo:
 Assets/FullironAlchemist/
   Scripts/Core
   Scripts/Interaction
-  Scripts/Stations
+  Scripts/Stations/Animation
   Scripts/Symbols
   Scripts/Reactions
   Scripts/Grimoire

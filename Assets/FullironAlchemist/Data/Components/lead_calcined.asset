@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: lead_calcinatio
   processStage: 1
   processedBy: 2
-  dissolutionResidue: {fileID: 0}
-  calcinationResidueWeak: {fileID: 0}
-  calcinationResidueStrong: {fileID: 0}
+  residue: {fileID: 0}
   color: {r: 0.6156863, g: 0.41568628, b: 0.31029412, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

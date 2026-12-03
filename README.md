@@ -57,7 +57,8 @@ Leia nesta ordem:
 11. [`Docs/TOON_SHADER.md`](Docs/TOON_SHADER.md) — shader toon próprio para URP, conversão de materiais e padrão para os próximos modelos.
 12. [`Docs/STATIONS.md`](Docs/STATIONS.md) — modelos 3D das cinco estações, partes animáveis e triângulos.
 13. [`Docs/PROPS.md`](Docs/PROPS.md) — balde, papiros, case/pistola-varinha, bandeja e pote de giz.
-14. [`Docs/MCP_SETUP.md`](Docs/MCP_SETUP.md) — conexão do OpenCode com Unity e Blender via MCP.
+14. [`Docs/ANIMATIONS.md`](Docs/ANIMATIONS.md) — animações procedurais das estações e VFX.
+15. [`Docs/MCP_SETUP.md`](Docs/MCP_SETUP.md) — conexão do OpenCode com Unity e Blender via MCP.
 
 ## Estrutura do repositório
 

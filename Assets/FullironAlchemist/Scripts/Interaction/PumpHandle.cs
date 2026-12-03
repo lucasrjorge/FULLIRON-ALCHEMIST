@@ -21,6 +21,16 @@ namespace Fulliron.Alchemy
 
         public UnityEvent OnPumped => onPumped;
 
+        public float Compression01
+        {
+            get
+            {
+                float displacement = Vector3.Dot(transform.localPosition - restLocalPosition,
+                    localAxis.normalized);
+                return Mathf.Clamp01(displacement / Mathf.Max(0.0001f, triggerDistance));
+            }
+        }
+
         void Awake()
         {
             grab = GetComponent<XRGrabInteractable>();

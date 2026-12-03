@@ -1,0 +1,90 @@
+# Animações das estações de operação
+
+Camada de animação procedural das cinco estações da `SalaDeAlquimia`. Não usa `Animator`/`AnimationClip`: cada estação tem um componente que lê o estado do processo e move as peças de arte, aciona partículas e usa física para resíduos. Assim o ajuste fica nos próprios scripts e não depende de clips authored à mão.
+
+![Estações em repouso, processando e concluídas](Images/Animations/contact_sheet.png)
+
+Fumaça vermelha do estado instável saindo pelo tampo aberto e pelo componente durante o aquecimento:
+
+![Fumaça do Sublimatio](Images/Animations/anim_subl_smoke_play.png)
+
+Cristais crescidos e portas abertas ao fim da cristalização:
+
+![Cristais do Sublimatio](Images/Animations/anim_subl_crystal_play2.png)
+
+## Peças móveis e pivôs
+
+Para as peças que precisavam abrir, fechar ou girar, o `Blender/build_stations.py` passou a exportar empties de pivô separados da estrutura estática:
+
+| Estação | Peças móveis |
+| --- | --- |
+| Calcination | `Porta_Forno` em `Pivot_Porta_Forno`, `Tubo_Tampa` em `Pivot_Tampa_Tubo`, `Portinhola_Tubo` em `Pivot_Portinhola_Tubo`, `Soprador`, `Botao_Calcinatio` |
+| Dissolutio | `Dissolutio_Tampa` + `Dissolutio_Tampa_Dobra` em `Pivot_Tampa_Dissolutio`, `Manivela`, `Dissolutio_Agua`, `Grade_1..3`, `Botao_Dissolutio` |
+| Sublimatio | `Sublimation_Janela` em `Pivot_Janela_Sublimatio`, `Sublimation_Tampa` em `Pivot_Tampa_Sublimatio`, `Sublimation_Porta` em `Pivot_Porta_Sublimatio`, `Sublimation_Porta_Direita` em `Pivot_Porta_Direita_Sublimatio`, `Cristais_Base`, `Alavanca_Vermelha`, `Alavanca_Azul` |
+
+O exportador `Blender/export_stations_props.py` inclui os empties e as novas peças no FBX. Os pivôs giram no eixo local correto: portas verticais no eixo local Z, tampos/abas no eixo local X, manivela no eixo local X.
+
+## Componentes
+
+```text
+Assets/FullironAlchemist/Scripts/Stations/Animation/
+  StationAnimationBase.cs   # base: itens observados, burst e utilidades de transform
+  StationVfx.cs             # partículas: estouro, fumaça, gás, água, brilho e orbe
+  ResidueTravel.cs          # resíduo percorrendo o cano até o prato
+  CalcinationAnimator.cs
+  DissolutionAnimator.cs
+  SublimationAnimator.cs
+Assets/FullironAlchemist/Editor/StationAnimationsIntegration.cs
+```
+
+O menu **Fulliron > Prototype > Adicionar Animações das Estações** cria `Animacoes_SalaDeAlquimia`, liga os componentes aos objetos de arte e às mecânicas existentes e salva a cena. Ele é idempotente e deve ser executado **depois** de `Integrar Mecânicas na Sala de Alquimia`, porque usa os sockets, manivela, fole e alavancas criados por ela.
+
+## Calcination
+
+1. O `Soprador` desce proporcionalmente ao deslocamento do fole (`PumpHandle.Compression01`), com o jogador empurrando o puxador.
+2. A luz do forno e as brasas sobem com o calor; partículas de brasa saem da boca.
+3. O botão de selar afunda e volta.
+4. Ao aplicar o resultado, o componente troca com um estouro de partículas.
+5. A `Porta_Forno` fecha a boca do forno; o tampo e a portinhola do tubo abrem.
+6. O resíduo nasce no início do cano e percorre o cano até o prato da Terra.
+
+## Dissolutio
+
+1. A `Manivela` de arte gira acompanhando a manivela física (`CrankWheel.NetDegrees`).
+2. A portinhola/tampa do tubo fecha quando o componente é posicionado.
+3. Um orbe com a cor do componente desce pelo tubo conforme o progresso da manivela; o item real fica oculto durante o trajeto.
+4. A água escoa (o cilindro de água desce de nível) e um jato de partículas sai pela base.
+5. As três grades se recolhem lateralmente.
+6. No resultado, o componente troca com estouro; o botão afunda.
+7. O resíduo é cuspido pelo funil e cai no prato da Terra.
+
+## Sublimatio
+
+1. As alavancas de arte inclinam quando o jogador liga o aquecimento e a ventilação.
+2. A janela frontal fecha e o tampo superior abre no aquecimento.
+3. O brilho da câmara cresce com a exposição; a fumaça sai do componente e muda de cor conforme `vaporState` (`GasWeak`, `GasStable`, `GasUnstable`).
+4. O componente encolhe até dissolver; o vapor sobe pelo tubo.
+5. Ao cristalizar, o tampo fecha, a janela abre e o compartimento inferior abre.
+6. O gás percorre o maquinário em partículas; os cristais crescem na câmara/prato.
+7. A porta direita da câmara quadrada abre; o cristal físico é gerado após o crescimento e o componente de entrada é consumido.
+
+Não há extração de gás: o único produto da Sublimatio é o cristal. O botão de extrair da mecânica antiga fica desligado. A alavanca vermelha controla o aquecimento; a azul abre a câmara de resfriamento e acompanha a cristalização.
+
+## VFX e física
+
+- `StationVfx.Burst` cria o estouro de troca de componente.
+- `StationVfx.Smoke` é a fumaça persistente do Sublimatio; a cor vem do estado de vapor.
+- `StationVfx.Flow` é o gás que percorre o caminho de âncoras.
+- `StationVfx.Water` é o jato da Dissolutio.
+- `StationVfx.Sparkle` marca o nascimento dos cristais.
+- `StationVfx.Orb` é o componente viajando pelo tubo da Dissolutio.
+- `ResidueTravel` usa o `Rigidbody` do item (quando existe) como cinemático durante o trajeto e devolve o controle ao final.
+
+## Estado atual
+
+- As peças foram separadas no Blender, reexportadas e reimportadas na cena.
+- O menu de animações já foi executado na `SalaDeAlquimia.unity`.
+- As prévias de pose podem ser acionadas pelos menus de contexto dos componentes (`Preview/...`) para inspecionar as posições sem Play Mode.
+- Testado em Play Mode: Calcinatio transforma o enxofre em cinza, fecha a porta do forno, abre o tubo e gera resíduo; Dissolutio transforma o sal, gira a manivela, esvazia a água, recolhe as grades, extrai o componente e gera resíduo; Sublimatio emite fumaça colorida, dissolve a entrada, cresce os cristais, abre as portas e gera o cristal físico.
+- O resíduo permanece no prato da Terra (o `Rigidbody` fica cinemático ao fim do trajeto).
+- A alavanca vermelha é o aquecimento; a azul abre a câmara de resfriamento. Desligar o aquecimento conclui a Sublimatio (regra atual do jogo).

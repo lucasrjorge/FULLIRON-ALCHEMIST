@@ -346,94 +346,76 @@ namespace Fulliron.Alchemy.Editor
             var componentNames = CreateComponentNameTable();
 
             var terraSulfur = CreateResidue("TerraDeEnxofre", "terra_sulfur", "Terra de Enxofre", "Enxofre", Hex("#8A6A2B"));
-            var terraSulfurWeak = CreateResidue("TerraDeEnxofreFraca", "terra_sulfur_weak", "Terra de Enxofre Fraca", "Enxofre", Hex("#B89B4A"));
-            var terraSulfurStrong = CreateResidue("TerraDeEnxofreForte", "terra_sulfur_strong", "Terra de Enxofre Forte", "Enxofre", Hex("#5A3E12"));
 
             var terraMercury = CreateResidue("TerraDeMercurio", "terra_mercury", "Terra de Mercúrio", "Mercúrio", Hex("#6B6B7A"));
-            var terraMercuryWeak = CreateResidue("TerraDeMercurioFraca", "terra_mercury_weak", "Terra de Mercúrio Fraca", "Mercúrio", Hex("#9A9AB0"));
-            var terraMercuryStrong = CreateResidue("TerraDeMercurioForte", "terra_mercury_strong", "Terra de Mercúrio Forte", "Mercúrio", Hex("#3E3E4A"));
 
             var terraSalt = CreateResidue("TerraDeSal", "terra_salt", "Terra de Sal", "Sal", Hex("#D9D9D9"));
-            var terraSaltWeak = CreateResidue("TerraDeSalFraca", "terra_salt_weak", "Terra de Sal Fraca", "Sal", Hex("#EDEDED"));
-            var terraSaltStrong = CreateResidue("TerraDeSalForte", "terra_salt_strong", "Terra de Sal Forte", "Sal", Hex("#AFAFAF"));
 
             var terraDew = CreateResidue("TerraDeOrvalho", "terra_dew", "Terra de Orvalho", "Orvalho", Hex("#4A6B5A"));
-            var terraDewWeak = CreateResidue("TerraDeOrvalhoFraca", "terra_dew_weak", "Terra de Orvalho Fraca", "Orvalho", Hex("#6F9A86"));
-            var terraDewStrong = CreateResidue("TerraDeOrvalhoForte", "terra_dew_strong", "Terra de Orvalho Forte", "Orvalho", Hex("#2E4A3D"));
 
             var terraIron = CreateResidue("TerraDeFerro", "terra_iron", "Terra de Ferro", "Ferro", Hex("#6B4A2B"));
-            var terraIronWeak = CreateResidue("TerraDeFerroFraca", "terra_iron_weak", "Terra de Ferro Fraca", "Ferro", Hex("#8C6A45"));
-            var terraIronStrong = CreateResidue("TerraDeFerroForte", "terra_iron_strong", "Terra de Ferro Forte", "Ferro", Hex("#3E2A18"));
 
             var terraSilver = CreateResidue("TerraDePrata", "terra_silver", "Terra de Prata", "Prata", Hex("#B8BCC4"));
-            var terraSilverWeak = CreateResidue("TerraDePrataFraca", "terra_silver_weak", "Terra de Prata Fraca", "Prata", Hex("#D2D6DC"));
-            var terraSilverStrong = CreateResidue("TerraDePrataForte", "terra_silver_strong", "Terra de Prata Forte", "Prata", Hex("#8A8E96"));
 
             var terraCopper = CreateResidue("TerraDeCobre", "terra_copper", "Terra de Cobre", "Cobre", Hex("#8A5A2B"));
-            var terraCopperWeak = CreateResidue("TerraDeCobreFraca", "terra_copper_weak", "Terra de Cobre Fraca", "Cobre", Hex("#B07A45"));
-            var terraCopperStrong = CreateResidue("TerraDeCobreForte", "terra_copper_strong", "Terra de Cobre Forte", "Cobre", Hex("#5A3A18"));
 
             var terraTin = CreateResidue("TerraDeEstanho", "terra_tin", "Terra de Estanho", "Estanho", Hex("#9A9A8A"));
-            var terraTinWeak = CreateResidue("TerraDeEstanhoFraca", "terra_tin_weak", "Terra de Estanho Fraca", "Estanho", Hex("#BCBCAC"));
-            var terraTinStrong = CreateResidue("TerraDeEstanhoForte", "terra_tin_strong", "Terra de Estanho Forte", "Estanho", Hex("#6A6A5A"));
 
             var terraLead = CreateResidue("TerraDeChumbo", "terra_lead", "Terra de Chumbo", "Chumbo", Hex("#5A5A64"));
-            var terraLeadWeak = CreateResidue("TerraDeChumboFraca", "terra_lead_weak", "Terra de Chumbo Fraca", "Chumbo", Hex("#7A7A86"));
-            var terraLeadStrong = CreateResidue("TerraDeChumboForte", "terra_lead_strong", "Terra de Chumbo Forte", "Chumbo", Hex("#3A3A44"));
 
             var sulfur = CreatePrimary(
                 "Enxofre", "sulfur", "Enxofre",
                 "Representa a alma e a inflamabilidade.",
                 EffectTag.Heat, Hex("#D8B43A"),
-                terraSulfur, terraSulfurWeak, terraSulfurStrong);
+                terraSulfur, terraSulfur);
 
             var mercury = CreatePrimary(
                 "Mercurio", "mercury", "Mercúrio",
                 "Representa o espírito e a volatilidade.",
                 EffectTag.Volatile, Hex("#A9B0C0"),
-                terraMercury, terraMercuryWeak, terraMercuryStrong);
+                terraMercury, terraMercury);
 
             var salt = CreatePrimary(
                 "Sal", "salt", "Sal",
                 "Representa o corpo físico e a estabilidade.",
                 EffectTag.Dry | EffectTag.Pure, Hex("#E8E8E8"),
-                terraSalt, terraSaltWeak, terraSaltStrong);
+                terraSalt, terraSalt);
 
             var dew = CreatePrimary(
                 "Orvalho", "dew", "Orvalho",
                 "Meio líquido puro para banhar e umedecer as misturas.",
                 EffectTag.Moist | EffectTag.Pure, Hex("#7FB7D9"),
-                terraDew, terraDewWeak, terraDewStrong);
+                terraDew, terraDew);
 
             var iron = CreatePrimary(
                 "Ferro", "iron", "Ferro",
                 "Liga-se à força, à ação e à coragem.",
                 EffectTag.Dry, Hex("#8A8F98"),
-                terraIron, terraIronWeak, terraIronStrong);
+                terraIron, terraIron);
 
             var silver = CreatePrimary(
                 "Prata", "silver", "Prata",
                 "Representa a pureza receptiva.",
                 EffectTag.Pure, Hex("#D8DCE0"),
-                terraSilver, terraSilverWeak, terraSilverStrong);
+                terraSilver, terraSilver);
 
             var copper = CreatePrimary(
                 "Cobre", "copper", "Cobre",
                 "Associa-se às emoções.",
                 EffectTag.Heat, Hex("#C87A3A"),
-                terraCopper, terraCopperWeak, terraCopperStrong);
+                terraCopper, terraCopper);
 
             var tin = CreatePrimary(
                 "Estanho", "tin", "Estanho",
                 "Costuma simbolizar crescimento e expansão.",
                 EffectTag.Volatile, Hex("#C9C9B8"),
-                terraTin, terraTinWeak, terraTinStrong);
+                terraTin, terraTin);
 
             var lead = CreatePrimary(
                 "Chumbo", "lead", "Chumbo",
                 "É o metal pesado, denso e associado ao tempo.",
                 EffectTag.Cold, Hex("#6E6E78"),
-                terraLead, terraLeadWeak, terraLeadStrong);
+                terraLead, terraLead);
 
             var sulfurIncomplete = CreateProcessed(
                 "EnxofreIncompleto", "sulfur_incomplete", "Enxofre Incompleto",
@@ -465,21 +447,6 @@ namespace Fulliron.Alchemy.Editor
                 "Enxofre reduzido a cinza.",
                 ComponentState.Ash, EffectTag.Dry, Hex("#5A5A5A"));
 
-            var sulfurGasWeak = CreateProcessed(
-                "EnxofreGasFraco", "sulfur_gas_weak", "Enxofre Gás Fraco",
-                "Gás de Enxofre no estado fraco.",
-                ComponentState.GasWeak, EffectTag.Volatile, Hex("#E8E0A0"));
-
-            var sulfurGasStable = CreateProcessed(
-                "EnxofreGasEstavel", "sulfur_gas_stable", "Enxofre Gás Estável",
-                "Gás de Enxofre no estado estável.",
-                ComponentState.GasStable, EffectTag.Volatile, Hex("#D8B43A"));
-
-            var sulfurGasUnstable = CreateProcessed(
-                "EnxofreGasInstavel", "sulfur_gas_unstable", "Enxofre Gás Instável",
-                "Gás de Enxofre no estado instável.",
-                ComponentState.GasUnstable, EffectTag.Volatile, Hex("#B07C2A"));
-
             var sulfurCrystalWeak = CreateProcessed(
                 "CristalDeEnxofreFraco", "sulfur_crystal_weak", "Cristal de Enxofre Fraco",
                 "Cristal formado a partir do gás fraco de Enxofre.",
@@ -503,10 +470,6 @@ namespace Fulliron.Alchemy.Editor
             SetLineage(sulfurSupercalcined, "sulfur_calcinatio", 2, ProcessType.Calcinatio);
             SetLineage(sulfurAsh, "sulfur_calcinatio", 3, ProcessType.Calcinatio);
 
-            SetLineage(sulfurGasWeak, "sulfur_sublimatio", 1, ProcessType.Sublimatio);
-            SetLineage(sulfurGasStable, "sulfur_sublimatio", 2, ProcessType.Sublimatio);
-            SetLineage(sulfurGasUnstable, "sulfur_sublimatio", 3, ProcessType.Sublimatio);
-
             SetLineage(sulfurCrystalWeak, "sulfur_crystal", 1, ProcessType.Sublimatio);
             SetLineage(sulfurCrystalStable, "sulfur_crystal", 2, ProcessType.Sublimatio);
             SetLineage(sulfurCrystalUnstable, "sulfur_crystal", 3, ProcessType.Sublimatio);
@@ -515,13 +478,13 @@ namespace Fulliron.Alchemy.Editor
                 "Ouro", "gold", "Ouro",
                 "Simboliza a perfeição e a pureza.",
                 true, ComponentState.Crystallized, EffectTag.Pure, Hex("#F0C15A"),
-                null, null, null);
+                null);
 
             var arvore = GetOrCreateComponent(
                 "Arvore", "tree", "Árvore",
                 "Resultado da reação Árvore.",
                 false, ComponentState.Raw, EffectTag.None, Hex("#3F7A2E"),
-                null, null, null);
+                null);
 
             var variantComponents = new List<AlchemicalComponent>();
             var variantProfiles = new List<ProcessingProfile>();
@@ -543,25 +506,17 @@ namespace Fulliron.Alchemy.Editor
 
             var all = new List<AlchemicalComponent>
             {
-                terraSulfur, terraSulfurWeak, terraSulfurStrong,
-                terraMercury, terraMercuryWeak, terraMercuryStrong,
-                terraSalt, terraSaltWeak, terraSaltStrong,
-                terraDew, terraDewWeak, terraDewStrong,
-                terraIron, terraIronWeak, terraIronStrong,
+                terraSulfur, terraMercury, terraSalt, terraDew, terraIron,
                 sulfur, mercury, salt, dew, iron, gold,
                 sulfurIncomplete, sulfurDissolved, sulfurSuperdissolved,
                 sulfurCalcined, sulfurSupercalcined, sulfurAsh,
-                sulfurGasWeak, sulfurGasStable, sulfurGasUnstable,
                 sulfurCrystalWeak, sulfurCrystalStable, sulfurCrystalUnstable,
                 arvore
             };
 
             all.AddRange(new[]
             {
-                terraSilver, terraSilverWeak, terraSilverStrong,
-                terraCopper, terraCopperWeak, terraCopperStrong,
-                terraTin, terraTinWeak, terraTinStrong,
-                terraLead, terraLeadWeak, terraLeadStrong,
+                terraSilver, terraCopper, terraTin, terraLead,
                 silver, copper, tin, lead
             });
             all.AddRange(variantComponents);
@@ -587,7 +542,6 @@ namespace Fulliron.Alchemy.Editor
             var dissolutioProfile = CreateDissolutioProfile(sulfur, sulfurIncomplete, sulfurDissolved, sulfurSuperdissolved);
             var sublimatioProfile = CreateSublimatioProfile(
                 sulfur,
-                sulfurGasWeak, sulfurGasStable, sulfurGasUnstable,
                 sulfurCrystalWeak, sulfurCrystalStable, sulfurCrystalUnstable);
 
             var ouroReaction = CreateOuroReaction(sulfurCalcined, salt, dew, gold);
@@ -641,7 +595,7 @@ namespace Fulliron.Alchemy.Editor
                 fileName, id, displayName,
                 "Resíduo de Terra deixado por " + sourceName + ".",
                 false, ComponentState.Residue, EffectTag.Dry, tint,
-                null, null, null);
+                null);
         }
 
         static AlchemicalComponent CreatePrimary(
@@ -651,14 +605,26 @@ namespace Fulliron.Alchemy.Editor
             string description,
             EffectTag tags,
             Color tint,
-            AlchemicalComponent dissolutionResidue,
-            AlchemicalComponent calcinationResidueWeak,
-            AlchemicalComponent calcinationResidueStrong)
+            AlchemicalComponent residue)
         {
             return GetOrCreateComponent(
                 fileName, id, displayName, description,
                 true, ComponentState.Raw, tags, tint,
-                dissolutionResidue, calcinationResidueWeak, calcinationResidueStrong);
+                residue);
+        }
+
+        static AlchemicalComponent CreatePrimary(
+            string fileName,
+            string id,
+            string displayName,
+            string description,
+            EffectTag tags,
+            Color tint,
+            AlchemicalComponent residue,
+            AlchemicalComponent residueStrong)
+        {
+            return CreatePrimary(fileName, id, displayName, description, tags, tint,
+                residue != null ? residue : residueStrong);
         }
 
         static AlchemicalComponent CreateProcessed(
@@ -673,7 +639,7 @@ namespace Fulliron.Alchemy.Editor
             return GetOrCreateComponent(
                 fileName, id, displayName, description,
                 false, state, tags, tint,
-                null, null, null);
+                null);
         }
 
         static void DeleteOldAssets()
@@ -682,7 +648,16 @@ namespace Fulliron.Alchemy.Editor
             {
                 "Ferrum", "Sulfur", "Aqua",
                 "TerraFerrosa", "TerraSulfurosa", "TerraAquosa", "TerraSalina",
-                "FerrumCalcinadoLeve", "SalDissolvido", "FerrumSublimado", "CristalDeFerro"
+                "FerrumCalcinadoLeve", "SalDissolvido", "FerrumSublimado", "CristalDeFerro",
+                "TerraDeEnxofreFraca", "TerraDeEnxofreForte",
+                "TerraDeMercurioFraca", "TerraDeMercurioForte",
+                "TerraDeSalFraca", "TerraDeSalForte",
+                "TerraDeOrvalhoFraca", "TerraDeOrvalhoForte",
+                "TerraDeFerroFraca", "TerraDeFerroForte",
+                "TerraDePrataFraca", "TerraDePrataForte",
+                "TerraDeCobreFraca", "TerraDeCobreForte",
+                "TerraDeEstanhoFraca", "TerraDeEstanhoForte",
+                "TerraDeChumboFraca", "TerraDeChumboForte"
             };
 
             for (int i = 0; i < names.Length; i++)
@@ -808,9 +783,6 @@ namespace Fulliron.Alchemy.Editor
 
         static ProcessingProfile CreateSublimatioProfile(
             AlchemicalComponent input,
-            AlchemicalComponent gasWeak,
-            AlchemicalComponent gasStable,
-            AlchemicalComponent gasUnstable,
             AlchemicalComponent crystalWeak,
             AlchemicalComponent crystalStable,
             AlchemicalComponent crystalUnstable)
@@ -833,34 +805,31 @@ namespace Fulliron.Alchemy.Editor
                 {
                     minProgress = 0f,
                     maxProgress = 0.33f,
-                    output = gasWeak,
-                    outputState = ComponentState.GasWeak,
+                    output = crystalWeak,
+                    outputState = ComponentState.Crystallized,
                     residueAmount = 0,
-                    crystalOutput = crystalWeak,
-                    crystalState = ComponentState.Crystallized,
-                    message = "Gás fraco."
+                    vaporState = ComponentState.GasWeak,
+                    message = "Cristal fraco."
                 },
                 new ProcessingOutcome
                 {
                     minProgress = 0.33f,
                     maxProgress = 0.66f,
-                    output = gasStable,
-                    outputState = ComponentState.GasStable,
+                    output = crystalStable,
+                    outputState = ComponentState.Crystallized,
                     residueAmount = 0,
-                    crystalOutput = crystalStable,
-                    crystalState = ComponentState.Crystallized,
-                    message = "Gás estável."
+                    vaporState = ComponentState.GasStable,
+                    message = "Cristal estável."
                 },
                 new ProcessingOutcome
                 {
                     minProgress = 0.66f,
                     maxProgress = 1f,
-                    output = gasUnstable,
-                    outputState = ComponentState.GasUnstable,
+                    output = crystalUnstable,
+                    outputState = ComponentState.Crystallized,
                     residueAmount = 0,
-                    crystalOutput = crystalUnstable,
-                    crystalState = ComponentState.Crystallized,
-                    message = "Gás instável."
+                    vaporState = ComponentState.GasUnstable,
+                    message = "Cristal instável."
                 }
             };
             EditorUtility.SetDirty(profile);
@@ -1191,21 +1160,6 @@ namespace Fulliron.Alchemy.Editor
                 ComponentState.Ash, EffectTag.Dry,
                 Color.Lerp(tint, new Color(0.3f, 0.3f, 0.3f), 0.7f), key + "_calcinatio", 3, ProcessType.Calcinatio);
 
-            var gasWeak = CreateVariant(key, "gas_weak", name + " Gás Fraco",
-                "Gás fraco de " + name + ".",
-                ComponentState.GasWeak, EffectTag.Volatile,
-                Color.Lerp(tint, Color.white, 0.4f), key + "_sublimatio", 1, ProcessType.Sublimatio);
-
-            var gasStable = CreateVariant(key, "gas_stable", name + " Gás Estável",
-                "Gás estável de " + name + ".",
-                ComponentState.GasStable, EffectTag.Volatile,
-                tint, key + "_sublimatio", 2, ProcessType.Sublimatio);
-
-            var gasUnstable = CreateVariant(key, "gas_unstable", name + " Gás Instável",
-                "Gás instável de " + name + ".",
-                ComponentState.GasUnstable, EffectTag.Volatile,
-                Color.Lerp(tint, Color.black, 0.25f), key + "_sublimatio", 3, ProcessType.Sublimatio);
-
             var crystalWeak = CreateVariant(key, "crystal_weak", "Cristal de " + name + " Fraco",
                 "Cristal fraco de " + name + ".",
                 ComponentState.Crystallized, EffectTag.Pure,
@@ -1225,7 +1179,6 @@ namespace Fulliron.Alchemy.Editor
             {
                 incomplete, dissolved, superdissolved,
                 calcined, supercalcined, ash,
-                gasWeak, gasStable, gasUnstable,
                 crystalWeak, crystalStable, crystalUnstable
             });
 
@@ -1233,7 +1186,6 @@ namespace Fulliron.Alchemy.Editor
             profiles.Add(CreateDissolutioProfile(primary, incomplete, dissolved, superdissolved));
             profiles.Add(CreateSublimatioProfile(
                 primary,
-                gasWeak, gasStable, gasUnstable,
                 crystalWeak, crystalStable, crystalUnstable));
         }
 
@@ -1264,9 +1216,7 @@ namespace Fulliron.Alchemy.Editor
             ComponentState defaultState,
             EffectTag tags,
             Color tint,
-            AlchemicalComponent dissolutionResidue,
-            AlchemicalComponent calcinationResidueWeak,
-            AlchemicalComponent calcinationResidueStrong)
+            AlchemicalComponent residue)
         {
             string path = ComponentsFolder + "/" + fileName + ".asset";
             var component = AssetDatabase.LoadAssetAtPath<AlchemicalComponent>(path);
@@ -1286,9 +1236,7 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("color").colorValue = tint;
             serialized.FindProperty("emissionColor").colorValue = Color.black;
             serialized.FindProperty("emissionIntensity").floatValue = 0f;
-            serialized.FindProperty("dissolutionResidue").objectReferenceValue = dissolutionResidue;
-            serialized.FindProperty("calcinationResidueWeak").objectReferenceValue = calcinationResidueWeak;
-            serialized.FindProperty("calcinationResidueStrong").objectReferenceValue = calcinationResidueStrong;
+            serialized.FindProperty("residue").objectReferenceValue = residue;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(component);
             return component;
@@ -1861,17 +1809,11 @@ namespace Fulliron.Alchemy.Editor
             vaporLight.shadows = LightShadows.None;
             vaporLight.enabled = false;
 
-            var gasSpawn = new GameObject("GasSpawn").transform;
-            gasSpawn.SetParent(bench, false);
-            gasSpawn.localPosition = new Vector3(0.55f, 1.02f, 0.15f);
-
             var crystalSpawn = new GameObject("CrystalSpawn").transform;
             crystalSpawn.SetParent(bench, false);
             crystalSpawn.localPosition = new Vector3(0.55f, 1.02f, -0.2f);
 
             var heaterToggle = CreateToggle(bench, "HeaterToggle", new Vector3(-0.55f, 0.96f, 0.36f), materials, "AQUECER");
-            var fanToggle = CreateToggle(bench, "FanToggle", new Vector3(-0.2f, 0.96f, 0.36f), materials, "VENTOINHA");
-            var extractButton = CreateButton(bench, "ExtractButton", new Vector3(0.2f, 0.96f, 0.36f), materials, "EXTRAIR");
             var sublimationAlert = CreateStationAlert(bench, new Vector3(0.62f, 0.99f, -0.1f), materials);
 
             var station = sublimation.AddComponent<SublimationStation>();
@@ -1879,10 +1821,7 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("database").objectReferenceValue = data.Database;
             serialized.FindProperty("itemSocket").objectReferenceValue = sublimationSocket;
             serialized.FindProperty("heaterToggle").objectReferenceValue = heaterToggle;
-            serialized.FindProperty("fanToggle").objectReferenceValue = fanToggle;
-            serialized.FindProperty("extractButton").objectReferenceValue = extractButton;
             serialized.FindProperty("statusText").objectReferenceValue = null;
-            serialized.FindProperty("gasSpawn").objectReferenceValue = gasSpawn;
             serialized.FindProperty("crystalSpawn").objectReferenceValue = crystalSpawn;
             serialized.FindProperty("outputItemPrefab").objectReferenceValue = itemPrefab;
             serialized.FindProperty("vaporRenderer").objectReferenceValue = vaporRenderer;

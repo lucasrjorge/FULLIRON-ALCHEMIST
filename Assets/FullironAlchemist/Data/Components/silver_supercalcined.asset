@@ -21,9 +21,7 @@ MonoBehaviour:
   lineageId: silver_calcinatio
   processStage: 2
   processedBy: 2
-  dissolutionResidue: {fileID: 0}
-  calcinationResidueWeak: {fileID: 0}
-  calcinationResidueStrong: {fileID: 0}
+  residue: {fileID: 0}
   visualPrefab: {fileID: 0}
   color: {r: 0.6988236, g: 0.49509802, b: 0.38137254, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}

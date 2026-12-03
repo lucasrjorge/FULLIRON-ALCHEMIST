@@ -64,7 +64,7 @@ public enum AnomalyType { None, Fire, GravityInversion, Golem }
 
 ```text
 id, displayName, description, primary, defaultState, tags, color/emissão
-dissolutionResidue, calcinationResidueWeak, calcinationResidueStrong
+residue                  // Terra do componente (1 por primário)
 lineageId            // identifica a família de processamento (ex.: "sal.calcinatio")
 processStage         // 0 = cru/base; cresce com o processamento na linhagem
 processedBy          // ProcessType que gerou o componente (None para primário)
@@ -160,7 +160,7 @@ FULLIRON_Lab
 - Colocar item no tubo; manivela acumula rotação → progresso 0..1.
 - Estados: `Incomplete`, `Dissolved`, `Superdissolved` (lineage `<comp>.dissolutio`, stages 1/2/3).
 - Parar no estado + dwell; extração automática.
-- Resíduo `dissolutionResidue`; quantidade varia por estado (1 tipo por componente).
+- Resíduo `residue`; quantidade varia por estado (1 tipo por componente, o mesmo para Dissolutio e Calcinatio).
 - Remover item pausa.
 
 **Calcinatio (Fogo)**
@@ -168,15 +168,15 @@ FULLIRON_Lab
 - Fole adiciona calor; chama decai continuamente; exposição acumula por calor.
 - Estágios: `Raw`(0) → `Calcined`(1) → `Supercalcined`(2) → `Ash`(3).
 - Selar captura estágio; passar do ponto gera `Ash`/superprocessado (componente novo).
-- Resíduo fraco/forte por componente (2 variações).
+- Resíduo único por componente: a potência da chama muda só a quantidade, não o resíduo.
 - Refatorar `CalcinationStation` para usar `lineageId`/`processStage` e outcome por faixa.
 
 **Sublimatio (Ar)**
 
 - Aquecedor liga/desliga; tempo define `GasWeak`(1)/`GasStable`(2)/`GasUnstable`(3), lido pela cor.
-- Gás físico = componente único por **origem + estado**.
-- Extrair direto ou abrir ventoinha → cristalização binária; cristal depende de origem+estado.
-- Ignorar → estado errado (vira superprocessado ao usar).
+- O gás não é extraível: o vapor vai para a câmara de resfriamento e cristaliza.
+- O cristal é o único produto e depende do componente + faixa de tempo.
+- Ignorar → cristal na faixa errada (vira superprocessado ao usar).
 
 **Terra (resíduos)**
 
@@ -290,9 +290,9 @@ Cada fase é compilável e testável isoladamente. Não avançar sem o gate.
 
 ### Fase 5 — Sublimatio
 
-**Entregar:** `SublimationStation` + `ToggleButton`; 3 gases por cor; gás físico por origem+estado; cristalização binária; VFX de vapor.
+**Entregar:** `SublimationStation` + `ToggleButton`; 3 estados de vapor por cor; cristal único por componente+faixa; VFX de vapor.
 
-**Gate:** matriz origem+estado → gás e cristal; ignorar gera estado errado; desligar pausa.
+**Gate:** matriz componente+faixa → cristal; ignorar gera estado errado; desligar pausa.
 
 ### Fase 6 — Símbolo e conjuração
 
@@ -343,7 +343,7 @@ Cada fase é compilável e testável isoladamente. Não avançar sem o gate.
 | Seleção de outcome por faixa (todas as estações) | Lógica pura |
 | Classificação `Over/Under/Wrong/Placement` por âncora | Lógica pura |
 | Prioridade de defeito | Lógica pura |
-| Matriz gás/cristal origem+estado | Lógica pura |
+| Matriz cristal componente+faixa | Lógica pura |
 | Resolução de receita exata e por tags | Lógica pura |
 | Validação de símbolo (válido, inválido, âncora não conectada) | Geométrica |
 | Revelação de componente e posição no Grimório | Estado/save |

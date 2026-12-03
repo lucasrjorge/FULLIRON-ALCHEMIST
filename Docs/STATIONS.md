@@ -30,11 +30,11 @@ Os FBX finais ficam em `Assets/FullironAlchemist/Art/Stations/Models/` e foram g
 | --- | ---: | --- | --- |
 | `Estante` | 3.280 | 2,4 × 0,46 × 1,7 m | 5 fileiras, 3 encaixes por fileira, botão por fileira, medalhão circular dourado |
 | `MesaDoSimbolo` | 1.736 | 4,9 × 1,0 × 0,92 m | Tampo, pernas, pergaminho, 4 âncoras, cesta com gizes, grimório e bandeja |
-| `CalcinationStation` | 1.128 | 3,2 × 1,2 × 1,8 m | Forno de pedra, tubo de vidro, soprador, botão e saída de resíduo com prato da Terra |
+| `CalcinationStation` | 1.184 | 3,2 × 1,2 × 1,8 m | Forno de pedra com porta, tubo de vidro, soprador, botão e saída de resíduo com prato da Terra |
 | `DissolutioStation` | 2.020 | 3,0 × 1,3 × 1,9 m | Tubo de vidro com água e 3 grades, manivela, câmara, botão e saída de resíduo |
-| `SublimationTable` | 1.252 | 2,8 × 1,2 × 1,9 m | Câmara circular com janela, tubo, câmara quadrada, alavancas vermelha/azul e funil |
+| `SublimationTable` | 1.308 | 2,8 × 1,2 × 1,9 m | Câmara circular com janela e tampo, tubo, câmara quadrada com portas, alavancas vermelha/azul e funil |
 
-Total: **9.416 triângulos**.
+Total: **9.528 triângulos**.
 
 A cesta com os gizes soma **436 triângulos** (limite pedido: 1.000).
 
@@ -44,9 +44,9 @@ As estruturas estáticas foram unidas em `<Estação>_Estrutura`; as partes que 
 
 - `Estante`: `Botao_Fileira_1` a `Botao_Fileira_5`.
 - `MesaDoSimbolo`: `Pergaminho`, `Grimorio`, `Bandeja`, `CestaDeGizes`, `Giz_1` a `Giz_6`.
-- `CalcinationStation`: `Soprador`, `Botao_Calcinatio`, `Portinhola_Tubo`.
-- `DissolutioStation`: `Manivela`, `Botao_Dissolutio`, `Dissolutio_Agua`, `Grade_1` a `Grade_3`.
-- `SublimationTable`: `Alavanca_Vermelha`, `Alavanca_Azul`.
+- `CalcinationStation`: `Soprador`, `Botao_Calcinatio`, `Portinhola_Tubo`, `Tubo_Tampa`, `Porta_Forno` e os pivôs `Pivot_Porta_Forno`, `Pivot_Tampa_Tubo`, `Pivot_Portinhola_Tubo`.
+- `DissolutioStation`: `Manivela`, `Botao_Dissolutio`, `Dissolutio_Agua`, `Grade_1` a `Grade_3`, `Dissolutio_Tampa` em `Pivot_Tampa_Dissolutio`.
+- `SublimationTable`: `Alavanca_Vermelha`, `Alavanca_Azul`, `Sublimation_Janela`, `Sublimation_Tampa`, `Sublimation_Porta`, `Sublimation_Porta_Direita`, `Cristais_Base` e os pivôs correspondentes.
 
 Os nomes podem ser usados como âncoras para os scripts de estação numa próxima etapa.
 
@@ -83,7 +83,8 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 - Os materiais opacos usam `Fulliron/ToonLit`; vidro, água e cristal usam URP Lit transparente.
 - Cada estação recebeu um `BoxCollider` de contorno para teleporte e física simples.
 - As estações ficam 3 cm à frente do ponto mais saliente da parede (sill/guarda-corpo), para não cortar a base nas janelas.
-- As partes móveis (`Botao_Fileira_1..5`, `Soprador`, `Manivela`, `Grade_1..3`, `Alavanca_Vermelha/Azul`, etc.) continuam separadas e são as âncoras para os scripts de estação.
+- As partes móveis (`Botao_Fileira_1..5`, `Soprador`, `Manivela`, `Grade_1..3`, `Alavanca_Vermelha/Azul`, portas/tampos e `Cristais_Base`) estão separadas e são as âncoras para os scripts de estação.
+- A camada de animação está descrita em [`ANIMATIONS.md`](ANIMATIONS.md).
 - A cena `Laboratorium.unity` continua com a sala hexagonal e o protótipo antigo; a sala octogonal é a cena de integração atual.
 - O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (sockets, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.
 - O balde de arte vira o balde funcional (recebe `Rigidbody`, `XRGrabInteractable` e `WaterBucket`); o papiro funcional fica sobre a pilha de papiros; a vitrine funcional com a varinha quebrável substitui a vitrine decorativa, que fica desativada no mesmo ponto da parede.

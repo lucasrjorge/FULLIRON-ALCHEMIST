@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -19,6 +20,8 @@ namespace Fulliron.Alchemy
         [SerializeField] StationAlert alert;
         [SerializeField] GrimoireManager grimoire;
 
+        public event Action<AlchemicalItem> ResidueSpawned;
+
         [Header("Ajustes")]
         [SerializeField, Min(1f)] float maxHeat = 100f;
         [SerializeField, Min(0f)] float heatGain = 15f;
@@ -27,7 +30,6 @@ namespace Fulliron.Alchemy
         [SerializeField, Range(0f, 1f)] float stage1 = 0.15f;
         [SerializeField, Range(0f, 1f)] float stage2 = 0.45f;
         [SerializeField, Range(0f, 1f)] float stage3 = 0.75f;
-        [SerializeField, Range(0f, 1f)] float strongThreshold = 0.5f;
 
         float heat;
         float exposure;
@@ -35,6 +37,11 @@ namespace Fulliron.Alchemy
         bool finished;
 
         float NormalizedHeat => maxHeat > 0f ? Mathf.Clamp01(heat / maxHeat) : 0f;
+
+        public AlchemicalItem TrackedItem => tracked;
+        public float Heat01 => NormalizedHeat;
+        public float Exposure01 => exposure;
+        public bool IsFinished => finished;
 
         void Start()
         {
@@ -145,10 +152,7 @@ namespace Fulliron.Alchemy
             }
 
             var input = tracked.Component;
-            bool strong = NormalizedHeat >= strongThreshold;
-            var residue = strong ? input.CalcinationResidueStrong : input.CalcinationResidueWeak;
-            if (residue == null)
-                residue = strong ? input.CalcinationResidueWeak : input.CalcinationResidueStrong;
+            var residue = input.Residue;
 
             float intensity = NormalizedHeat;
             tracked.ApplyProcess(ProcessType.Calcinatio, intensity, outcome);
@@ -161,9 +165,10 @@ namespace Fulliron.Alchemy
             {
                 var residueItem = Instantiate(
                     spawnPrefab,
-                    residueSpawn.position + Random.insideUnitSphere * 0.03f,
+                    residueSpawn.position + UnityEngine.Random.insideUnitSphere * 0.03f,
                     residueSpawn.rotation);
                 residueItem.SetData(residue, ComponentState.Residue);
+                ResidueSpawned?.Invoke(residueItem);
                 grimoire?.DiscoverComponent(residue);
                 PrototypeLog.Log($"Calcinatio: resíduo gerado: {residue.DisplayName}.");
             }
