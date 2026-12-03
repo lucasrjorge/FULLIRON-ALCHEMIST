@@ -155,7 +155,8 @@ namespace Fulliron.Alchemy
                 if (component == null)
                     continue;
 
-                var instance = Instantiate(itemPrefab, snapshot.position, snapshot.rotation);
+                var prefab = component.VisualPrefab != null ? component.VisualPrefab : itemPrefab;
+                var instance = Instantiate(prefab, snapshot.position, snapshot.rotation);
                 instance.SetData(component, (ComponentState)snapshot.state);
             }
 

@@ -3,7 +3,462 @@ guid: 96cc1668a583a8c4bbafc09cbb60af6a
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_CopperNugget
+    second: {fileID: 2100000, guid: 5b86f0871fb96a089a0869554a8d84e9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_DewLiquid
+    second: {fileID: 2100000, guid: c479f11e6251fb34e9f91c101a415b8a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Gold
+    second: {fileID: 2100000, guid: 53b500855d55fcd49b239b8f96d73430, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Iron
+    second: {fileID: 2100000, guid: 8835a0fc65e4a0b89ab59b1beb148701, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Lead
+    second: {fileID: 2100000, guid: 3b16023d09f9dfb5f885dac502443a79, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Mercury
+    second: {fileID: 2100000, guid: d6ae8e6afee0029bd8378c8de525cef1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Cal1_Crust
+    second: {fileID: 2100000, guid: 3a185535b0f84ec2c92fe436e2b33789, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Cal2_Crust
+    second: {fileID: 2100000, guid: 54a051770a8f6022298a1f9e2570d7c6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Cal3_Ash
+    second: {fileID: 2100000, guid: 5fcd43eab37efe498877689129fb319c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Cal3_AshDeep
+    second: {fileID: 2100000, guid: 202f537b630116613aeb6fb05b2fadcb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Cal3_Char
+    second: {fileID: 2100000, guid: 58fde1b89954dd10f827d4e7a336b420, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Cal4_Metal
+    second: {fileID: 2100000, guid: b824cef1db3fd0ad784f7cacb15d3a25, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Cal4_Slag
+    second: {fileID: 2100000, guid: f700ffa3bc651b3048c1b859012296aa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Copper_Crystal
+    second: {fileID: 2100000, guid: c502f4657448b4149a238b0748fe61bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Copper_CrystalPale
+    second: {fileID: 2100000, guid: 7dd76543ed9e0630aafda479297072b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Copper_Ember
+    second: {fileID: 2100000, guid: de50ac2f7ba116b92b6c34b8698846df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Copper_Residue
+    second: {fileID: 2100000, guid: c221aea1198a941a3b8fbd56eca93f94, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Copper_ResidueDark
+    second: {fileID: 2100000, guid: 54ff600d3b926a0129ea9533f017de58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Copper_Wet
+    second: {fileID: 2100000, guid: ee6d077fbe4b034dab727f09451b54e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Dew_Crystal
+    second: {fileID: 2100000, guid: 22c8a0f97b25a46028eeda91a2d0865c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Dew_CrystalPale
+    second: {fileID: 2100000, guid: e6ce02b387120a6c0a9a299057ad384a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Dew_Ember
+    second: {fileID: 2100000, guid: 82ca342c3ba66100da4a74f98ca6ec0c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Dew_Residue
+    second: {fileID: 2100000, guid: 10b5f50b257f15b8e907bfaaf4727d9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Dew_ResidueDark
+    second: {fileID: 2100000, guid: 3160c345e4bcf64ee839ccc339025670, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Dew_Wet
+    second: {fileID: 2100000, guid: b912e9f8a65b6e19f85de12200757188, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Diss2_Clear
+    second: {fileID: 2100000, guid: 3e035d091ecd1f6b582392bd7112c93b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Diss2_Pale
+    second: {fileID: 2100000, guid: ff3c55b083ed32758b9bb6d6531c6e12, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Diss3_Edge
+    second: {fileID: 2100000, guid: aa38ccdabd2eef5b8aa229057af82921, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Diss3_Metal
+    second: {fileID: 2100000, guid: f81ce264b2cfdd42f9074365b3e7e472, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Diss_Drip
+    second: {fileID: 2100000, guid: 3cd9a1d7f47e3d35d9f1b98d362556af, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Gold_Crystal
+    second: {fileID: 2100000, guid: b90ee42f7d22b58cb86beae0baec9a6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Gold_CrystalPale
+    second: {fileID: 2100000, guid: edb6b378b3376548a90661799a2f24da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Gold_Ember
+    second: {fileID: 2100000, guid: bf6553e73b10b11abb1e709431a2a4f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Gold_Residue
+    second: {fileID: 2100000, guid: 4e290bd2c7f1ec246958ec8867fa5438, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Gold_ResidueDark
+    second: {fileID: 2100000, guid: 32b3753214551017eac77ff1d25fe1ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Gold_Wet
+    second: {fileID: 2100000, guid: 647ba5cc598c52f35adfe1ba72aed617, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Iron_Crystal
+    second: {fileID: 2100000, guid: 1e96a279109b4f146bd677a4d9a4c422, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Iron_CrystalPale
+    second: {fileID: 2100000, guid: 9f2da8dbe61ed91b79045b8e8e75a940, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Iron_Ember
+    second: {fileID: 2100000, guid: c3ab04b2b2b9088f1bbca392f9ff8e0e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Iron_Residue
+    second: {fileID: 2100000, guid: 007422c7ec2389ebb9d4bed6c97e9ba9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Iron_ResidueDark
+    second: {fileID: 2100000, guid: 250b6094cbb58bcdb9a619530ec6069f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Iron_Wet
+    second: {fileID: 2100000, guid: 01f55577fdf547621b3d7f32219ab762, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Lead_Crystal
+    second: {fileID: 2100000, guid: 687c4bf6df385cdb183c494e8ec4ca91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Lead_CrystalPale
+    second: {fileID: 2100000, guid: 52e1dedf5034e0c85a7158269abd75ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Lead_Ember
+    second: {fileID: 2100000, guid: 53a80355c20085c79b3f12be907d1aed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Lead_Residue
+    second: {fileID: 2100000, guid: 099cb47571b12969186ed94a4ab6160f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Lead_ResidueDark
+    second: {fileID: 2100000, guid: a31e3ba1be87fed04b5d2fcb3ddfed7d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Lead_Wet
+    second: {fileID: 2100000, guid: 83bb6f30e52cd0aa5a56cc33fe466b7f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Mercury_Crystal
+    second: {fileID: 2100000, guid: 281f3448fdca93b7b9ee5e2c368a583a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Mercury_CrystalPale
+    second: {fileID: 2100000, guid: 7c02370dcce1cc4cb8481bd8cdb5bbba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Mercury_Ember
+    second: {fileID: 2100000, guid: bc3e3d51932a93d83bfa770870674079, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Mercury_Residue
+    second: {fileID: 2100000, guid: 57aa21518f8be4b7ba56510769f446ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Mercury_ResidueDark
+    second: {fileID: 2100000, guid: 4be8e5f00ebfd28be931210cb5027246, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Mercury_Wet
+    second: {fileID: 2100000, guid: 2721092361a4882c78684117865fc3ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Salt_Crystal
+    second: {fileID: 2100000, guid: ca69d5551f42bf660a1db425a328c80f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Salt_CrystalPale
+    second: {fileID: 2100000, guid: e362f7ea934927c288fdb417ec668792, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Salt_Ember
+    second: {fileID: 2100000, guid: b95ee094fd7004db59944c78263db6a4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Salt_Residue
+    second: {fileID: 2100000, guid: be639385b42eef72ba2b9d28462b6363, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Salt_ResidueDark
+    second: {fileID: 2100000, guid: 80ec73cc9dddec84fb12000d3fff40ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Salt_Wet
+    second: {fileID: 2100000, guid: 8786d47ed36456e56918730d80e6693e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Silver_Crystal
+    second: {fileID: 2100000, guid: 0cee57f33b2332963bc8fe610e71e3fb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Silver_CrystalPale
+    second: {fileID: 2100000, guid: 05f4a32dd5cab035d9a580597ff8be6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Silver_Ember
+    second: {fileID: 2100000, guid: f21a03dbd0599910fa90444432751849, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Silver_Residue
+    second: {fileID: 2100000, guid: a987f5b3d5dabc275819e6d06b2ad6f2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Silver_ResidueDark
+    second: {fileID: 2100000, guid: be7b9dc684ba623a381fcda3af0016e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Silver_Wet
+    second: {fileID: 2100000, guid: b9045f4d4cd328facaa28b9356b41fc2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub1_Blue
+    second: {fileID: 2100000, guid: 2662877e74c27f176adb0d61934a12c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub1_Pale
+    second: {fileID: 2100000, guid: 3d6134ac172859863a8450332be99ba6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub2_Blue
+    second: {fileID: 2100000, guid: 09a46c641e58d896cb535c44f5ac74b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub2_Deep
+    second: {fileID: 2100000, guid: eebb48a553d86d3d1b4c099834266455, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub3_Deep
+    second: {fileID: 2100000, guid: 5af0459674e9b8f9f9ea9d9f34530f19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub3_IriCyan
+    second: {fileID: 2100000, guid: 6e560e7b13d5cf9afb7568e75b2ecfa0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub3_IriGold
+    second: {fileID: 2100000, guid: 0ac07a175a9bade9a88892e318a7c195, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub3_IriMagenta
+    second: {fileID: 2100000, guid: 5bda977c43f2186958c1f60c12c8acf3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sub3_IriViolet
+    second: {fileID: 2100000, guid: 22eff8d56d0c7fdb4a00b1b4aad6a195, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sulfur_Crystal
+    second: {fileID: 2100000, guid: acb1e210cf9c98abd9059698851a95b2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sulfur_CrystalPale
+    second: {fileID: 2100000, guid: 19bd5ed004751446281f41e4711154a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sulfur_Ember
+    second: {fileID: 2100000, guid: 8f40921d0129b6a25b2b985380699a80, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sulfur_Residue
+    second: {fileID: 2100000, guid: 7544cebf2728df24085c9a745e99f057, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sulfur_ResidueDark
+    second: {fileID: 2100000, guid: 5884ed3624b20b1219a83a55c8a00ee6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Sulfur_Wet
+    second: {fileID: 2100000, guid: dea630d504cb0df81a3e84e37d99c99c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Tin_Crystal
+    second: {fileID: 2100000, guid: e0b7d81a64988c76199e7e4f23790491, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Tin_CrystalPale
+    second: {fileID: 2100000, guid: a555cff46f72e955dbbfac05f765bbe1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Tin_Ember
+    second: {fileID: 2100000, guid: 3d241c1b5c30c602f835deb15d6b8929, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Tin_Residue
+    second: {fileID: 2100000, guid: e70fa5fff032187169a7d5ddbd1bf23d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Tin_ResidueDark
+    second: {fileID: 2100000, guid: a2c5c89bf1fcd15aaaa3e756158f19f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Proc_Tin_Wet
+    second: {fileID: 2100000, guid: 704e6da0f89ad1ffaaa10208eeb23381, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Salt
+    second: {fileID: 2100000, guid: c26c864b723fb7dd9824a336cefe61db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Silver
+    second: {fileID: 2100000, guid: 90e54104f603bbe2f9a5d8f0b1d43f34, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Sulfur
+    second: {fileID: 2100000, guid: 918a83a869df8407698a79f7a60dc881, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tin
+    second: {fileID: 2100000, guid: 1696c36606123ab228e65fbb535b25cd, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

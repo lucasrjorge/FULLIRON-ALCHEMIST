@@ -2226,8 +2226,8 @@ namespace Fulliron.Alchemy.Editor
 
             var root = new GameObject("LocomotionSettings");
             root.transform.SetParent(parent, false);
-            CreateBox(root.transform, "Pedestal", new Vector3(2.6f, 0.45f, -1.8f), new Vector3(0.4f, 0.9f, 0.4f), materials.WoodDark, true);
-            var button = CreateButton(root.transform, "LocomotionToggle", new Vector3(2.6f, 0.98f, -1.8f), materials, "LOCOMOÇÃO");
+            CreateBox(root.transform, "Pedestal", new Vector3(2.6f, 0.45f, -4.2f), new Vector3(0.4f, 0.9f, 0.4f), materials.WoodDark, true);
+            var button = CreateButton(root.transform, "LocomotionToggle", new Vector3(2.6f, 0.98f, -4.2f), materials, "LOCOMOÇÃO");
 
             var settings = root.AddComponent<LocomotionSettings>();
             var serialized = new SerializedObject(settings);
@@ -2247,8 +2247,8 @@ namespace Fulliron.Alchemy.Editor
         {
             var root = new GameObject("LabReset");
             root.transform.SetParent(parent, false);
-            CreateBox(root.transform, "Pedestal", new Vector3(-2.35f, 0.45f, 2.15f), new Vector3(0.4f, 0.9f, 0.4f), materials.WoodDark, true);
-            var resetButton = CreateButton(root.transform, "ResetButton", new Vector3(-2.35f, 0.98f, 2.15f), materials, "RESET");
+            CreateBox(root.transform, "Pedestal", new Vector3(-2.35f, 0.45f, 4.6f), new Vector3(0.4f, 0.9f, 0.4f), materials.WoodDark, true);
+            var resetButton = CreateButton(root.transform, "ResetButton", new Vector3(-2.35f, 0.98f, 4.6f), materials, "RESET");
 
             var reset = root.AddComponent<LabReset>();
             var serialized = new SerializedObject(reset);

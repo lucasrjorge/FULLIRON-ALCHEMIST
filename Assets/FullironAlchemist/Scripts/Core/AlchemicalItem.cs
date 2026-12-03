@@ -52,6 +52,9 @@ namespace Fulliron.Alchemy
             component = newComponent;
             state = newState;
             additionalTags = EffectTag.None;
+            var visuals = GetComponent<ComponentVisuals>();
+            if (visuals != null && newComponent != null)
+                visuals.SetVisualPrefab(newComponent.VisualPrefab);
             Changed?.Invoke(this);
         }
 

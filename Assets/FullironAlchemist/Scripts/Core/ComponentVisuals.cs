@@ -21,6 +21,7 @@ namespace Fulliron.Alchemy
 
         MaterialPropertyBlock block;
         Vector3 initialVisualScale = Vector3.one;
+        AlchemicalItem currentVisualPrefab;
         bool initialized;
 
         void Awake()
@@ -48,6 +49,36 @@ namespace Fulliron.Alchemy
 
         void OnItemChanged(AlchemicalItem changed)
         {
+            Refresh();
+        }
+
+        public void SetVisualPrefab(AlchemicalItem prefab)
+        {
+            if (prefab == null || prefab == currentVisualPrefab)
+                return;
+
+            var sourceVisual = prefab.transform.Find("Visual");
+            var sourceModel = sourceVisual != null ? sourceVisual.Find("Model") : null;
+            if (sourceModel == null)
+                return;
+
+            var targetVisual = visualRoot != null ? visualRoot : transform.Find("Visual");
+            if (targetVisual == null)
+                return;
+
+            var currentModel = targetVisual.Find("Model");
+            if (currentModel != null)
+                Destroy(currentModel.gameObject);
+
+            var model = Instantiate(sourceModel.gameObject, targetVisual);
+            model.name = "Model";
+            model.transform.localPosition = sourceModel.localPosition;
+            model.transform.localRotation = sourceModel.localRotation;
+            model.transform.localScale = sourceModel.localScale;
+
+            currentVisualPrefab = prefab;
+            renderers = null;
+            CacheRenderers();
             Refresh();
         }
 

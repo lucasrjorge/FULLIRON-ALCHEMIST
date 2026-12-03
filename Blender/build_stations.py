@@ -251,6 +251,16 @@ def add_pivot(name, location, col, root):
     return pivot
 
 
+def set_origin(obj, location):
+    if obj is None:
+        return
+    bpy.context.scene.cursor.location = location
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+
+
 def attach_to_pivot(obj, pivot):
     if obj is None or pivot is None:
         return obj
@@ -758,9 +768,9 @@ def build_sublimation(scene, mats):
                           subdivisions=1, scale=(1.0, 1.0, 1.3))
         attach_to_pivot(crystal, crystals)
 
+    static_parts.append(add_box("Alavanca_Vermelha_Base", (-0.08, -0.38, 1.02),
+                                (0.18, 0.10, 0.10), mats["metal"], collection, root))
     red_parts = []
-    red_parts.append(add_box("Alavanca_Vermelha_Base", (-0.08, -0.38, 1.02),
-                             (0.18, 0.10, 0.10), mats["metal"], collection, root))
     red_parts.append(add_beam("Alavanca_Vermelha_Haste", (-0.08, -0.38, 1.06),
                               (-0.08, -0.48, 1.32), 0.028, mats["metal_dark"], collection, root))
     red_parts.append(add_ico("Alavanca_Vermelha_Pega", 0.06, (-0.08, -0.48, 1.34),
@@ -768,10 +778,11 @@ def build_sublimation(scene, mats):
     red = join_parts(red_parts, "Alavanca_Vermelha")
     if red is not None:
         red.parent = root
+        set_origin(red, (-0.08, -0.38, 1.06))
 
+    static_parts.append(add_box("Alavanca_Azul_Base", (1.30, -0.22, 1.02),
+                                (0.16, 0.10, 0.10), mats["metal"], collection, root))
     blue_parts = []
-    blue_parts.append(add_box("Alavanca_Azul_Base", (1.30, -0.22, 1.02),
-                              (0.16, 0.10, 0.10), mats["metal"], collection, root))
     blue_parts.append(add_beam("Alavanca_Azul_Haste", (1.30, -0.22, 1.06),
                                (1.30, -0.32, 1.30), 0.025, mats["metal_dark"], collection, root))
     blue_parts.append(add_ico("Alavanca_Azul_Pega", 0.055, (1.30, -0.32, 1.32),
@@ -779,6 +790,7 @@ def build_sublimation(scene, mats):
     blue = join_parts(blue_parts, "Alavanca_Azul")
     if blue is not None:
         blue.parent = root
+        set_origin(blue, (1.30, -0.22, 1.06))
 
     static = join_parts(static_parts, "Sublimation_Estrutura")
     if static is not None:

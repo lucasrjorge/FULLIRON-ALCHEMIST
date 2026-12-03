@@ -7,29 +7,21 @@ namespace Fulliron.Alchemy
     {
         [Header("Ligações")]
         [SerializeField] SublimationStation station;
-        [SerializeField] ToggleButton heater;
-        [SerializeField] ToggleButton fan;
         [SerializeField] Transform flowRoot;
         [SerializeField] Transform[] flowPath;
 
-        Transform redLever;
-        Transform blueLever;
         Transform window;
         Transform topLid;
         Transform bottomDoor;
         Transform rightDoor;
         Transform crystals;
 
-        Quaternion redRest;
-        Quaternion blueRest;
         Quaternion windowRest;
         Quaternion topRest;
         Quaternion bottomRest;
         Quaternion rightRest;
         Vector3 crystalRestScale;
 
-        float redAngle;
-        float blueAngle;
         float exposure;
         bool heating;
         bool crystallized;
@@ -56,16 +48,12 @@ namespace Fulliron.Alchemy
             if (cached || artRoot == null)
                 return;
 
-            redLever = FindPart("Alavanca_Vermelha");
-            blueLever = FindPart("Alavanca_Azul");
             window = FindPart("Pivot_Janela_Sublimatio");
             topLid = FindPart("Pivot_Tampa_Sublimatio");
             bottomDoor = FindPart("Pivot_Porta_Sublimatio");
             rightDoor = FindPart("Pivot_Porta_Direita_Sublimatio");
             crystals = FindPart("Cristais_Base");
 
-            if (redLever != null) redRest = redLever.localRotation;
-            if (blueLever != null) blueRest = blueLever.localRotation;
             if (window != null) windowRest = window.localRotation;
             if (topLid != null) topRest = topLid.localRotation;
             if (bottomDoor != null) bottomRest = bottomDoor.localRotation;
@@ -122,16 +110,6 @@ namespace Fulliron.Alchemy
             if (!nowCrystallized && item == null && !sequenceRunning)
                 crystalsGrown = false;
             ScaleItem(item);
-
-            float targetRed = heating ? -32f : 6f;
-            float targetBlue = fan != null && fan.IsOn ? -30f : 6f;
-            redAngle = Mathf.MoveTowards(redAngle, targetRed, 110f * Time.deltaTime);
-            blueAngle = Mathf.MoveTowards(blueAngle, targetBlue, 110f * Time.deltaTime);
-
-            if (redLever != null)
-                redLever.localRotation = Angle(redRest, redAngle, Vector3.right);
-            if (blueLever != null)
-                blueLever.localRotation = Angle(blueRest, blueAngle, Vector3.right);
 
             bool openWindow = !heating || crystallized;
             bool openTop = heating && !crystallized;
@@ -328,10 +306,6 @@ namespace Fulliron.Alchemy
 
         void ApplyPreview(bool heatingState, float exposureValue, bool crystalState, bool grown)
         {
-            if (redLever != null)
-                redLever.localRotation = Angle(redRest, heatingState ? -32f : 6f, Vector3.right);
-            if (blueLever != null)
-                blueLever.localRotation = Angle(blueRest, crystalState ? -30f : 6f, Vector3.right);
             if (window != null)
                 window.localRotation = Angle(windowRest, !heatingState || crystalState ? -105f : 0f, Vector3.forward);
             if (topLid != null)

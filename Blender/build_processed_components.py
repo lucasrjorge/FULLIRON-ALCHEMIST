@@ -12,7 +12,8 @@ FBX_DIR = os.path.join(ROOT, "Assets", "FullironAlchemist", "Art", "Components",
 RESIDUE_FBX_DIR = os.path.join(ROOT, "Assets", "FullironAlchemist", "Art", "Components", "Models", "Residues")
 RENDER_DIR = os.path.join(ROOT, "Docs", "Images", "ProcessedComponents")
 MANIFEST_DIR = os.path.join(ROOT, "Assets", "FullironAlchemist", "Data", "ProcessedComponents")
-BLEND_PATH = os.path.join(BLEND_DIR, "ProcessedComponents.blend")
+QUICK = os.environ.get("FULLIRON_QUICK") == "1"
+BLEND_PATH = os.path.join(BLEND_DIR, "ProcessedComponents_Quick.blend" if QUICK else "ProcessedComponents.blend")
 
 for path in (BLEND_DIR, FBX_DIR, RESIDUE_FBX_DIR, RENDER_DIR, MANIFEST_DIR):
     os.makedirs(path, exist_ok=True)
@@ -43,7 +44,7 @@ MATERIAL_SPECS = {}
 
 
 def make_material(name, hex_color, metallic=0.0, roughness=0.5, alpha=1.0,
-                  emission=None, emission_strength=0.0, ior=1.45):
+                  emission=None, emission_strength=0.0, ior=1.45, specular=0.5):
     mat = bpy.data.materials.get(name)
     if mat is None:
         mat = bpy.data.materials.new(name)
@@ -55,6 +56,8 @@ def make_material(name, hex_color, metallic=0.0, roughness=0.5, alpha=1.0,
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["IOR"].default_value = ior
     bsdf.inputs["Alpha"].default_value = alpha
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = specular
     if "Transmission Weight" in bsdf.inputs:
         bsdf.inputs["Transmission Weight"].default_value = 0.0
     emission_hex = emission or "#000000"
@@ -142,7 +145,6 @@ PRIMARY_INFO = {
 }
 
 PRIMARY_ORDER = list(PRIMARY_INFO.keys())
-QUICK = os.environ.get("FULLIRON_QUICK") == "1"
 if QUICK:
     PRIMARY_ORDER = ["Sulfur"]
 
@@ -233,7 +235,7 @@ MAT_DISS2_PALE = make_material("M_Proc_Diss2_Pale", "#8FC8C0", roughness=0.34)
 MAT_DISS2_CLEAR = make_material("M_Proc_Diss2_Clear", "#D8F2EC", roughness=0.12, emission="#BFF2EA", emission_strength=0.08)
 MAT_DISS3_METAL = make_material("M_Proc_Diss3_Metal", "#6A7680", metallic=0.45, roughness=0.28)
 MAT_DISS3_EDGE = make_material("M_Proc_Diss3_Edge", "#D8E2EA", metallic=0.55, roughness=0.12)
-MAT_DISS_DRIP = make_material("M_Proc_Diss_Drip", "#15181A", roughness=0.18)
+MAT_DISS_DRIP = make_material("M_Proc_Diss_Drip", "#15181A", roughness=0.36, specular=0.12)
 
 PRIMARY_MATERIALS = {}
 PRIMARY_EMBER = {}
@@ -1182,13 +1184,14 @@ def build_dissolutio(primary, tier, seed):
             patch.rotation_euler = (rng.uniform(-0.8, 0.8), rng.uniform(-0.8, 0.8),
                                     rng.uniform(0, math.tau))
             parts.append(patch)
-        for index, (px, py, pr) in enumerate(((0.038, 0.010, 0.020), (-0.026, 0.034, 0.016),
-                                               (-0.040, -0.014, 0.014))):
-            puddle = make_flake(f"Puddle_{index}", pr, 0.0014, 9, seed + 600 + index,
-                                MAT_DISS_DRIP)
-            puddle.location = (px, py, 0.0012)
-            puddle.rotation_euler = (0, 0, rng.uniform(0, math.tau))
-            parts.append(puddle)
+        stain = make_flake("WetStain", 0.050, 0.0012, 10, seed + 600, MAT_DISS_DRIP)
+        stain.location = (0.0, 0.0, 0.0010)
+        stain.rotation_euler = (0, 0, rng.uniform(0, math.tau))
+        parts.append(stain)
+        puddle = make_flake("WetPuddle", 0.014, 0.0012, 8, seed + 601, MAT_DISS_DRIP)
+        puddle.location = (0.036, 0.018, 0.0012)
+        puddle.rotation_euler = (0, 0, rng.uniform(0, math.tau))
+        parts.append(puddle)
     elif tier == 2:
         motif = build_motif(primary, 0.66, seed, MAT_DISS2_PALE)
         body = motif[0]
@@ -1237,12 +1240,14 @@ def build_dissolutio(primary, tier, seed):
             apply_transform(patch)
             set_material(patch, PRIMARY_MATERIALS[primary])
             parts.append(patch)
-        for index, (px, py, pr) in enumerate(((0.040, 0.008, 0.022), (-0.032, 0.032, 0.016))):
-            puddle = make_flake(f"Puddle2_{index}", pr, 0.0012, 9, seed + 620 + index,
-                                MAT_DISS2_CLEAR)
-            puddle.location = (px, py, 0.0010)
-            puddle.rotation_euler = (0, 0, rng.uniform(0, math.tau))
-            parts.append(puddle)
+        stain = make_flake("WetStain2", 0.052, 0.0010, 10, seed + 620, MAT_DISS2_CLEAR)
+        stain.location = (0.0, 0.0, 0.0008)
+        stain.rotation_euler = (0, 0, rng.uniform(0, math.tau))
+        parts.append(stain)
+        puddle = make_flake("WetPuddle2", 0.015, 0.0010, 8, seed + 621, MAT_DISS2_CLEAR)
+        puddle.location = (0.038, 0.016, 0.0010)
+        puddle.rotation_euler = (0, 0, rng.uniform(0, math.tau))
+        parts.append(puddle)
     else:
         motif = build_motif(primary, 0.50, seed, MAT_DISS3_METAL)
         body = motif[0]
@@ -1515,9 +1520,19 @@ def add_cyl_irregular(name, w, d, h, seed, material):
     return new_mesh(name, verts, faces, material, False)
 
 
+def triangulate(obj):
+    select_only(obj)
+    mod = obj.modifiers.new("Triangulate", 'TRIANGULATE')
+    mod.quad_method = 'BEAUTY'
+    mod.ngon_method = 'BEAUTY'
+    apply_modifier(obj, mod)
+    return obj
+
+
 def finish_object(obj, key, display_name, element_name, element_symbol, primary, process, tier, kind):
     obj.name = key
     obj.data.name = key
+    triangulate(obj)
     obj["component_key"] = key
     obj["display_name_pt"] = display_name
     obj["element_name_pt"] = element_name
@@ -1653,13 +1668,15 @@ scene.eevee.taa_render_samples = 32
 scene.render.resolution_x = 900
 scene.render.resolution_y = 900
 scene.render.film_transparent = False
+scene.render.image_settings.file_format = 'PNG'
+scene.render.image_settings.color_depth = '8'
 scene.view_settings.look = 'AgX - Medium High Contrast'
 
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
 print("[saved blend]", BLEND_PATH)
 
 # Render de overview.
-scene.render.filepath = os.path.join(RENDER_DIR, "processed_overview.png")
+scene.render.filepath = os.path.join(RENDER_DIR, "processed_overview_quick.png" if QUICK else "processed_overview.png")
 scene.render.resolution_x = 2400
 scene.render.resolution_y = 2200
 scene.eevee.taa_render_samples = 48
@@ -1703,6 +1720,8 @@ bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
 # Exporta FBX.
 for key, col, row in layout:
     obj = object_by_key[key]
+    if QUICK:
+        continue
     saved_location = obj.location.copy()
     obj.location = (0, 0, 0)
     bpy.ops.object.select_all(action='DESELECT')
@@ -1727,7 +1746,11 @@ for key, col, row in layout:
     print("[fbx]", filepath)
 
 # Manifesto para a Unity.
-manifest = {"models": [], "materials": list(MATERIAL_SPECS.values())}
+manifest = {
+    "models": [],
+    "materials": [spec for spec in MATERIAL_SPECS.values()
+                  if spec["name"] != "M_Proc_StudioFloor"],
+}
 for key, col, row in layout:
     obj = object_by_key[key]
     kind = obj["asset_kind"]
@@ -1766,7 +1789,7 @@ for key, col, row in layout:
         "kind": kind,
     })
 
-manifest_path = os.path.join(MANIFEST_DIR, "processed_visuals.json")
+manifest_path = os.path.join(MANIFEST_DIR, "processed_visuals_quick.json" if QUICK else "processed_visuals.json")
 with open(manifest_path, "w", encoding="utf-8") as handle:
     json.dump(manifest, handle, ensure_ascii=False, indent=2)
 print("[manifest]", manifest_path)

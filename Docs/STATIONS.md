@@ -47,6 +47,7 @@ As estruturas estáticas foram unidas em `<Estação>_Estrutura`; as partes que 
 - `CalcinationStation`: `Soprador`, `Botao_Calcinatio`, `Portinhola_Tubo`, `Tubo_Tampa`, `Porta_Forno` e os pivôs `Pivot_Porta_Forno`, `Pivot_Tampa_Tubo`, `Pivot_Portinhola_Tubo`.
 - `DissolutioStation`: `Manivela`, `Botao_Dissolutio`, `Dissolutio_Agua`, `Grade_1` a `Grade_3`, `Dissolutio_Tampa` em `Pivot_Tampa_Dissolutio`.
 - `SublimationTable`: `Alavanca_Vermelha`, `Alavanca_Azul`, `Sublimation_Janela`, `Sublimation_Tampa`, `Sublimation_Porta`, `Sublimation_Porta_Direita`, `Cristais_Base` e os pivôs correspondentes.
+- As alavancas têm **base estática** e haste/pega móvel com origem no eixo. Cada haste recebe `XRGrabInteractable`, collider e `StationLever`, que gira a peça para frente/para trás conforme a mão do jogador. Não há mais botões sintéticos na base.
 
 Os nomes podem ser usados como âncoras para os scripts de estação numa próxima etapa.
 
@@ -84,6 +85,7 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 - Cada estação recebeu um `BoxCollider` de contorno para teleporte e física simples.
 - As estações ficam 3 cm à frente do ponto mais saliente da parede (sill/guarda-corpo), para não cortar a base nas janelas.
 - As partes móveis (`Botao_Fileira_1..5`, `Soprador`, `Manivela`, `Grade_1..3`, `Alavanca_Vermelha/Azul`, portas/tampos e `Cristais_Base`) estão separadas e são as âncoras para os scripts de estação.
+- As bases das alavancas ficam na estrutura estática; só a haste e a pega giram, evitando que a base tombe com o movimento.
 - A camada de animação está descrita em [`ANIMATIONS.md`](ANIMATIONS.md).
 - A cena `Laboratorium.unity` continua com a sala hexagonal e o protótipo antigo; a sala octogonal é a cena de integração atual.
 - O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (sockets, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.

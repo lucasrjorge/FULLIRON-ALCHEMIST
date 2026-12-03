@@ -10,7 +10,8 @@ namespace Fulliron.Alchemy
         [Header("Referências")]
         [SerializeField] AlchemyDatabase database;
         [SerializeField] ItemSocket itemSocket;
-        [SerializeField] ToggleButton heaterToggle;
+        [SerializeField] StationLever heaterToggle;
+        [SerializeField] StationLever coolingLever;
         [SerializeField] TMP_Text statusText;
         [SerializeField] Transform crystalSpawn;
         [SerializeField] AlchemicalItem outputItemPrefab;
@@ -60,12 +61,22 @@ namespace Fulliron.Alchemy
 
             if (heaterToggle != null)
                 heaterToggle.Toggled += OnHeaterToggled;
+            if (coolingLever != null)
+                coolingLever.Toggled += OnCoolingToggled;
+        }
+
+        void OnCoolingToggled(bool on)
+        {
+            if (on)
+                Crystallize();
         }
 
         void OnDestroy()
         {
             if (heaterToggle != null)
                 heaterToggle.Toggled -= OnHeaterToggled;
+            if (coolingLever != null)
+                coolingLever.Toggled -= OnCoolingToggled;
         }
 
         void Update()

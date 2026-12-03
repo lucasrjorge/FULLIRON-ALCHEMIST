@@ -71,6 +71,10 @@ Os props estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, posicionados nas a
 - Os props ficam 3 cm à frente do ponto mais saliente da parede, para o sill da janela não cortar a base.
 - Cada prop recebeu um `BoxCollider`; o case mantém a pistola como filho separado.
 - A `Bandeja` e o `PoteDeGiz` substituem os placeholders da mesa; os `Giz_1..6` de teste da mesa ficam desligados.
+- A vitrine, a pistola e o martelo de arte substituíram a caixa procedural antiga (`WandGlassCase`/`EmergencyHammer`): o vidro frontal tem `BreakableGlassCase`, a pistola tem `WandWeapon` e o martelo tem o marcador `EmergencyHammer`.
+- O menu **Fulliron > Prototype > Corrigir Arte e Interações da Sala** restaura a vitrine de arte, remove os objetos procedurais antigos, move os controles utilitários e liga os visuais dos primários/processados.
+- O `LabPersistence` agora usa o `VisualPrefab` do componente ao carregar itens; o `ComponentVisuals` troca o modelo quando um componente é processado.
+- O balde usa o modelo de arte; o `Basin` procedural antigo do `WaterSource` fica oculto e só o gatilho de água permanece.
 
 ![Balde e case na Unity](Images/Props/unity_balde_case.png)
 

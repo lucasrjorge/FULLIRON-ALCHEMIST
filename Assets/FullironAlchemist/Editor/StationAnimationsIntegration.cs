@@ -141,8 +141,6 @@ namespace Fulliron.Alchemy.Editor
             go.transform.SetParent(parent, false);
             var animator = go.AddComponent<SublimationAnimator>();
 
-            var heater = FindToggle("HeaterToggle");
-            var fan = FindToggle("FanToggle");
             var crystals = FindChildRecursive(art.transform, "Cristais_Base");
             var top = FindChildRecursive(art.transform, "Pivot_Tampa_Sublimatio");
             var right = FindChildRecursive(art.transform, "Pivot_Porta_Direita_Sublimatio");
@@ -162,8 +160,6 @@ namespace Fulliron.Alchemy.Editor
             var serialized = new SerializedObject(animator);
             serialized.FindProperty("station").objectReferenceValue = station;
             serialized.FindProperty("artRoot").objectReferenceValue = art.transform;
-            serialized.FindProperty("heater").objectReferenceValue = heater;
-            serialized.FindProperty("fan").objectReferenceValue = fan;
             serialized.FindProperty("flowRoot").objectReferenceValue = flowStart;
             var path = serialized.FindProperty("flowPath");
             if (path != null)
@@ -199,15 +195,6 @@ namespace Fulliron.Alchemy.Editor
             go.transform.SetParent(parent, true);
             go.transform.position = position;
             return go.transform;
-        }
-
-        static ToggleButton FindToggle(string name)
-        {
-            var root = GameObject.Find(MechanicsRootName);
-            if (root == null)
-                return null;
-            var found = FindChildRecursive(root.transform, name);
-            return found != null ? found.GetComponent<ToggleButton>() : null;
         }
 
         static SimpleButton FindButton(string name)

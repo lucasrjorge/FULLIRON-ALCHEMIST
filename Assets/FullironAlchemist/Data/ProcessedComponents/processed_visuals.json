@@ -1616,7 +1616,7 @@
       "name": "M_Proc_Diss_Drip",
       "hex": "#15181A",
       "metallic": 0.0,
-      "roughness": 0.18,
+      "roughness": 0.36,
       "alpha": 1.0,
       "emission": "#000000",
       "emissionStrength": 0.0
@@ -2247,15 +2247,6 @@
       "hex": "#8A6E1E",
       "metallic": 0.0,
       "roughness": 0.88,
-      "alpha": 1.0,
-      "emission": "#000000",
-      "emissionStrength": 0.0
-    },
-    {
-      "name": "M_Proc_StudioFloor",
-      "hex": "#3A3F46",
-      "metallic": 0.0,
-      "roughness": 0.84,
       "alpha": 1.0,
       "emission": "#000000",
       "emissionStrength": 0.0

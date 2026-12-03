@@ -22,6 +22,7 @@ MonoBehaviour:
   processStage: 1
   processedBy: 1
   residue: {fileID: 0}
+  visualPrefab: {fileID: 1218000800118610760, guid: 3cd11ec4e7414dc7189fed58db1e5596, type: 3}
   color: {r: 0.827451, g: 0.5827451, b: 0.38196078, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

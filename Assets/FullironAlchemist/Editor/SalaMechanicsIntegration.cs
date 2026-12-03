@@ -539,8 +539,8 @@ namespace Fulliron.Alchemy.Editor
             socketParent.transform.SetPositionAndRotation(socketPosition, station.transform.rotation);
             var socket = CreateElementSocket(socketParent.transform, "SublimationSocket", AlchemicalElement.None, Vector3.zero);
 
-            var heaterPosition = red != null ? red.position + Vector3.up * 0.05f : bounds.center + front * 0.5f;
-            var heaterToggle = CreateToggle(parent, "HeaterToggle", heaterPosition, materials, "AQUECER");
+            var heaterToggle = SalaArtFixesIntegration.ConfigureArtLever(red, false);
+            var coolingLever = SalaArtFixesIntegration.ConfigureArtLever(blue, false);
             var crystalPosition = blue != null
                 ? blue.position - right * 0.12f - Vector3.up * 0.35f
                 : bounds.center + right * 0.8f + Vector3.up * 0.9f;
@@ -574,6 +574,7 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("database").objectReferenceValue = data.Database;
             serialized.FindProperty("itemSocket").objectReferenceValue = socket;
             serialized.FindProperty("heaterToggle").objectReferenceValue = heaterToggle;
+            serialized.FindProperty("coolingLever").objectReferenceValue = coolingLever;
             serialized.FindProperty("statusText").objectReferenceValue = status;
             serialized.FindProperty("crystalSpawn").objectReferenceValue = crystalSpawn;
             serialized.FindProperty("outputItemPrefab").objectReferenceValue = itemPrefab;
@@ -629,20 +630,8 @@ namespace Fulliron.Alchemy.Editor
             var caseProp = FindSceneObject("CasePistolaVarinha");
             if (caseProp != null)
             {
-                var caseBounds = GetRendererBounds(caseProp);
-                var caseFront = Horizontal(roomCenter - caseProp.transform.position);
-                var glassCase = FindChildRecursive(hazards, "WandGlassCase");
-                if (glassCase != null)
-                {
-                    glassCase.position = caseBounds.center;
-                    glassCase.rotation = Quaternion.LookRotation(caseFront);
-                }
-
-                var hammer = FindChildRecursive(hazards, "EmergencyHammer");
-                if (hammer != null)
-                    hammer.position = caseBounds.center + caseFront * 0.5f + Vector3.down * 0.3f;
-
-                caseProp.SetActive(false);
+                caseProp.SetActive(true);
+                SalaArtFixesIntegration.RestoreArtCase(caseProp, hazards);
             }
 
             var spawn = FindChildRecursive(hazards, "GolemSpawnPoint");

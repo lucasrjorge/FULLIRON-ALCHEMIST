@@ -94,13 +94,15 @@ montage -background '#1b1d21' -fill '#f2f2f2' -font DejaVu-Sans -pointsize 24 \
 
 - **Fulliron > Prototype > Construir Prefabs dos Componentes** — cria/atualiza materiais, converte os opacos para toon, remapeia os materiais dos FBX, reconstrói os 10 prefabs e liga os `visualPrefab` dos componentes que têm dados.
 - **Fulliron > Prototype > Atualizar Itens de Teste da Cena** — troca instâncias antigas do `Item_Base` que já tenham componente inicial por instâncias do prefab específico e salva a cena.
+- **Fulliron > Prototype > Construir Prefabs dos Processados** — cria os 110 prefabs dos resultados e resíduos, remapeia os materiais e liga o `visualPrefab` dos 90 estados e 9 resíduos existentes. Ver [`PROCESSED_COMPONENTS_3D.md`](PROCESSED_COMPONENTS_3D.md).
+- **Fulliron > Prototype > Atualizar Itens Processados da Cena** — troca itens antigos de `Item_Base` que já tenham componente processado ou resíduo pelo prefab novo.
 
 Os dois menus são idempotentes e podem ser rodados de novo depois de mudar um modelo ou uma cor.
 
 ## Próximos passos
 
 - Definir os dados de Prata, Cobre, Estanho e Chumbo (resíduos e tags) antes de usá-los nas receitas.
-- Ligar os estados processados do Enxofre (calcinado, dissolvido, gás, cinza e cristais) a visuais próprios. Hoje só o Enxofre cru usa o modelo; os estados ainda herdam o `Item_Base` genérico.
-- Separar os modelos com várias materiais em renderers distintos para tintar só o corpo principal e manter cristais/inclusões intactos. Hoje o tint atinge o mesh inteiro.
+- Os estados processados e os resíduos agora têm modelos próprios em [`PROCESSED_COMPONENTS_3D.md`](PROCESSED_COMPONENTS_3D.md): 100 resultados (Calcinatio 1–4, Sublimatio 1–3 e Dissolutio 1–3 por primário) e 10 Terras. O menu **Fulliron > Prototype > Construir Prefabs dos Processados** cria os prefabs e liga o `visualPrefab` dos 90 estados e 9 resíduos existentes.
+- Separar os modelos com várias materiais em renderers distintos para tintar só o corpo principal e manter cristais/inclusões intactos. Hoje o tint atinge o mesh inteiro nos primários; os processados usam materiais autorais e `tintRenderers = false`.
 - Adicionar um **Reflection Probe** no laboratório: os metais PBR ficam escuros nas áreas sem tocha, porque a cena não tem reflexos de ambiente.
 - Revisar a fidelidade do Enxofre e o excesso de brilho do Estanho depois do primeiro teste em VR.

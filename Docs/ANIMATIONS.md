@@ -39,6 +39,8 @@ Assets/FullironAlchemist/Editor/StationAnimationsIntegration.cs
 
 O menu **Fulliron > Prototype > Adicionar Animações das Estações** cria `Animacoes_SalaDeAlquimia`, liga os componentes aos objetos de arte e às mecânicas existentes e salva a cena. Ele é idempotente e deve ser executado **depois** de `Integrar Mecânicas na Sala de Alquimia`, porque usa os sockets, manivela, fole e alavancas criados por ela.
 
+Para uma cena já montada, o menu **Fulliron > Prototype > Corrigir Arte e Interações da Sala** restaura a vitrine/pistola/martelo de arte, troca as alavancas sintéticas pelas físicas, reposiciona os controles utilitários, liga os visuais dos 10 primários e dos 110 processados e chama a integração de animações.
+
 ## Calcination
 
 1. O `Soprador` desce proporcionalmente ao deslocamento do fole (`PumpHandle.Compression01`), com o jogador empurrando o puxador.
@@ -60,7 +62,7 @@ O menu **Fulliron > Prototype > Adicionar Animações das Estações** cria `Ani
 
 ## Sublimatio
 
-1. As alavancas de arte inclinam quando o jogador liga o aquecimento e a ventilação.
+1. As alavancas de arte são físicas: base estática, haste móvel com `StationLever` e `XRGrabInteractable`; o jogador empurra/puxa a haste. A vermelha liga o aquecimento; a azul abre a câmara de resfriamento. O animador não força a rotação das alavancas, para não brigar com a mão do jogador.
 2. A janela frontal fecha e o tampo superior abre no aquecimento.
 3. O brilho da câmara cresce com a exposição; a fumaça sai do componente e muda de cor conforme `vaporState` (`GasWeak`, `GasStable`, `GasUnstable`).
 4. O componente encolhe até dissolver; o vapor sobe pelo tubo.
