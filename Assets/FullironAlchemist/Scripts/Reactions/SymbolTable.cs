@@ -96,9 +96,13 @@ namespace Fulliron.Alchemy
                 if (resultComponent == null && !string.IsNullOrEmpty(recipe.resultComponentId))
                     resultComponent = database.FindComponent(recipe.resultComponentId);
 
-                if (resultItemPrefab != null && resultSpawn != null && resultComponent != null)
+                var spawnPrefab = resultComponent != null && resultComponent.VisualPrefab != null
+                    ? resultComponent.VisualPrefab
+                    : resultItemPrefab;
+
+                if (spawnPrefab != null && resultSpawn != null && resultComponent != null)
                 {
-                    var resultItem = Instantiate(resultItemPrefab, resultSpawn.position, resultSpawn.rotation);
+                    var resultItem = Instantiate(spawnPrefab, resultSpawn.position, resultSpawn.rotation);
                     var resultState = recipe.result != null ? recipe.resultState : resultComponent.DefaultState;
                     resultItem.SetData(resultComponent, resultState);
                 }
@@ -129,9 +133,13 @@ namespace Fulliron.Alchemy
             if (recipe != null && visualComponent == null && !string.IsNullOrEmpty(recipe.resultComponentId))
                 visualComponent = database.FindComponent(recipe.resultComponentId);
 
-            if (spawn != null && resultItemPrefab != null && visualComponent != null)
+            var spawnPrefab = visualComponent != null && visualComponent.VisualPrefab != null
+                ? visualComponent.VisualPrefab
+                : resultItemPrefab;
+
+            if (spawn != null && spawnPrefab != null && visualComponent != null)
             {
-                var item = Instantiate(resultItemPrefab, spawn.position, spawn.rotation);
+                var item = Instantiate(spawnPrefab, spawn.position, spawn.rotation);
                 var state = recipe.result != null ? recipe.resultState : visualComponent.DefaultState;
                 item.SetData(visualComponent, state);
             }
