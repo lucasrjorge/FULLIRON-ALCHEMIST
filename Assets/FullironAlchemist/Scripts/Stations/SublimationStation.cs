@@ -108,6 +108,12 @@ namespace Fulliron.Alchemy
                 return;
             }
 
+            if (crystallized)
+            {
+                SetStatus("Este gás já foi cristalizado.");
+                return;
+            }
+
             if (gasExtracted)
             {
                 SetStatus("O gás deste estado já foi extraído.");
@@ -126,6 +132,12 @@ namespace Fulliron.Alchemy
             if (outcome == null || outcome.crystalOutput == null)
             {
                 SetStatus("Não há gás para cristalizar.");
+                return;
+            }
+
+            if (gasExtracted)
+            {
+                SetStatus("Este gás já foi extraído.");
                 return;
             }
 

@@ -5,6 +5,7 @@ namespace Fulliron.Alchemy
     public class WaterBucket : MonoBehaviour
     {
         [SerializeField] GameObject waterVisual;
+        [SerializeField] GameObject waterSurfaceVisual;
 
         public bool IsFull { get; private set; }
 
@@ -56,6 +57,8 @@ namespace Fulliron.Alchemy
         {
             if (waterVisual != null)
                 waterVisual.SetActive(IsFull);
+            if (waterSurfaceVisual != null)
+                waterSurfaceVisual.SetActive(IsFull);
         }
     }
 }

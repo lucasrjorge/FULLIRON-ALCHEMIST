@@ -8,7 +8,7 @@ namespace Fulliron.Alchemy
     {
         public static void Pulse(IXRInteractor interactor, float amplitude = 0.3f, float duration = 0.05f)
         {
-            if (interactor is XRBaseControllerInteractor controller)
+            if (interactor is XRBaseInputInteractor controller)
                 controller.SendHapticImpulse(Mathf.Clamp01(amplitude), Mathf.Max(0f, duration));
         }
 

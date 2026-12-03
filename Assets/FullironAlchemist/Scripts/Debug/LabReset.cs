@@ -17,6 +17,7 @@ namespace Fulliron.Alchemy
         [SerializeField] GolemSpawner golem;
         [SerializeField] WaterBucket waterBucket;
         [SerializeField] BreakableGlassCase glassCase;
+        [SerializeField] CorrectionPapyrus papyrus;
         [SerializeField] GrimoireManager grimoire;
 
         [Header("Opções")]
@@ -43,6 +44,8 @@ namespace Fulliron.Alchemy
                 waterBucket = Object.FindAnyObjectByType<WaterBucket>();
             if (glassCase == null)
                 glassCase = Object.FindAnyObjectByType<BreakableGlassCase>();
+            if (papyrus == null)
+                papyrus = Object.FindAnyObjectByType<CorrectionPapyrus>();
             if (grimoire == null)
                 grimoire = GrimoireManager.Instance;
 
@@ -63,6 +66,7 @@ namespace Fulliron.Alchemy
             golem?.ResetSpawner();
             waterBucket?.ResetBucket();
             glassCase?.ResetCase();
+            papyrus?.ResetPapyrus();
 
             dissolution?.ResetStation();
             calcination?.ResetStation();

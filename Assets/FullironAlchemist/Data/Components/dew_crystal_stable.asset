@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: dew_crystal_stable
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: dew_crystal_stable
-  displayName: "Cristal de Orvalho Est\xE1vel"
+  displayName: Orvalho Cristalizado
   description: "Cristal est\xE1vel de Orvalho."
   primary: 0
   defaultState: 10
@@ -24,6 +24,7 @@ MonoBehaviour:
   dissolutionResidue: {fileID: 0}
   calcinationResidueWeak: {fileID: 0}
   calcinationResidueStrong: {fileID: 0}
+  visualPrefab: {fileID: 0}
   color: {r: 0.62352943, g: 0.7882353, b: 0.88823533, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

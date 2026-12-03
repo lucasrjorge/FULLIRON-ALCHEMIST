@@ -32074,7 +32074,7 @@ MonoBehaviour:
   strokeWidth: 0.006
   captureTextureSize: 256
   captureColor: {r: 1, g: 0.85, b: 0.35, a: 1}
-  surfaceSize: {x: 0.7, y: 0.7}
+  surfaceSize: {x: 1, y: 1}
   minPointDistance: 0.004
   maxPointsPerStroke: 512
   clearButton: {fileID: 1828383009}

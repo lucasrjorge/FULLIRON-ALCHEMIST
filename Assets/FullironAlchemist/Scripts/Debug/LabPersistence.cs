@@ -7,8 +7,7 @@ namespace Fulliron.Alchemy
 {
     public class LabPersistence : MonoBehaviour
     {
-        const string SaveKey = "fulliron.lab.v1";
-
+        [SerializeField] string saveKey = "fulliron.lab.v1";
         [SerializeField] AlchemyDatabase database;
         [SerializeField] AlchemicalItem itemPrefab;
         [SerializeField] BreakableGlassCase glassCase;
@@ -108,7 +107,7 @@ namespace Fulliron.Alchemy
                 }
             }
 
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(save));
+            PlayerPrefs.SetString(saveKey, JsonUtility.ToJson(save));
             PlayerPrefs.Save();
             PrototypeLog.Log($"Laboratório: {save.items.Count} item(ns) salvo(s).");
         }
@@ -118,10 +117,10 @@ namespace Fulliron.Alchemy
         {
             if (database == null || itemPrefab == null)
                 return;
-            if (!PlayerPrefs.HasKey(SaveKey))
+            if (!PlayerPrefs.HasKey(saveKey))
                 return;
 
-            var save = JsonUtility.FromJson<LabSave>(PlayerPrefs.GetString(SaveKey));
+            var save = JsonUtility.FromJson<LabSave>(PlayerPrefs.GetString(saveKey));
             if (save == null || save.items == null)
                 return;
 
@@ -180,7 +179,7 @@ namespace Fulliron.Alchemy
         [ContextMenu("Debug/Limpar save do laboratório")]
         public void ClearSave()
         {
-            PlayerPrefs.DeleteKey(SaveKey);
+            PlayerPrefs.DeleteKey(saveKey);
             PlayerPrefs.Save();
             PrototypeLog.Log("Laboratório: save limpo.");
         }

@@ -7,6 +7,7 @@ namespace Fulliron.Alchemy
         [Header("Provedores")]
         [SerializeField] Behaviour teleportProvider;
         [SerializeField] Behaviour continuousMoveProvider;
+        [SerializeField] Behaviour continuousTurnProvider;
         [SerializeField] Behaviour snapTurnProvider;
 
         const string PrefKey = "fulliron.locomotion.teleport";
@@ -45,6 +46,8 @@ namespace Fulliron.Alchemy
                 teleportProvider.enabled = teleport;
             if (continuousMoveProvider != null)
                 continuousMoveProvider.enabled = !teleport;
+            if (continuousTurnProvider != null)
+                continuousTurnProvider.enabled = false;
             if (snapTurnProvider != null)
                 snapTurnProvider.enabled = true;
 
@@ -58,6 +61,8 @@ namespace Fulliron.Alchemy
         {
             if (snapTurnProvider != null)
                 snapTurnProvider.enabled = enabled;
+            if (continuousTurnProvider != null)
+                continuousTurnProvider.enabled = !enabled;
         }
     }
 }

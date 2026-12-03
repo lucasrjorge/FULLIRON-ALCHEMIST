@@ -2023,6 +2023,9 @@ namespace Fulliron.Alchemy.Editor
             gravitySerialized.FindProperty("affectedLayers").intValue = ~0;
             gravitySerialized.FindProperty("upwardAcceleration").floatValue = 2.5f;
             gravitySerialized.FindProperty("maxDuration").floatValue = 0f;
+            var character = Object.FindAnyObjectByType<CharacterController>();
+            if (character != null)
+                gravitySerialized.FindProperty("playerRoot").objectReferenceValue = character.transform;
             gravitySerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var golemTemplate = new GameObject("GolemTemplate");
@@ -2063,6 +2066,18 @@ namespace Fulliron.Alchemy.Editor
             var cleanupObject = new GameObject("TableCleanup");
             cleanupObject.transform.SetParent(hazards, false);
             var tableCleanup = cleanupObject.AddComponent<TableCleanup>();
+            var discardPoint = new GameObject("CleanupDrop").transform;
+            discardPoint.SetParent(hazards, false);
+            if (symbolTable != null)
+            {
+                var tablePosition = symbolTable.transform.position;
+                discardPoint.position = new Vector3(tablePosition.x, 0.1f, tablePosition.z - 1.2f);
+            }
+
+            var cleanupSerialized = new SerializedObject(tableCleanup);
+            cleanupSerialized.FindProperty("symbolTable").objectReferenceValue = symbolTable;
+            cleanupSerialized.FindProperty("discardPoint").objectReferenceValue = discardPoint;
+            cleanupSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var effectsObject = new GameObject("PlayerEffects");
             effectsObject.transform.SetParent(hazards, false);
@@ -2222,7 +2237,7 @@ namespace Fulliron.Alchemy.Editor
             hammerObject.AddComponent<EmergencyHammer>();
         }
 
-        static void BuildLabPersistence(Transform parent, PrototypeData data, AlchemicalItem itemPrefab)
+        static void BuildLabPersistence(Transform parent, PrototypeData data, AlchemicalItem itemPrefab, string saveKey = null)
         {
             var root = new GameObject("LabPersistence");
             root.transform.SetParent(parent, false);
@@ -2230,6 +2245,8 @@ namespace Fulliron.Alchemy.Editor
             var serialized = new SerializedObject(persistence);
             serialized.FindProperty("database").objectReferenceValue = data.Database;
             serialized.FindProperty("itemPrefab").objectReferenceValue = itemPrefab;
+            if (!string.IsNullOrEmpty(saveKey))
+                serialized.FindProperty("saveKey").stringValue = saveKey;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -2237,6 +2254,7 @@ namespace Fulliron.Alchemy.Editor
         {
             Behaviour teleport = null;
             Behaviour move = null;
+            Behaviour continuousTurn = null;
             Behaviour snapTurn = null;
 
             var providers = Object.FindObjectsByType<LocomotionProvider>(FindObjectsSortMode.None);
@@ -2251,9 +2269,15 @@ namespace Fulliron.Alchemy.Editor
                 {
                     teleport = provider;
                 }
-                else if (move == null && typeName.IndexOf("ContinuousMove", StringComparison.OrdinalIgnoreCase) >= 0)
+                else if (move == null
+                    && typeName.IndexOf("Move", StringComparison.OrdinalIgnoreCase) >= 0
+                    && typeName.IndexOf("Turn", StringComparison.OrdinalIgnoreCase) < 0)
                 {
                     move = provider;
+                }
+                else if (continuousTurn == null && typeName.IndexOf("ContinuousTurn", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continuousTurn = provider;
                 }
                 else if (snapTurn == null && typeName.IndexOf("SnapTurn", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
@@ -2270,13 +2294,14 @@ namespace Fulliron.Alchemy.Editor
             var serialized = new SerializedObject(settings);
             serialized.FindProperty("teleportProvider").objectReferenceValue = teleport;
             serialized.FindProperty("continuousMoveProvider").objectReferenceValue = move;
+            serialized.FindProperty("continuousTurnProvider").objectReferenceValue = continuousTurn;
             serialized.FindProperty("snapTurnProvider").objectReferenceValue = snapTurn;
             serialized.FindProperty("modeButton").objectReferenceValue = button;
             serialized.FindProperty("startInTeleport").boolValue = true;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            if (teleport == null || move == null)
-                Debug.LogWarning("[Fulliron] LocomotionSettings: teleporte e/ou movimento contínuo não encontrados na cena.");
+            if (teleport == null || move == null || snapTurn == null)
+                Debug.LogWarning("[Fulliron] LocomotionSettings: teleporte, movimento ou snap turn não encontrados na cena.");
         }
 
         static void BuildLabReset(Transform parent, PrototypeMaterials materials)

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: silver_calcined
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: silver_calcined
-  displayName: Prata Calcinado
+  displayName: "Plut\xF4nio"
   description: Variante calcinada de Prata.
   primary: 0
   defaultState: 4
@@ -24,6 +24,7 @@ MonoBehaviour:
   dissolutionResidue: {fileID: 0}
   calcinationResidueWeak: {fileID: 0}
   calcinationResidueStrong: {fileID: 0}
+  visualPrefab: {fileID: 0}
   color: {r: 0.8235294, g: 0.6313726, b: 0.5142157, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

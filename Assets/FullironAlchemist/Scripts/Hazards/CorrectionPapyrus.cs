@@ -86,6 +86,14 @@ namespace Fulliron.Alchemy
             Use();
         }
 
+        public void ResetPapyrus()
+        {
+            hand = null;
+            drawnDistance = 0f;
+            armed = false;
+            gameObject.SetActive(true);
+        }
+
         public void Use()
         {
             if (gravity == null)

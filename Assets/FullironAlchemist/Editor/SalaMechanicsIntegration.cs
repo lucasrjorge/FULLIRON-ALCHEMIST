@@ -24,6 +24,11 @@ namespace Fulliron.Alchemy.Editor
                 return;
 
             EnsureFolders();
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+
+            var scene = EditorSceneManager.OpenScene(SalaScenePath, OpenSceneMode.Single);
+
             var materials = CreateMaterials();
             var data = CreateData();
             if (data == null || data.Database == null || data.Symbol == null)
@@ -39,10 +44,6 @@ namespace Fulliron.Alchemy.Editor
                 return;
             }
 
-            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-                return;
-
-            var scene = EditorSceneManager.OpenScene(SalaScenePath, OpenSceneMode.Single);
             var oldRoot = GameObject.Find(MechanicsRootName);
             if (oldRoot != null)
                 Object.DestroyImmediate(oldRoot);
@@ -86,7 +87,7 @@ namespace Fulliron.Alchemy.Editor
 
             BuildLabReset(mechanicsRoot.transform, materials);
             BuildLocomotionSettings(mechanicsRoot.transform, materials);
-            BuildLabPersistence(mechanicsRoot.transform, data, itemPrefab);
+            BuildLabPersistence(mechanicsRoot.transform, data, itemPrefab, "fulliron.lab.sala");
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, SalaScenePath);
@@ -129,7 +130,7 @@ namespace Fulliron.Alchemy.Editor
             var front = Horizontal(roomCenter - mesa.transform.position);
             var parchment = FindChildRecursive(mesa.transform, "Pergaminho");
             var surfaceCenter = parchment != null ? parchment.position : mesaBounds.center + Vector3.up * 0.9f;
-            var surfaceRotation = parchment != null ? parchment.rotation : mesa.transform.rotation;
+            var surfaceRotation = Quaternion.Euler(0f, parchment != null ? parchment.eulerAngles.y : mesa.transform.eulerAngles.y, 0f);
             var surfaceSize = new Vector2(2.4f, 1.1f);
 
             var surfaceRoot = new GameObject("Mecanica_DrawingSurface");
@@ -148,8 +149,9 @@ namespace Fulliron.Alchemy.Editor
 
             var stylusRoot = new GameObject("Mecanica_Estilete");
             stylusRoot.transform.SetParent(parent, true);
-            var giz = FindChildRecursive(mesa.transform, "Giz_1");
-            var stylusCenter = giz != null ? giz.position + Vector3.up * 0.08f : mesaBounds.center + Vector3.up * 1.05f;
+            var gizObject = FindSceneObject("Giz");
+            var giz = gizObject != null ? gizObject.transform : null;
+            var stylusCenter = giz != null ? giz.position + Vector3.up * 0.05f : mesaBounds.center + Vector3.up * 1.05f;
             stylusRoot.transform.SetPositionAndRotation(stylusCenter, Quaternion.identity);
             var stylusBody = stylusRoot.AddComponent<Rigidbody>();
             stylusBody.useGravity = false;
@@ -183,7 +185,9 @@ namespace Fulliron.Alchemy.Editor
                 AlchemicalElement.Aer
             };
 
-            ApplySymbolTemplate(data.Symbol, anchors, elements);
+            var salaSymbol = BuildSalaSymbolTemplate(data.Symbol, anchors, elements);
+            if (salaSymbol == null)
+                salaSymbol = data.Symbol;
 
             var sockets = new ItemSocket[4];
             var offsets = new[]
@@ -244,7 +248,7 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("drawingSurface").objectReferenceValue = surface;
             var templates = serialized.FindProperty("symbolTemplates");
             templates.arraySize = 1;
-            templates.GetArrayElementAtIndex(0).objectReferenceValue = data.Symbol;
+            templates.GetArrayElementAtIndex(0).objectReferenceValue = salaSymbol;
             serialized.FindProperty("castGesture").objectReferenceValue = gesture;
             serialized.FindProperty("symbolId").stringValue = "ouro";
             var socketArray = serialized.FindProperty("sockets");
@@ -476,6 +480,8 @@ namespace Fulliron.Alchemy.Editor
             var crank = handleRoot.AddComponent<CrankWheel>();
             var crankSerialized = new SerializedObject(crank);
             crankSerialized.FindProperty("center").objectReferenceValue = pivot.transform;
+            var crankAxis = pivot.transform.InverseTransformDirection(SmallestWorldAxis(manivelaBounds.size));
+            crankSerialized.FindProperty("localAxis").vector3Value = crankAxis;
             crankSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var residueSpawn = new GameObject("Mecanica_DissolutionResidue").transform;
@@ -608,12 +614,13 @@ namespace Fulliron.Alchemy.Editor
             if (balde != null)
             {
                 var baldeBounds = GetRendererBounds(balde);
+                ConfigureArtBucket(balde);
                 var source = FindChildRecursive(hazards, "WaterSource");
                 if (source != null)
-                    source.position = baldeBounds.center + Vector3.up * 0.5f;
+                    source.position = baldeBounds.center + Vector3.up * 0.5f + front * 1.6f;
                 var bucket = FindChildRecursive(hazards, "WaterBucket");
                 if (bucket != null)
-                    bucket.position = baldeBounds.center + Vector3.up * 0.8f + front * 0.3f;
+                    Object.DestroyImmediate(bucket.gameObject);
             }
 
             var papiros = FindSceneObject("PapirosCorrecao");
@@ -622,19 +629,32 @@ namespace Fulliron.Alchemy.Editor
                 var papirosBounds = GetRendererBounds(papiros);
                 var papel = FindChildRecursive(hazards, "CorrectionPapyrus");
                 if (papel != null)
-                    papel.position = papirosBounds.center + Vector3.up * 1.0f + front * 0.2f;
+                {
+                    papel.position = new Vector3(
+                        papirosBounds.center.x,
+                        papirosBounds.max.y + 0.02f,
+                        papirosBounds.center.z);
+                    papel.rotation = Quaternion.Euler(0f, papiros.transform.eulerAngles.y, 0f);
+                }
             }
 
             var caseProp = FindSceneObject("CasePistolaVarinha");
             if (caseProp != null)
             {
                 var caseBounds = GetRendererBounds(caseProp);
+                var caseFront = Horizontal(roomCenter - caseProp.transform.position);
                 var glassCase = FindChildRecursive(hazards, "WandGlassCase");
                 if (glassCase != null)
-                    glassCase.position = caseBounds.center + Vector3.up * 1.15f + front * 0.2f;
+                {
+                    glassCase.position = caseBounds.center;
+                    glassCase.rotation = Quaternion.LookRotation(caseFront);
+                }
+
                 var hammer = FindChildRecursive(hazards, "EmergencyHammer");
                 if (hammer != null)
-                    hammer.position = caseBounds.center + Vector3.up * 1.0f + front * 0.5f;
+                    hammer.position = caseBounds.center + caseFront * 0.5f + Vector3.down * 0.3f;
+
+                caseProp.SetActive(false);
             }
 
             var spawn = FindChildRecursive(hazards, "GolemSpawnPoint");
@@ -642,26 +662,29 @@ namespace Fulliron.Alchemy.Editor
                 spawn.position = mesaBounds.center + front * 0.8f;
         }
 
-        static void ApplySymbolTemplate(SymbolTemplate template, Vector2[] anchors, AlchemicalElement[] elements)
+        static SymbolTemplate BuildSalaSymbolTemplate(SymbolTemplate source, Vector2[] anchors, AlchemicalElement[] elements)
         {
+            if (source == null)
+                return null;
+
+            const string path = "Assets/FullironAlchemist/Data/Symbols/Symbol_Ouro_Sala.asset";
+            var template = AssetDatabase.LoadAssetAtPath<SymbolTemplate>(path);
             if (template == null)
-                return;
+            {
+                template = ScriptableObject.CreateInstance<SymbolTemplate>();
+                AssetDatabase.CreateAsset(template, path);
+            }
 
-            var serialized = new SerializedObject(template);
-            var anchorsProperty = serialized.FindProperty("anchors");
-            anchorsProperty.arraySize = anchors.Length;
-            for (int i = 0; i < anchors.Length; i++)
-                anchorsProperty.GetArrayElementAtIndex(i).vector2Value = anchors[i];
-
-            var elementsProperty = serialized.FindProperty("anchorElements");
-            elementsProperty.arraySize = elements.Length;
-            for (int i = 0; i < elements.Length; i++)
-                elementsProperty.GetArrayElementAtIndex(i).enumValueIndex = (int)elements[i];
-
-            serialized.FindProperty("sigilPositionTolerance").floatValue = 0.14f;
-            serialized.FindProperty("minMainLength").floatValue = 0.4f;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            template.id = source.id;
+            template.displayName = source.displayName;
+            template.maxSigilSize = source.maxSigilSize;
+            template.referenceImage = source.referenceImage;
+            template.anchors = (Vector2[])anchors.Clone();
+            template.anchorElements = (AlchemicalElement[])elements.Clone();
+            template.sigilPositionTolerance = 0.14f;
+            template.minMainLength = 0.4f;
             EditorUtility.SetDirty(template);
+            return template;
         }
 
         static GameObject FindSceneObject(string name)
@@ -670,9 +693,14 @@ namespace Fulliron.Alchemy.Editor
             if (go != null)
                 return go;
 
-            var room = GameObject.Find("SalaDeAlquimia");
-            if (room != null)
-                return FindChildRecursive(room.transform, name)?.gameObject;
+            var scene = SceneManager.GetActiveScene();
+            var roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                var found = FindChildRecursive(roots[i].transform, name);
+                if (found != null)
+                    return found.gameObject;
+            }
 
             return null;
         }
@@ -715,6 +743,44 @@ namespace Fulliron.Alchemy.Editor
         {
             value.y = 0f;
             return value.sqrMagnitude > 0.0001f ? value.normalized : Vector3.forward;
+        }
+
+        static void ConfigureArtBucket(GameObject balde)
+        {
+            if (balde.GetComponent<WaterBucket>() == null)
+                balde.AddComponent<WaterBucket>();
+
+            if (balde.GetComponent<Rigidbody>() == null)
+            {
+                var body = balde.AddComponent<Rigidbody>();
+                body.mass = 1f;
+                body.useGravity = true;
+            }
+
+            if (balde.GetComponent<XRGrabInteractable>() == null)
+                balde.AddComponent<XRGrabInteractable>();
+
+            var water = FindChildRecursive(balde.transform, "Agua_Balde");
+            var surface = FindChildRecursive(balde.transform, "Agua_Balde_Superficie");
+            var bucket = balde.GetComponent<WaterBucket>();
+            var serialized = new SerializedObject(bucket);
+            serialized.FindProperty("waterVisual").objectReferenceValue = water != null ? water.gameObject : null;
+            serialized.FindProperty("waterSurfaceVisual").objectReferenceValue = surface != null ? surface.gameObject : null;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            if (water != null)
+                water.gameObject.SetActive(false);
+            if (surface != null)
+                surface.gameObject.SetActive(false);
+        }
+
+        static Vector3 SmallestWorldAxis(Vector3 size)
+        {
+            if (size.x <= size.y && size.x <= size.z)
+                return Vector3.right;
+            if (size.y <= size.z)
+                return Vector3.up;
+            return Vector3.forward;
         }
     }
 }

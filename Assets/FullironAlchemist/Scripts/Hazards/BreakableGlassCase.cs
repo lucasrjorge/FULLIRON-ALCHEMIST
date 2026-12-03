@@ -37,7 +37,7 @@ namespace Fulliron.Alchemy
             if (contents != null)
             {
                 contents.SetPositionAndRotation(contentsRestPosition, contentsRestRotation);
-                if (contents.TryGetComponent<Rigidbody>(out var body))
+                if (contents.TryGetComponent<Rigidbody>(out var body) && !body.isKinematic)
                 {
                     body.linearVelocity = Vector3.zero;
                     body.angularVelocity = Vector3.zero;

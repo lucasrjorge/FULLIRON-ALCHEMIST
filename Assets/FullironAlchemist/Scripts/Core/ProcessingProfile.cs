@@ -71,7 +71,7 @@ namespace Fulliron.Alchemy
                     var b = outcomes[j];
                     if (b == null)
                         continue;
-                    if (a.minProgress <= b.maxProgress && b.minProgress <= a.maxProgress)
+                    if (a.minProgress < b.maxProgress && b.minProgress < a.maxProgress)
                         Debug.LogWarning($"[Fulliron] ProcessingProfile '{name}': outcomes {i} e {j} se sobrepõem.", this);
                 }
             }

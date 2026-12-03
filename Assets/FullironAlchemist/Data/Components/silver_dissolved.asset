@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: silver_dissolved
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: silver_dissolved
-  displayName: Prata Dissolvido
+  displayName: Prata Filtrada
   description: Variante dissolvida de Prata.
   primary: 0
   defaultState: 2
@@ -24,6 +24,7 @@ MonoBehaviour:
   dissolutionResidue: {fileID: 0}
   calcinationResidueWeak: {fileID: 0}
   calcinationResidueStrong: {fileID: 0}
+  visualPrefab: {fileID: 0}
   color: {r: 0.86235297, g: 0.8764706, b: 0.8905882, a: 1}
   emissionColor: {r: 0, g: 0, b: 0, a: 1}
   emissionIntensity: 0

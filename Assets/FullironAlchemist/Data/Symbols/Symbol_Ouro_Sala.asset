@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6518867b6080add4995d7e61afb2a205, type: 3}
+  m_Name: Symbol_Ouro_Sala
+  m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.SymbolTemplate
+  id: ouro
+  displayName: Selo do Ouro
+  anchors:
+  - {x: 0.08333335, y: 0.10000001}
+  - {x: 0.9166666, y: 0.10000001}
+  - {x: 0.08333335, y: 0.9}
+  - {x: 0.9166666, y: 0.9}
+  anchorElements: 01000000020000000300000004000000
+  sigilPositionTolerance: 0.14
+  minMainLength: 0.4
+  maxSigilSize: 0.35
+  referenceImage: {fileID: 0}

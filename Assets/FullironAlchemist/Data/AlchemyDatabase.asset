@@ -46,7 +46,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 47ef7f1a52367334ab8effd1a60c8c3b, type: 2}
   - {fileID: 11400000, guid: b1c5b3d2f6ad6f24382748c59fb82844, type: 2}
   - {fileID: 11400000, guid: b57d3e50ed7391c459e138cbee8aa2e4, type: 2}
-  - {fileID: 11400000, guid: 0d4f2ae3fa1719148b3b22ba3bbf3645, type: 2}
+  - {fileID: 11400000, guid: 1c98d48466694eee8a07940dbd730b94, type: 2}
   - {fileID: 11400000, guid: 38487adf9e2016b48bcf08188bc55490, type: 2}
   - {fileID: 11400000, guid: ae4ae9b1902e38549907b7d6840aba95, type: 2}
   - {fileID: 11400000, guid: 6192de5e50bf6cf448bdd52285f2a2e0, type: 2}
@@ -204,4 +204,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4f53695f51a7de847b4c47d6674995a1, type: 2}
   reactionRecipes:
   - {fileID: 11400000, guid: dee878c274c02d2439667cde1d236eeb, type: 2}
+  - {fileID: 11400000, guid: efa0578a7c3a322a6924fb24b54820a8, type: 2}
   - {fileID: 11400000, guid: e830f733158b0a641b80511660628bcd, type: 2}
+  componentNames: {fileID: 11400000, guid: eb611c7a8911d9692a48cda7c9fcfd71, type: 2}

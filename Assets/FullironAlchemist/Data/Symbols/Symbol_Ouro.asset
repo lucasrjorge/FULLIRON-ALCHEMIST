@@ -15,10 +15,10 @@ MonoBehaviour:
   id: ouro
   displayName: Selo do Ouro
   anchors:
-  - {x: 0.1, y: 0.5}
-  - {x: 0.9, y: 0.5}
-  - {x: 0.5, y: 0.1}
+  - {x: 0.05, y: 0.5}
+  - {x: 0.95, y: 0.5}
   - {x: 0.5, y: 0.9}
+  - {x: 0.5, y: 0.1}
   anchorElements: 01000000020000000300000004000000
   sigilPositionTolerance: 0.16
   minMainLength: 0.4

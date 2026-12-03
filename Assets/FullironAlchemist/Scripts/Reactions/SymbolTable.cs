@@ -49,6 +49,15 @@ namespace Fulliron.Alchemy
                 castGesture.OnCast -= Cast;
         }
 
+        public void ReleaseItems(Transform discardPoint = null)
+        {
+            if (sockets == null)
+                return;
+
+            for (int i = 0; i < sockets.Length; i++)
+                sockets[i]?.Release(discardPoint);
+        }
+
         public void Cast()
         {
             if (database == null)
@@ -162,7 +171,10 @@ namespace Fulliron.Alchemy
                 return symbolId;
 
             if (!drawingSurface.HasDrawing)
-                return symbolId;
+            {
+                Feedback("Desenhe o símbolo antes de conjurar.");
+                return null;
+            }
 
             var result = validator.Validate(drawingSurface.Capture, symbolTemplates);
             if (result == null || !result.valid)

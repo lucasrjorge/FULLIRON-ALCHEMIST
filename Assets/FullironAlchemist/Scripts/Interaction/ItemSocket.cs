@@ -29,6 +29,32 @@ namespace Fulliron.Alchemy
 
         public bool HasItem => CurrentItem != null;
 
+        public void Release(Transform discardPoint = null)
+        {
+            if (socket == null)
+                socket = GetComponent<XRSocketInteractor>();
+            if (socket == null || socket.interactablesSelected.Count == 0)
+                return;
+
+            var interactable = socket.interactablesSelected[0];
+            if (interactable == null)
+                return;
+
+            var item = interactable.transform.GetComponent<AlchemicalItem>();
+            if (socket.interactionManager != null)
+                socket.interactionManager.SelectExit(socket, interactable);
+
+            if (item != null && discardPoint != null)
+            {
+                item.transform.SetPositionAndRotation(discardPoint.position, discardPoint.rotation);
+                if (item.TryGetComponent<Rigidbody>(out var body) && !body.isKinematic)
+                {
+                    body.linearVelocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                }
+            }
+        }
+
         void Awake()
         {
             socket = GetComponent<XRSocketInteractor>();
