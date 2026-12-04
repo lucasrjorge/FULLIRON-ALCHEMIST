@@ -84,7 +84,7 @@ namespace Fulliron.EditorTools
                 return;
 
             string package = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
-            RunAdb(adb, $"shell am start -n {package}/com.unity3d.player.UnityPlayerActivity");
+            RunAdb(adb, $"shell monkey -p {package} -c android.intent.category.LAUNCHER 1");
         }
 
         static string ResolveAdb()
