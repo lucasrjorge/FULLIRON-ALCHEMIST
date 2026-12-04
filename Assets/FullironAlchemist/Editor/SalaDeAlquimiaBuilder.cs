@@ -58,6 +58,26 @@ namespace Fulliron.EditorTools
             RemapModel(RoomModelPath, materials);
             RemapModel(BackdropModelPath, materials);
 
+            var roomModel = AssetDatabase.LoadAssetAtPath<GameObject>(RoomModelPath);
+            var backdropModel = AssetDatabase.LoadAssetAtPath<GameObject>(BackdropModelPath);
+            if (roomModel == null || backdropModel == null)
+            {
+                Debug.LogError("[Fulliron] FBX da sala ou do fundo não encontrado. Rode 'git lfs pull' e reimporte o projeto.");
+                return;
+            }
+
+            bool roomHasMesh = roomModel.GetComponentsInChildren<MeshFilter>(true)
+                .Any(filter => filter.sharedMesh != null);
+            bool roomHasFeWall = roomModel.GetComponentsInChildren<Transform>(true)
+                .Any(child => child.name.StartsWith("Parede_FE"));
+            bool backdropHasMesh = backdropModel.GetComponentsInChildren<MeshFilter>(true)
+                .Any(filter => filter.sharedMesh != null);
+            if (!roomHasMesh || !roomHasFeWall || !backdropHasMesh)
+            {
+                Debug.LogError("[Fulliron] Modelo da sala ou do fundo vazio; integração cancelada. Rode 'git lfs pull' e reimporte o projeto.");
+                return;
+            }
+
             bool sceneExists = AssetDatabase.LoadAssetAtPath<SceneAsset>(TargetScene) != null;
             if (!sceneExists && !AssetDatabase.CopyAsset(SourceScene, TargetScene))
             {
@@ -76,14 +96,6 @@ namespace Fulliron.EditorTools
                 var found = GameObject.Find(rootName);
                 if (found != null)
                     Object.DestroyImmediate(found);
-            }
-
-            var roomModel = AssetDatabase.LoadAssetAtPath<GameObject>(RoomModelPath);
-            var backdropModel = AssetDatabase.LoadAssetAtPath<GameObject>(BackdropModelPath);
-            if (roomModel == null || backdropModel == null)
-            {
-                Debug.LogError("[Fulliron] FBX da sala ou do fundo não encontrado.");
-                return;
             }
 
             var room = (GameObject)PrefabUtility.InstantiatePrefab(roomModel, scene);
