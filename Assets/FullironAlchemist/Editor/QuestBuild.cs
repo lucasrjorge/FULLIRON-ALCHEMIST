@@ -1,6 +1,8 @@
+using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -14,21 +16,22 @@ namespace Fulliron.EditorTools
         [MenuItem("Fulliron/Build/Gerar APK para Quest")]
         public static void BuildApk()
         {
-            Build(false);
+            Build();
         }
 
         [MenuItem("Fulliron/Build/Gerar APK e Instalar no Quest")]
-        public static void BuildApkAndRun()
+        public static void BuildApkAndInstall()
         {
-            Build(true);
+            if (Build())
+                InstallAndLaunch();
         }
 
         public static void BuildFromCommandLine()
         {
-            Build(false);
+            Build();
         }
 
-        static void Build(bool runOnDevice)
+        static bool Build()
         {
             string[] scenes = EditorBuildSettings.scenes
                 .Where(scene => scene.enabled)
@@ -38,7 +41,7 @@ namespace Fulliron.EditorTools
             if (scenes.Length == 0)
             {
                 Debug.LogError("[Fulliron] Nenhuma cena habilitada nas Build Settings.");
-                return;
+                return false;
             }
 
             string projectRoot = Path.GetDirectoryName(Application.dataPath);
@@ -51,16 +54,73 @@ namespace Fulliron.EditorTools
                 locationPathName = Path.Combine(outputDirectory, OutputName),
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = runOnDevice ? BuildOptions.BuildAndRun : BuildOptions.None
+                options = BuildOptions.None
             };
 
             var report = BuildPipeline.BuildPlayer(options);
             var summary = report.summary;
 
             if (summary.result == BuildResult.Succeeded)
+            {
                 Debug.Log($"[Fulliron] APK gerado em {options.locationPathName} ({summary.totalSize / (1024 * 1024)} MB em {summary.totalTime}).");
-            else
-                Debug.LogError($"[Fulliron] Build falhou: {summary.result} ({summary.totalErrors} erros).");
+                return true;
+            }
+
+            Debug.LogError($"[Fulliron] Build falhou: {summary.result} ({summary.totalErrors} erros).");
+            return false;
+        }
+
+        static void InstallAndLaunch()
+        {
+            string adb = ResolveAdb();
+            if (adb == null)
+            {
+                Debug.LogError("[Fulliron] adb não encontrado.");
+                return;
+            }
+
+            string apk = Path.Combine(Path.GetDirectoryName(Application.dataPath), OutputDirectory, OutputName);
+            if (!RunAdb(adb, $"install -r \"{apk}\""))
+                return;
+
+            string package = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
+            RunAdb(adb, $"shell am start -n {package}/com.unity3d.player.UnityPlayerActivity");
+        }
+
+        static string ResolveAdb()
+        {
+            string editorRoot = Path.GetDirectoryName(Path.GetDirectoryName(EditorApplication.applicationContentsPath));
+            string bundled = Path.Combine(editorRoot, "PlaybackEngines", "AndroidPlayer", "SDK", "platform-tools", "adb");
+            if (File.Exists(bundled))
+                return bundled;
+
+            string userSdk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                "Library", "Android", "sdk", "platform-tools", "adb");
+            return File.Exists(userSdk) ? userSdk : null;
+        }
+
+        static bool RunAdb(string adbPath, string arguments)
+        {
+            var process = new System.Diagnostics.Process
+            {
+                StartInfo = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = adbPath,
+                    Arguments = arguments,
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                }
+            };
+
+            process.Start();
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+
+            Debug.Log($"[Fulliron] adb {arguments} -> {output.Trim()} {error.Trim()}");
+            return process.ExitCode == 0;
         }
     }
 }
