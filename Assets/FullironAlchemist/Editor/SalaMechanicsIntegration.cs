@@ -320,7 +320,9 @@ namespace Fulliron.Alchemy.Editor
                 var right = Horizontal(shelf.transform.right);
                 if (right.sqrMagnitude < 0.001f)
                     right = Horizontal(artButton.position - shelf.transform.position);
-                var rowPosition = new Vector3(shelfBounds.center.x, artButton.position.y + 0.05f, shelfBounds.center.z);
+                var front = Horizontal(-shelf.transform.position);
+                var rowPosition = new Vector3(shelfBounds.center.x, artButton.position.y + 0.05f,
+                    shelfBounds.center.z) + front * 0.20f;
 
                 var row = new GameObject("Mecanica_ShelfRow_" + label + "_" + (i + 1));
                 row.transform.SetParent(parent, true);

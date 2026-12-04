@@ -75,6 +75,8 @@ Os props estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, posicionados nas a
 - O menu **Fulliron > Prototype > Corrigir Arte e Interações da Sala** restaura a vitrine de arte, remove os objetos procedurais antigos, move os controles utilitários e liga os visuais dos primários/processados.
 - O `LabPersistence` agora usa o `VisualPrefab` do componente ao carregar itens; o `ComponentVisuals` troca o modelo quando um componente é processado.
 - O balde usa o modelo de arte; o `Basin` procedural antigo do `WaterSource` fica oculto e só o gatilho de água permanece.
+- Os **10 primários** e os **110 processados/resíduos** têm `visualPrefab` ligado. O `ComponentVisuals` troca o modelo do item quando o componente muda, e o `LabPersistence` usa o `visualPrefab` ao carregar itens.
+- As fileiras das estantes foram alinhadas aos anéis frontais; os itens nascem cinemáticos (`ShelfItem`) para não caírem e ganham física quando o jogador os pega.
 
 ![Balde e case na Unity](Images/Props/unity_balde_case.png)
 

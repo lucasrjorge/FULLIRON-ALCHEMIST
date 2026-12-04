@@ -65,6 +65,14 @@ namespace Fulliron.Alchemy
                     continue;
 
                 var item = Instantiate(prefab, slot.position, slot.rotation, slot);
+                var body = item.GetComponent<Rigidbody>();
+                if (body != null)
+                {
+                    body.isKinematic = true;
+                    body.useGravity = false;
+                }
+                if (item.GetComponent<ShelfItem>() == null)
+                    item.gameObject.AddComponent<ShelfItem>();
                 item.SetData(component, component.DefaultState);
                 spawned.Add(item);
                 created++;

@@ -70,7 +70,7 @@ Para uma cena já montada, o menu **Fulliron > Prototype > Corrigir Arte e Inter
 6. O gás percorre o maquinário em partículas; os cristais crescem na câmara/prato.
 7. A porta direita da câmara quadrada abre; o cristal físico é gerado após o crescimento e o componente de entrada é consumido.
 
-Não há extração de gás: o único produto da Sublimatio é o cristal. O botão de extrair da mecânica antiga fica desligado. A alavanca vermelha controla o aquecimento; a azul abre a câmara de resfriamento e acompanha a cristalização.
+Não há extração de gás: o único produto da Sublimatio é o cristal. O botão de extrair da mecânica antiga fica desligado. A alavanca vermelha controla o aquecimento; a azul inicia a cristalização (resfriamento). Desligar o aquecimento também conclui a Sublimatio.
 
 ## VFX e física
 
@@ -89,4 +89,6 @@ Não há extração de gás: o único produto da Sublimatio é o cristal. O bot�
 - As prévias de pose podem ser acionadas pelos menus de contexto dos componentes (`Preview/...`) para inspecionar as posições sem Play Mode.
 - Testado em Play Mode: Calcinatio transforma o enxofre em cinza, fecha a porta do forno, abre o tubo e gera resíduo; Dissolutio transforma o sal, gira a manivela, esvazia a água, recolhe as grades, extrai o componente e gera resíduo; Sublimatio emite fumaça colorida, dissolve a entrada, cresce os cristais, abre as portas e gera o cristal físico.
 - O resíduo permanece no prato da Terra (o `Rigidbody` fica cinemático ao fim do trajeto).
-- A alavanca vermelha é o aquecimento; a azul abre a câmara de resfriamento. Desligar o aquecimento conclui a Sublimatio (regra atual do jogo).
+- Os itens das estantes usam os modelos novos, ficam cinemáticos até serem pegos e são posicionados nos anéis frontais.
+- A vitrine/pistola/martelo de arte estão ativos; a caixa procedural antiga foi removida.
+- A alavanca vermelha é o aquecimento; a azul inicia a cristalização. Desligar o aquecimento também conclui a Sublimatio (regra atual do jogo).

@@ -58,6 +58,8 @@ namespace Fulliron.Alchemy.Editor
             }
 
             MoveUtilityControls();
+            MoveShelfRows();
+            RemoveShelfColliders();
             AssignPrimaryVisuals();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -226,6 +228,64 @@ namespace Fulliron.Alchemy.Editor
             var locomotion = GameObject.Find("LocomotionSettings");
             if (locomotion != null)
                 locomotion.transform.position = new Vector3(0f, 0f, -2.4f);
+        }
+
+        static void MoveShelfRows()
+        {
+            var rows = Object.FindObjectsByType<ShelfRow>(FindObjectsSortMode.None);
+            foreach (var row in rows)
+            {
+                if (row == null)
+                    continue;
+                string label = row.name.Contains("_FG") ? "FG" : row.name.Contains("_ED") ? "ED" : null;
+                if (label == null)
+                    continue;
+                var shelf = GameObject.Find("Estante_" + label);
+                if (shelf == null)
+                    continue;
+                var front = Horizontal(-shelf.transform.position);
+                var bounds = GetRendererBounds(shelf);
+                row.transform.position = new Vector3(bounds.center.x, row.transform.position.y,
+                    bounds.center.z) + front * 0.20f;
+            }
+        }
+
+        static Bounds GetRendererBounds(GameObject root)
+        {
+            bool has = false;
+            var bounds = new Bounds();
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!has)
+                {
+                    bounds = renderer.bounds;
+                    has = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+            return bounds;
+        }
+
+        static Vector3 Horizontal(Vector3 value)
+        {
+            value.y = 0f;
+            return value.sqrMagnitude > 0.0001f ? value.normalized : Vector3.forward;
+        }
+
+        static void RemoveShelfColliders()
+        {
+            foreach (var name in new[] { "Estante_FG", "Estante_ED" })
+            {
+                var shelf = GameObject.Find(name);
+                if (shelf == null)
+                    continue;
+                var collider = shelf.GetComponent<Collider>();
+                if (collider != null)
+                    Object.DestroyImmediate(collider);
+            }
         }
 
         static void AssignPrimaryVisuals()

@@ -68,7 +68,12 @@ namespace Fulliron.Alchemy
 
             var currentModel = targetVisual.Find("Model");
             if (currentModel != null)
-                Destroy(currentModel.gameObject);
+            {
+                if (Application.isPlaying)
+                    Destroy(currentModel.gameObject);
+                else
+                    DestroyImmediate(currentModel.gameObject);
+            }
 
             var model = Instantiate(sourceModel.gameObject, targetVisual);
             model.name = "Model";
