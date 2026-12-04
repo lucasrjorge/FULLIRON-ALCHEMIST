@@ -17,6 +17,7 @@ namespace Fulliron.Alchemy
 
         Vector3 origin;
         Vector3 target;
+        Vector3 baseScale;
         float elapsed;
         bool active;
 
@@ -25,6 +26,19 @@ namespace Fulliron.Alchemy
         void Awake()
         {
             origin = transform.position;
+            baseScale = transform.localScale;
+        }
+
+        public void SetScaleMultiplier(float multiplier)
+        {
+            transform.localScale = baseScale * Mathf.Max(0.01f, multiplier);
+        }
+
+        public void SetPush(float radius, float force, float upward)
+        {
+            pushRadius = Mathf.Max(0f, radius);
+            pushForce = Mathf.Max(0f, force);
+            tossUpward = Mathf.Max(0f, upward);
         }
 
         public void Begin(float duration = 0f)

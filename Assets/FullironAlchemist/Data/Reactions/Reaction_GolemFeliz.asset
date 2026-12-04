@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d577de81a8f473048acd748131fcb42d, type: 3}
+  m_Name: Reaction_GolemFeliz
+  m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.ReactionRecipe
+  id: golem_feliz
+  displayName: Golem Feliz
+  symbolId: ouro
+  resultDescription: "H\xF3lmio em Ignis, Sil\xEDcio em Terra, C\xE1lcio em Aqua
+    e Terra de Estanho em Aer criam um golem feliz."
+  requirements:
+  - anchorElement: 2
+    exactComponent: {fileID: 11400000, guid: b84ba0f26432cec4d8256d47a387d006, type: 2}
+    requiredComponentId: tin_calcined
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 4
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 3
+    exactComponent: {fileID: 11400000, guid: 63427a95d22946e48a036d1b8048e116, type: 2}
+    requiredComponentId: sulfur_incomplete
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 1
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 1
+    exactComponent: {fileID: 11400000, guid: 50b962fb98a042341aec3c6747605463, type: 2}
+    requiredComponentId: dew_crystal_weak
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 10
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 4
+    exactComponent: {fileID: 11400000, guid: 82bc3ac6b0201604db2c26e89e44e40c, type: 2}
+    requiredComponentId: terra_tin
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 11
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  result: {fileID: 11400000, guid: 809f4efa7221a387aa0c57eb3ece0b0a, type: 2}
+  resultComponentId: happy_golem
+  resultState: 0
+  successEffectPrefab: {fileID: 237458509336585571, guid: 56fc3085f7658151c9aa9eec45759627, type: 3}
+  consumeComponents: 1
+  failureProfile:
+    defectType: 4
+    cleanupType: 0
+    anomalyType: 0
+    failureEffectPrefab: {fileID: 237458509336585571, guid: 56fc3085f7658151c9aa9eec45759627, type: 3}
+    playerEffect: 0
+    playerEffectDuration: 0
+    recordInGrimoire: 1
+    failureMessage: "O golem ficou duas vezes maior e continua andando pelo laborat\xF3rio."
+  priority: 20

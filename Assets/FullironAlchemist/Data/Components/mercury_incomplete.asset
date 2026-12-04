@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: mercury_incomplete
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: mercury_incomplete
-  displayName: "Merc\xFArio Incompleto"
+  displayName: "G\xE1lio"
   description: "Variante incompleta de Merc\xFArio."
   primary: 0
   defaultState: 1

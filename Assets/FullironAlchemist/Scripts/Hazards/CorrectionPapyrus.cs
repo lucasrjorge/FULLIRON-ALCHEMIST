@@ -96,17 +96,32 @@ namespace Fulliron.Alchemy
 
         public void Use()
         {
-            if (gravity == null)
-                gravity = Object.FindAnyObjectByType<GravityInversion>();
+            int corrected = 0;
+            var behaviours = Object.FindObjectsByType<MonoBehaviour>(
+                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
 
-            if (gravity == null || !gravity.IsActive)
+            for (int i = 0; i < behaviours.Length; i++)
+            {
+                if (behaviours[i] is ICorrectableHazard hazard && hazard.IsActive)
+                {
+                    hazard.Correct();
+                    corrected++;
+                }
+            }
+
+            if (corrected == 0 && gravity != null && gravity.IsActive)
+            {
+                gravity.Correct();
+                corrected++;
+            }
+
+            if (corrected == 0)
             {
                 PrototypeLog.Log("Papiro: nada para corrigir.");
                 return;
             }
 
-            gravity.End();
-            PrototypeLog.Log("Papiro: correção aplicada.");
+            PrototypeLog.Log($"Papiro: {corrected} anomalia(s) corrigida(s).");
 
             if (hideAfterUse)
                 gameObject.SetActive(false);

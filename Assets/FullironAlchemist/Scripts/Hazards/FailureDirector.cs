@@ -13,6 +13,9 @@ namespace Fulliron.Alchemy
         [Header("Jogador")]
         [SerializeField] PlayerEffectController playerEffect;
 
+        public PlayerEffectController PlayerEffect => playerEffect;
+        public FireHazard Fire => fire;
+
         public void Apply(FailureProfile profile)
         {
             if (profile == null)

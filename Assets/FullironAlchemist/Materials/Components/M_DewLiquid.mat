@@ -135,7 +135,7 @@ Material:
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.027320892, g: 0.25818288, b: 0.7454043, a: 1}
-    - _Color: {r: 0.027320892, g: 0.25818285, b: 0.7454043, a: 1}
+    - _Color: {r: 0.011612245, g: 0.12477178, b: 0.5775805, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _MidTint: {r: 0.82, g: 0.8, b: 0.84, a: 1}
     - _OutlineColor: {r: 0.045, g: 0.03, b: 0.02, a: 1}

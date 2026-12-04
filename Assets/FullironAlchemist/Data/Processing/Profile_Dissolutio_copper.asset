@@ -22,18 +22,21 @@ MonoBehaviour:
     output: {fileID: 11400000, guid: 74617e03c8485df4287d3609f1be690c, type: 2}
     outputState: 1
     residueAmount: 1
+    vaporState: 7
     message: Dissolutio incompleta.
   - minProgress: 0.35
     maxProgress: 0.7
     output: {fileID: 11400000, guid: d277cfeeba4696847ac66b252b0d2c73, type: 2}
     outputState: 2
     residueAmount: 1
+    vaporState: 7
     message: Dissolvido.
   - minProgress: 0.7
     maxProgress: 1
     output: {fileID: 11400000, guid: e246dd2257f213e478b7ac0b03de86c5, type: 2}
     outputState: 3
     residueAmount: 2
+    vaporState: 7
     message: Superdissolvido.
   interruptOutcome:
     minProgress: 0
@@ -41,4 +44,5 @@ MonoBehaviour:
     output: {fileID: 0}
     outputState: 0
     residueAmount: 1
+    vaporState: 7
     message: 

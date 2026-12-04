@@ -11,6 +11,7 @@ namespace Fulliron.Alchemy
         [Header("Anomalia e correção")]
         public CleanupType cleanupType = CleanupType.None;
         public AnomalyType anomalyType = AnomalyType.None;
+        public GameObject failureEffectPrefab;
 
         [Header("Efeito no jogador")]
         public PlayerEffectFlags playerEffect = PlayerEffectFlags.None;
@@ -27,6 +28,7 @@ namespace Fulliron.Alchemy
                 defectType = defectType,
                 cleanupType = cleanupType,
                 anomalyType = anomalyType,
+                failureEffectPrefab = failureEffectPrefab,
                 playerEffect = playerEffect,
                 playerEffectDuration = playerEffectDuration,
                 recordInGrimoire = recordInGrimoire,

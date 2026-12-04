@@ -87,6 +87,6 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 - As partes móveis (`Botao_Fileira_1..5`, `Soprador`, `Manivela`, `Grade_1..3`, `Alavanca_Vermelha/Azul`, portas/tampos e `Cristais_Base`) estão separadas e são as âncoras para os scripts de estação.
 - As bases das alavancas ficam na estrutura estática; só a haste e a pega giram, evitando que a base tombe com o movimento.
 - A camada de animação está descrita em [`ANIMATIONS.md`](ANIMATIONS.md).
-- A cena `Laboratorium.unity` continua com a sala hexagonal e o protótipo antigo; a sala octogonal é a cena de integração atual.
+- A cena `SalaDeAlquimia.unity` é a **cena principal**; a `Laboratorium.unity` fica como versão legada com a sala hexagonal e o protótipo antigo.
 - O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (sockets, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.
 - O balde de arte vira o balde funcional (recebe `Rigidbody`, `XRGrabInteractable` e `WaterBucket`); o papiro funcional fica sobre a pilha de papiros; a vitrine funcional com a varinha quebrável substitui a vitrine decorativa, que fica desativada no mesmo ponto da parede.

@@ -105,15 +105,25 @@ namespace Fulliron.Alchemy
                 if (resultComponent == null && !string.IsNullOrEmpty(recipe.resultComponentId))
                     resultComponent = database.FindComponent(recipe.resultComponentId);
 
-                var spawnPrefab = resultComponent != null && resultComponent.VisualPrefab != null
-                    ? resultComponent.VisualPrefab
-                    : resultItemPrefab;
+                GameObject spawnPrefab = recipe.successEffectPrefab;
+                if (spawnPrefab == null && resultComponent != null && resultComponent.VisualPrefab != null)
+                    spawnPrefab = resultComponent.VisualPrefab.gameObject;
+                if (spawnPrefab == null && resultItemPrefab != null)
+                    spawnPrefab = resultItemPrefab.gameObject;
 
-                if (spawnPrefab != null && resultSpawn != null && resultComponent != null)
+                if (spawnPrefab != null && resultSpawn != null)
                 {
-                    var resultItem = Instantiate(spawnPrefab, resultSpawn.position, resultSpawn.rotation);
-                    var resultState = recipe.result != null ? recipe.resultState : resultComponent.DefaultState;
-                    resultItem.SetData(resultComponent, resultState);
+                    var instance = Instantiate(spawnPrefab, resultSpawn.position, resultSpawn.rotation);
+                    var resultItem = instance.GetComponent<AlchemicalItem>();
+                    if (resultItem != null && resultComponent != null)
+                    {
+                        var resultState = recipe.result != null ? recipe.resultState : resultComponent.DefaultState;
+                        resultItem.SetData(resultComponent, resultState);
+                    }
+
+                    var effect = instance.GetComponent<ReactionEffect>();
+                    if (effect != null)
+                        effect.PlaySuccess(BuildContext(recipe, resultSpawn, null, resultItem));
                 }
 
                 grimoire?.DiscoverRecipe(recipe);
@@ -138,25 +148,60 @@ namespace Fulliron.Alchemy
         void PlayWrongPlacement(ReactionRecipe recipe)
         {
             var spawn = wrongPlacementSpawn != null ? wrongPlacementSpawn : resultSpawn;
+            var failure = recipe != null ? recipe.failureProfile : null;
+
+            if (failure != null && failure.failureEffectPrefab != null && spawn != null)
+            {
+                var instance = Instantiate(failure.failureEffectPrefab, spawn.position, spawn.rotation);
+                var effect = instance.GetComponent<ReactionEffect>();
+                if (effect != null)
+                    effect.PlayFailure(BuildContext(recipe, spawn, failure, null));
+                PrototypeLog.Log("Símbolo: efeito adverso de posição errada.");
+                return;
+            }
+
             var visualComponent = recipe != null ? recipe.result : null;
             if (recipe != null && visualComponent == null && !string.IsNullOrEmpty(recipe.resultComponentId))
                 visualComponent = database.FindComponent(recipe.resultComponentId);
 
-            var spawnPrefab = visualComponent != null && visualComponent.VisualPrefab != null
-                ? visualComponent.VisualPrefab
-                : resultItemPrefab;
+            GameObject spawnPrefab = visualComponent != null && visualComponent.VisualPrefab != null
+                ? visualComponent.VisualPrefab.gameObject
+                : resultItemPrefab != null ? resultItemPrefab.gameObject : null;
 
-            if (spawn != null && spawnPrefab != null && visualComponent != null)
+            if (spawn != null && spawnPrefab != null)
             {
-                var item = Instantiate(spawnPrefab, spawn.position, spawn.rotation);
-                var state = recipe.result != null ? recipe.resultState : visualComponent.DefaultState;
-                item.SetData(visualComponent, state);
+                var instance = Instantiate(spawnPrefab, spawn.position, spawn.rotation);
+                var item = instance.GetComponent<AlchemicalItem>();
+                if (item != null && visualComponent != null)
+                {
+                    var state = recipe.result != null ? recipe.resultState : visualComponent.DefaultState;
+                    item.SetData(visualComponent, state);
+                }
+
+                var effect = instance.GetComponent<ReactionEffect>();
+                if (effect != null && failure != null)
+                    effect.PlayFailure(BuildContext(recipe, spawn, failure, item));
             }
 
             if (wrongPlacementFire != null)
                 StartCoroutine(IgniteAfterDelay(wrongPlacementFireDelay));
 
             PrototypeLog.Log("Símbolo: efeito adverso de posição errada.");
+        }
+
+        ReactionEffectContext BuildContext(ReactionRecipe recipe, Transform spawn,
+            FailureProfile failure, AlchemicalItem resultItem)
+        {
+            return new ReactionEffectContext
+            {
+                recipe = recipe,
+                spawn = spawn,
+                failure = failure,
+                failureDirector = failureDirector,
+                playerEffect = failureDirector != null ? failureDirector.PlayerEffect : null,
+                labFire = failureDirector != null ? failureDirector.Fire : null,
+                resultItem = resultItem
+            };
         }
 
         IEnumerator IgniteAfterDelay(float delay)

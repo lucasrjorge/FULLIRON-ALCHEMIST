@@ -53,11 +53,13 @@ MonoBehaviour:
   result: {fileID: 11400000, guid: a606e8bc06552de4ab9153a17342bda4, type: 2}
   resultComponentId: 
   resultState: 10
+  successEffectPrefab: {fileID: 0}
   consumeComponents: 1
   failureProfile:
     defectType: 0
     cleanupType: 0
     anomalyType: 0
+    failureEffectPrefab: {fileID: 0}
     playerEffect: 0
     playerEffectDuration: 0
     recordInGrimoire: 1

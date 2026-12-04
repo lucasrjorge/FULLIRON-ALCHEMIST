@@ -1,6 +1,6 @@
 # Sala de Alquimia — rascunho octogonal
 
-Primeira passada do **cenário definitivo** do laboratório, feita no Blender 5.3. Esta sala é uma **alternativa octogonal** ao laboratório hexagonal que ainda é a cena jogável; ela está integrada na cena própria `Assets/Scenes/SalaDeAlquimia.unity`, com estações e props.
+Primeira passada do **cenário definitivo** do laboratório, feita no Blender 5.3. Esta é a **cena principal e jogável** do laboratório, em `Assets/Scenes/SalaDeAlquimia.unity`, com estações, mecânicas, componentes e props. A antiga sala hexagonal (`Laboratorium.unity`) fica como versão legada.
 
 ## Conceito
 
@@ -69,7 +69,7 @@ As estações e os props já foram modelados e posicionados nesta planta. A plan
 
 ## Integração na Unity
 
-A sala foi importada para a Unity em uma **cena própria**, sem substituir a cena jogável atual:
+A sala é a **cena principal** do projeto:
 
 ```text
 Assets/FullironAlchemist/Art/Environment/Models/SalaDeAlquimia.fbx
@@ -83,7 +83,8 @@ Assets/FullironAlchemist/Editor/SalaDeAlquimiaBuilder.cs
 - Ele copia a base da cena `Laboratorium` (XR Origin, XR Interaction Manager, EventSystem e XR Interaction Simulator), remove a sala hexagonal e o protótipo, adiciona a sala octogonal e o fundo, cria o chão com `TeleportationArea` e oito colisores de parede, e salva a cena.
 - O jogador começa na borda sul, olhando para a aresta **FE** (Mesa do Símbolo).
 - A cena foi adicionada às **Build Settings**.
-- A `Laboratorium.unity` continua intacta, ainda com a sala hexagonal e o protótipo antigo.
+- A `Laboratorium.unity` continua intacta como cena legada, com a sala hexagonal e o protótipo antigo.
+- A `SalaDeAlquimia.unity` é a **cena principal**: build index 0 e Play Mode. O menu `Fulliron > Prototype > Definir Sala de Alquimia como Cena Principal` reaplica essa configuração.
 - A cena octogonal recebeu as cinco estações, o balde, os papiros, o case da pistola-varinha, a bandeja e o pote de giz pelo menu **Fulliron > Prototype > Integrar Estacoes e Props**.
 - Os materiais da sala, das estações e do fundo usam o shader **`Fulliron/ToonLit`**; vidro, água e cristal permanecem URP Lit transparente. O contorno foi desligado na cúpula, no campo e no sol para evitar bordas gigantes.
 - A captura abaixo é da cena real na Unity com o shader toon ativo e as estações integradas.
@@ -121,6 +122,22 @@ Docs/PROPS.md
 Docs/TOON_SHADER.md
 ```
 
+## Montagem completa na Unity
+
+O menu **Fulliron > Prototype > Montar Sala de Alquimia Completa** monta a sala inteira em um único passo, na ordem:
+
+1. Sala base, materiais, XR, luzes e colisores.
+2. Estações e props.
+3. Mecânicas, dados, `Item_Base`, Grimório, hazards, persistência e locomoção.
+4. Prefabs dos 10 componentes primários.
+5. Prefabs dos 110 processados e resíduos.
+6. Efeitos das reações e dados das seis primeiras reações.
+7. Arte, levers e animações das estações.
+8. Cena principal no build index 0 e no Play Mode.
+9. Validação do banco.
+
+O menu salva a cena a cada etapa, deixa `SalaDeAlquimia.unity` aberta e é idempotente. Ele **reconstrói** a sala; salve alterações manuais antes de rodá-lo.
+
 ## Como regerar
 
 Com o Blender 5.3:
@@ -141,4 +158,4 @@ O script limpa a cena `SalaDeAlquimia`, reconstrói tudo, salva o `.blend` e, se
 - Criar uma variante toon transparente para vidros e líquidos.
 - Converter os componentes primários existentes para o toon (rodar o construtor de prefabs) ou decidir mantê-los em URP Lit.
 - Otimizar os contornos/draw calls antes do build de Quest, unindo malhas por material.
-- Substituir a sala hexagonal pela octogonal na cena jogável quando as estações já estiverem reposicionadas.
+- A sala hexagonal antiga continua disponível em `Laboratorium.unity` apenas como legado.

@@ -2,7 +2,7 @@
 
 Protótipo de jogo VR de alquimia para Meta Quest. O jogador interpreta um alquimista que descobre receitas por observação e experimentação: pega ingredientes físicos, passa por processos alquímicos em tempo real, desenha símbolos e sigilos, posiciona componentes e conjura reações. Erros não são apenas falhas: viram componentes novos, pistas e, às vezes, caos mágico que precisa ser cuidado.
 
-> **Status atual:** documentação de conceito, mecânicas, arquitetura e plano do protótipo; scripts da Fase 0+1 e uma fatia vertical de **Calcinatio + Mesa do Símbolo + Grimório**. O laboratório jogável é a **sala hexagonal de 8 m por lado**, gerada por `Fulliron > Prototype > Construir Sala Hexagonal`. A **sala octogonal** `SalaDeAlquimia.unity` já recebeu as cinco estações e os props de interação pelo menu `Fulliron > Prototype > Integrar Estacoes e Props`. O guia da fatia está em `Docs/PHASE_0_1_GUIDE.md` e o da sala em `Docs/HEX_ROOM.md`. Este README e a pasta `Docs/` são a fonte de verdade para os próximos agentes e para a implementação.
+> **Status atual:** documentação de conceito, mecânicas, arquitetura e plano do protótipo; scripts da Fase 0+1 e uma fatia vertical de **Calcinatio + Mesa do Símbolo + Grimório**. A **cena principal e jogável** é a **Sala de Alquimia octogonal** (`Assets/Scenes/SalaDeAlquimia.unity`), com estações, mecânicas, componentes e props. A antiga sala hexagonal (`Laboratorium.unity`) permanece no projeto como versão legada. A cena principal pode ser redefinida pelo menu `Fulliron > Prototype > Definir Sala de Alquimia como Cena Principal`. O guia da fatia está em `Docs/PHASE_0_1_GUIDE.md` e o da sala em `Docs/HEX_ROOM.md`. Este README e a pasta `Docs/` são a fonte de verdade para os próximos agentes e para a implementação.
 
 ## Stack
 
@@ -66,8 +66,8 @@ Leia nesta ordem:
 Assets/
   Scenes/
     BasicScene.unity          # cena base com XR Origin, manager e chão
-    Laboratorium.unity        # cena jogável atual, sala hexagonal com estações
-    SalaDeAlquimia.unity      # sala octogonal com estações e props integrados
+    Laboratorium.unity        # cena legada, sala hexagonal com o protótipo antigo
+    SalaDeAlquimia.unity      # cena principal, sala octogonal com tudo integrado
     SampleScene.unity         # tutorial original do template; não alterar
   Samples/                    # amostras dos pacotes XR; não alterar sem pedido
   VRTemplateAssets/           # assets do template; reutilizar com cuidado

@@ -40,7 +40,7 @@ Folhas de contato: [Calcinatio](Images/ProcessedComponents/sheet_calcinatio.png)
 | 3 — Cinza | Colapso em pó e lascas | Monte baixo, 90 flocos, pedaços carbonizados e chips do primário | `M_Proc_Cal3_Ash`, `M_Proc_Cal3_AshDeep`, `M_Proc_Cal3_Char` |
 | 4 — Vitrificado | Escória fundida com barras | Base de escória, barras verticais e fissuras; ocupa o 4º elemento da cadeia | `M_Proc_Cal4_Slag`, `M_Proc_Cal4_Metal`, core/cristal do primário |
 
-O 4º tier é o **quarto elemento da cadeia** (ex.: Hidrogênio para o Enxofre, Astato para o Sal, Xenônio para o Mercúrio). O código atual ainda produz três estados de calcinatio, então o tier 4 fica reservado e sem `AlchemicalComponent` ligado.
+O 4º tier é o **quarto elemento da cadeia** (ex.: Hidrogênio para o Enxofre, Astato para o Sal, Xenônio para o Mercúrio). Ele foi implementado em `Docs/REACTION_EFFECTS.md`: os 10 componentes `Vitrificado_<Primário>` usam `ComponentState.Burnt`, e os perfis de Calcinatio ganharam a faixa `0,86–1,00`.
 
 ### Sublimatio 1–3
 
@@ -116,7 +116,7 @@ Cada FBX usa `<Primário>_<Processo>_<Tier>`. O manifesto liga o modelo ao `Alch
 | `<P>_Calcinatio_1` | `<p>_calcined` | Calcinado |
 | `<P>_Calcinatio_2` | `<p>_supercalcined` | Supercalcinado |
 | `<P>_Calcinatio_3` | `<p>_ash` | Cinza |
-| `<P>_Calcinatio_4` | `<p>_burnt` | Reservado; ainda não existe no banco |
+| `<P>_Calcinatio_4` | `<p>_burnt` | Vitrificado; asset `Vitrificado_<Primário>` |
 | `<P>_Sublimatio_1` | `<p>_crystal_weak` | Cristal fraco |
 | `<P>_Sublimatio_2` | `<p>_crystal_stable` | Cristal estável |
 | `<P>_Sublimatio_3` | `<p>_crystal_unstable` | Cristal instável |
@@ -159,13 +159,12 @@ O menu **Fulliron > Prototype > Construir Prefabs dos Processados**:
 3. Converte os materiais opacos para **`Fulliron/ToonLit`** com contorno de 4,5 mm (3,5 mm nos resíduos).
 4. Remapeia os materiais dos 110 FBX.
 5. Reconstrói os 110 prefabs em `Assets/FullironAlchemist/Prefabs/Components/Processed/`, variantes do `Item_Base`, com `BoxCollider`, `ComponentVisuals` sem tint e sem o toggle de gás.
-6. Liga o `visualPrefab` dos componentes existentes: 90 estados processados + 9 resíduos = **99 vínculos**. Ficam sem vínculo os 10 modelos de calcinatio 4 (estado ainda inexistente) e o resíduo de Ouro (asset ainda inexistente).
+6. Liga o `visualPrefab` dos componentes existentes: 90 estados processados + 10 vitrificados + 9 resíduos = **109 vínculos**. Fica sem vínculo apenas o resíduo de Ouro (asset ainda inexistente).
 
 O menu é idempotente. Para trocar itens de teste antigos na cena aberta, use **Fulliron > Prototype > Atualizar Itens Processados da Cena**.
 
 ## Pendências
 
-- Criar o **4º estado de calcinatio** (`<p>_burnt`) no banco e no perfil procedural para usar os 10 modelos de vitrificado.
 - Criar **`TerraDeOuro.asset`** (`terra_gold`); o modelo `Residue_Gold` já está pronto.
 - O gás deixou de ser um produto extraído: os antigos assets `<p>_gas_*` foram removidos e o vapor é só VFX da câmara de resfriamento. Os três modelos de sublimatio são os cristais.
 - A cor de exibição dos componentes processados ainda é a cor genérica do asset; os modelos usam materiais próprios e `tintRenderers = false`.

@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d577de81a8f473048acd748131fcb42d, type: 3}
+  m_Name: Reaction_Potassio
+  m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.ReactionRecipe
+  id: potassio
+  displayName: "Criar Pot\xE1ssio"
+  symbolId: ouro
+  resultDescription: "Sil\xEDcio em Ignis, Terra de Sal em Terra, Chumbo em Aqua
+    e Ferro em Aer criam o Pot\xE1ssio."
+  requirements:
+  - anchorElement: 2
+    exactComponent: {fileID: 11400000, guid: 63427a95d22946e48a036d1b8048e116, type: 2}
+    requiredComponentId: sulfur_incomplete
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 1
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 3
+    exactComponent: {fileID: 11400000, guid: eb457b9e98078614dbbd277c3386d761, type: 2}
+    requiredComponentId: terra_salt
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 11
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 1
+    exactComponent: {fileID: 11400000, guid: f0b19f3bd8ffc1c49bf33ecdf8b2c4b0, type: 2}
+    requiredComponentId: lead
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 0
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 4
+    exactComponent: {fileID: 11400000, guid: 2af3085bbf46b174ca0ecb5c6cfe50bc, type: 2}
+    requiredComponentId: iron
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 0
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  result: {fileID: 11400000, guid: c712645c7fa0e45bd9f797100dd5dfad, type: 2}
+  resultComponentId: potassium
+  resultState: 0
+  successEffectPrefab: {fileID: 993771020274364957, guid: 6e39ba4969bf445dd9e03d5bde04a0ac, type: 3}
+  consumeComponents: 1
+  failureProfile:
+    defectType: 4
+    cleanupType: 0
+    anomalyType: 0
+    failureEffectPrefab: {fileID: 5437925943131484227, guid: b89b71ca07f7e37f3bb6a2fe3a72a77a, type: 3}
+    playerEffect: 12
+    playerEffectDuration: 60
+    recordInGrimoire: 1
+    failureMessage: "O pot\xE1ssio explodiu em radia\xE7\xE3o. A vis\xE3o ficou turva
+      e com aberra\xE7\xE3o crom\xE1tica."
+  priority: 20
