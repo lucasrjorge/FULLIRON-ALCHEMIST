@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d577de81a8f473048acd748131fcb42d, type: 3}
+  m_Name: Reaction_Adaga
+  m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.ReactionRecipe
+  id: adaga
+  displayName: Adaga de Teleporte
+  symbolId: ouro
+  resultDescription: "H\xF3lmio em Ignis, \xC9rbio em Terra, T\xFAlio em Aqua e It\xE9rbio
+    em Aer criam a Adaga de Teleporte."
+  requirements:
+  - anchorElement: 2
+    exactComponent: {fileID: 11400000, guid: b84ba0f26432cec4d8256d47a387d006, type: 2}
+    requiredComponentId: tin_calcined
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 4
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 3
+    exactComponent: {fileID: 11400000, guid: 159e8195f7ea86f479ddb748f22c6b56, type: 2}
+    requiredComponentId: tin_supercalcined
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 5
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 1
+    exactComponent: {fileID: 11400000, guid: 636b152d671eda2498e22a0d142523c3, type: 2}
+    requiredComponentId: tin_ash
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 6
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 4
+    exactComponent: {fileID: 11400000, guid: 0ec91c0acfb0f713da12165e7d345fdc, type: 2}
+    requiredComponentId: tin_burnt
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 12
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  result: {fileID: 11400000, guid: 9ac8982b10d304bd291ef9b75d3717d4, type: 2}
+  resultComponentId: teleport_dagger
+  resultState: 0
+  successEffectPrefab: {fileID: 4034361747939173959, guid: b28e80b6bc934a5ce8323c0ff9127a7d, type: 3}
+  consumeComponents: 1
+  failureProfile:
+    defectType: 4
+    cleanupType: 4
+    anomalyType: 0
+    failureEffectPrefab: {fileID: 8099032075723581127, guid: 332a7992f82e41170a84c5f1cd706234, type: 3}
+    playerEffect: 0
+    playerEffectDuration: 0
+    recordInGrimoire: 1
+    failureMessage: "A adaga virou um bloco de metal in\xFAtil. Limpe a mesa."
+  priority: 20

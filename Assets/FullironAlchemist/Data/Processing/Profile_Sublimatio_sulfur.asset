@@ -23,25 +23,26 @@ MonoBehaviour:
     outputState: 10
     residueAmount: 0
     vaporState: 7
-    message: "G\xE1s fraco."
+    message: Cristal fraco.
   - minProgress: 0.33
     maxProgress: 0.66
     output: {fileID: 11400000, guid: b1c5b3d2f6ad6f24382748c59fb82844, type: 2}
     outputState: 10
     residueAmount: 0
     vaporState: 8
-    message: "G\xE1s est\xE1vel."
+    message: "Cristal est\xE1vel."
   - minProgress: 0.66
     maxProgress: 1
     output: {fileID: 11400000, guid: b57d3e50ed7391c459e138cbee8aa2e4, type: 2}
     outputState: 10
     residueAmount: 0
     vaporState: 9
-    message: "G\xE1s inst\xE1vel."
+    message: "Cristal inst\xE1vel."
   interruptOutcome:
     minProgress: 0
     maxProgress: 1
     output: {fileID: 0}
     outputState: 0
     residueAmount: 1
+    vaporState: 7
     message: 

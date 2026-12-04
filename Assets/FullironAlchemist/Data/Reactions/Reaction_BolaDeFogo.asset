@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d577de81a8f473048acd748131fcb42d, type: 3}
+  m_Name: Reaction_BolaDeFogo
+  m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.ReactionRecipe
+  id: bola_de_fogo
+  displayName: Bola de Fogo
+  symbolId: ouro
+  resultDescription: "It\xE9rbio em Ignis, Alum\xEDnio em Terra, Sal em Aqua e G\xE1lio
+    em Aer criam uma Bola de Fogo."
+  requirements:
+  - anchorElement: 2
+    exactComponent: {fileID: 11400000, guid: 0ec91c0acfb0f713da12165e7d345fdc, type: 2}
+    requiredComponentId: tin_burnt
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 12
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 3
+    exactComponent: {fileID: 11400000, guid: 0f9241cc48f54eb4eafd085cdc164e15, type: 2}
+    requiredComponentId: sulfur_dissolved
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 2
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 1
+    exactComponent: {fileID: 11400000, guid: 47b4ecfe775799244823bb3b2453edfe, type: 2}
+    requiredComponentId: salt
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 0
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  - anchorElement: 4
+    exactComponent: {fileID: 11400000, guid: a0863194ad7477242a8e64c7a04685eb, type: 2}
+    requiredComponentId: mercury_incomplete
+    ignoreComponent: 0
+    requireState: 1
+    requiredState: 1
+    requiredTags: 0
+    matchAllTags: 1
+    requiredLineageId: 
+    requiredMinStage: -1
+    requiredMaxStage: -1
+  result: {fileID: 11400000, guid: 6fbba24709e286211a8250048f77abe2, type: 2}
+  resultComponentId: fireball
+  resultState: 0
+  successEffectPrefab: {fileID: 4591345772172385645, guid: 7d618dd958ef772b9b28bb64ee09d957, type: 3}
+  consumeComponents: 1
+  failureProfile:
+    defectType: 4
+    cleanupType: 1
+    anomalyType: 0
+    failureEffectPrefab: {fileID: 4591345772172385645, guid: 7d618dd958ef772b9b28bb64ee09d957, type: 3}
+    playerEffect: 0
+    playerEffectDuration: 0
+    recordInGrimoire: 1
+    failureMessage: "A bola de fogo cresceu at\xE9 explodir e o laborat\xF3rio pegou
+      fogo. Apague com o balde."
+  priority: 20

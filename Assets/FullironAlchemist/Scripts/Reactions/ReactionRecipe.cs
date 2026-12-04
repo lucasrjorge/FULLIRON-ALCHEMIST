@@ -14,6 +14,7 @@ namespace Fulliron.Alchemy
         public AlchemicalComponent result;
         public string resultComponentId;
         public ComponentState resultState = ComponentState.Raw;
+        public GameObject successEffectPrefab;
         public bool consumeComponents = true;
         public FailureProfile failureProfile = new FailureProfile();
         public int priority;

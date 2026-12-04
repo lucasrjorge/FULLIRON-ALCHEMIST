@@ -17,6 +17,7 @@ namespace Fulliron.Alchemy
 
             ReactionRecipe best = null;
             ReactionRecipe closest = null;
+            ReactionRecipe wrongPlacement = null;
             int closestScore = -1;
 
             for (int i = 0; i < database.reactionRecipes.Count; i++)
@@ -35,6 +36,17 @@ namespace Fulliron.Alchemy
                     closest = recipe;
                 }
 
+                if (!Matches(recipe, request) && DefectClassifier.CanSatisfyIgnoringAnchors(recipe, request))
+                {
+                    if (wrongPlacement == null ||
+                        recipe.priority > wrongPlacement.priority ||
+                        (recipe.priority == wrongPlacement.priority &&
+                         recipe.requirements.Count > wrongPlacement.requirements.Count))
+                    {
+                        wrongPlacement = recipe;
+                    }
+                }
+
                 if (!Matches(recipe, request))
                     continue;
                 if (best == null || recipe.priority > best.priority)
@@ -43,9 +55,12 @@ namespace Fulliron.Alchemy
 
             if (best == null)
             {
-                DefectType defect = DefectClassifier.Analyze(closest, request);
-                var failure = Failure(defect, closest, null);
-                failure.matchedAnchors = CollectMatchedAnchors(closest, request);
+                var failureRecipe = wrongPlacement ?? closest;
+                DefectType defect = wrongPlacement != null
+                    ? DefectType.WrongPlacement
+                    : DefectClassifier.Analyze(failureRecipe, request);
+                var failure = Failure(defect, failureRecipe, null);
+                failure.matchedAnchors = CollectMatchedAnchors(failureRecipe, request);
                 return failure;
             }
 
@@ -63,10 +78,13 @@ namespace Fulliron.Alchemy
             var fallback = FailureProfile.CreateDefault(defect, message);
 
             profile.defectType = defect;
-            if (profile.anomalyType == AnomalyType.None)
-                profile.anomalyType = fallback.anomalyType;
-            if (profile.cleanupType == CleanupType.None)
-                profile.cleanupType = fallback.cleanupType;
+            if (profile.failureEffectPrefab == null)
+            {
+                if (profile.anomalyType == AnomalyType.None)
+                    profile.anomalyType = fallback.anomalyType;
+                if (profile.cleanupType == CleanupType.None)
+                    profile.cleanupType = fallback.cleanupType;
+            }
             if (string.IsNullOrWhiteSpace(profile.failureMessage))
                 profile.failureMessage = fallback.failureMessage;
             if (!string.IsNullOrWhiteSpace(message))

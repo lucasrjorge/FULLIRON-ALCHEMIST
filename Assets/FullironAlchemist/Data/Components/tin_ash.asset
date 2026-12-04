@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: tin_ash
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: tin_ash
-  displayName: Estanho Cinza
+  displayName: "T\xFAlio"
   description: Cinza de Estanho.
   primary: 0
   defaultState: 6

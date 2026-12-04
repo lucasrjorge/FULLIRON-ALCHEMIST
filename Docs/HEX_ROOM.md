@@ -2,7 +2,7 @@
 
 Este documento descreve a primeira passada da sala definitiva do laboratório, construída com os kits baixados para o projeto.
 
-> **Atualização:** a Unity ainda usa esta sala hexagonal na cena jogável `Laboratorium.unity`, mas o novo alvo é a **sala octogonal** em `Blender/SalaDeAlquimia.blend`, documentada em [`SALA_DE_ALQUIMIA.md`](SALA_DE_ALQUIMIA.md). Ela já tem a cena própria `Assets/Scenes/SalaDeAlquimia.unity`, ainda sem estações; a cena jogável principal continua sendo a hexagonal até as estações serem reposicionadas.
+> **Atualização:** a **cena principal atual é a sala octogonal** `Assets/Scenes/SalaDeAlquimia.unity`, com estações, mecânicas e props; esta sala hexagonal permanece como **versão legada** em `Assets/Scenes/Laboratorium.unity`. O menu `Fulliron > Prototype > Definir Sala de Alquimia como Cena Principal` mantém a octogonal no build index 0 e no Play Mode. Documentação da sala atual em [`SALA_DE_ALQUIMIA.md`](SALA_DE_ALQUIMIA.md).
 
 ## Pré-requisito: arquivos de asset
 
@@ -37,7 +37,7 @@ A sala usa módulos de 8 m do kit `BrokenVector > LowPolyDungeon`:
 
 ## Como construir
 
-1. Abra `Assets/Scenes/Laboratorium.unity`.
+1. Para a sala legada, abra `Assets/Scenes/Laboratorium.unity`. A cena principal é `Assets/Scenes/SalaDeAlquimia.unity`.
 2. Rode o menu **Fulliron > Prototype > Construir Sala Hexagonal**.
 3. A ferramenta:
    - apaga a sala quadrada gerada pelo construtor da Fase 0+1;

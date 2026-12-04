@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Fulliron.Alchemy
 {
-    public class GravityInversion : MonoBehaviour
+    public class GravityInversion : MonoBehaviour, ICorrectableHazard
     {
         [Header("Alvos")]
         [Tooltip("Somente Rigidbodies nestas layers flutuam. Nunca inclua o jogador/XR Origin.")]
@@ -39,6 +39,11 @@ namespace Fulliron.Alchemy
                 timer = StartCoroutine(AutoEnd(wait));
 
             PrototypeLog.Log($"Gravidade invertida ({floating.Count} objeto(s)).");
+        }
+
+        public void Correct()
+        {
+            End();
         }
 
         public void End()

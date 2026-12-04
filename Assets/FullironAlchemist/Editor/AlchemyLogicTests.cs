@@ -109,8 +109,8 @@ namespace Fulliron.Alchemy.Editor
             var dew = MakeItem(database, "dew", created);
             var iron = MakeItem(database, "iron", created);
             var mercury = MakeItem(database, "mercury", created);
-            var dewCrystal = MakeItem(database, "dew_crystal_stable", created);
-            var silverFiltered = MakeItem(database, "silver_dissolved", created);
+            var calcium = MakeItem(database, "dew_crystal_weak", created);
+            var silver = MakeItem(database, "silver", created);
 
             if (ouro != null)
             {
@@ -129,7 +129,7 @@ namespace Fulliron.Alchemy.Editor
             {
                 var tree = Resolve(database, "ouro",
                     new[] { AlchemicalElement.Ignis, AlchemicalElement.Terra, AlchemicalElement.Aqua, AlchemicalElement.Aer },
-                    new[] { salt, mercury, dewCrystal, silverFiltered });
+                    new[] { salt, mercury, calcium, silver });
                 Check("Árvore sucesso", tree.success && tree.recipe == arvore, ref passed, ref failed);
             }
 

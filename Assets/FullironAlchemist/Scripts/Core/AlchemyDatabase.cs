@@ -189,15 +189,18 @@ namespace Fulliron.Alchemy
                     message = "Ainda cru."
                 });
 
-                AddOutcome(outcomes, 0.15f, 0.45f, input, "calcined", "Calcinado",
+                AddOutcome(outcomes, 0.15f, 0.42f, input, "calcined", "Calcinado",
                     ComponentState.Calcined, EffectTag.Heat | EffectTag.Dry, 1, lineage, process,
                     new Color(0.8f, 0.4f, 0.15f), 0.5f, 1);
-                AddOutcome(outcomes, 0.45f, 0.75f, input, "supercalcined", "Supercalcinado",
+                AddOutcome(outcomes, 0.42f, 0.68f, input, "supercalcined", "Supercalcinado",
                     ComponentState.Supercalcined, EffectTag.Heat | EffectTag.Dry, 2, lineage, process,
                     new Color(0.6f, 0.25f, 0.05f), 0.6f, 1);
-                AddOutcome(outcomes, 0.75f, 1f, input, "ash", "Cinza",
+                AddOutcome(outcomes, 0.68f, 0.86f, input, "ash", "Cinza",
                     ComponentState.Ash, EffectTag.Dry, 3, lineage, process,
                     new Color(0.3f, 0.3f, 0.3f), 0.7f, 1);
+                AddOutcome(outcomes, 0.86f, 1f, input, "burnt", "Vitrificado",
+                    ComponentState.Burnt, EffectTag.Heat | EffectTag.Dry, 4, lineage, process,
+                    new Color(0.24f, 0.22f, 0.22f), 0.8f, 2);
             }
             else if (process == ProcessType.Sublimatio)
             {
