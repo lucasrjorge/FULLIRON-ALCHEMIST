@@ -43,9 +43,9 @@ A pistola foi detalhada depois da primeira passada: passou de 368 para 1.596 tri
 
 ## Partes separadas
 
-- **Balde:** `Balde_Metal`, `Agua_Balde`, `Agua_Balde_Superficie`, `Simbolo_Balde`, `Botao_Balde`.
-- **PapirosCorrecao:** `Papiro_1` a `Papiro_7`, `Papiro_Superior`, `Simbolo_Papiro`.
-- **CasePistolaVarinha:** `Vidro_Frente`, `Vidro_Tras`, `Vidro_Lado_E`, `Vidro_Lado_D`, `Vidro_Topo`, `Martelo`, `PistolaVarinha`.
+- **Balde:** `Balde_Estrutura` (estrutura estática com plataforma, cano e `Botao_Balde`), `Balde_Grab` (vazio móvel) com `Balde_Metal`, `Balde_Alca`, `Agua_Balde` e `Agua_Balde_Superficie`; `Simbolo_Balde` fica na plataforma estática.
+- **PapirosCorrecao:** `Papiro_1` a `Papiro_7`, `Papiro_Superior` (folha funcional que pode ser pega), `Simbolo_Papiro`.
+- **CasePistolaVarinha:** `Vidro_Frente`, `Vidro_Tras`, `Vidro_Lado_E`, `Vidro_Lado_D`, `Vidro_Topo`, `Martelo`, `Case_Martelo_Suporte` (suporte estático do martelo) e `PistolaVarinha`.
 - **PoteDeGiz:** o pote estático e um `Giz` separado para ser pego.
 
 ## Textos das placas
@@ -69,12 +69,13 @@ Os props estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, posicionados nas a
 
 - O menu **Fulliron > Prototype > Integrar Estacoes e Props** (`Editor/StationsPropsIntegration.cs`) refaz a importação de forma idempotente.
 - Os props ficam 3 cm à frente do ponto mais saliente da parede, para o sill da janela não cortar a base.
-- Cada prop recebeu um `BoxCollider`; o case mantém a pistola como filho separado.
+- Cada prop recebeu colisão própria; o case mantém a pistola como filho separado.
 - A `Bandeja` e o `PoteDeGiz` substituem os placeholders da mesa; os `Giz_1..6` de teste da mesa ficam desligados.
-- A vitrine, a pistola e o martelo de arte substituíram a caixa procedural antiga (`WandGlassCase`/`EmergencyHammer`): o vidro frontal tem `BreakableGlassCase`, a pistola tem `WandWeapon` e o martelo tem o marcador `EmergencyHammer`.
+- A vitrine, a pistola e o martelo de arte substituíram a caixa procedural antiga (`WandGlassCase`/`EmergencyHammer`): o vidro frontal tem `BreakableGlassCase`, a pistola tem `WandWeapon`, o martelo tem `EmergencyHammer` e o suporte do martelo é uma peça estática (`Case_Martelo_Suporte`). O martelo só quebra o vidro se bater na zona frontal (`Case_StrikeZone`), que aceita o impacto mesmo com o martelo segurado.
 - O menu **Fulliron > Prototype > Corrigir Arte e Interações da Sala** restaura a vitrine de arte, remove os objetos procedurais antigos, move os controles utilitários e liga os visuais dos primários/processados.
 - O `LabPersistence` agora usa o `VisualPrefab` do componente ao carregar itens; o `ComponentVisuals` troca o modelo quando um componente é processado.
-- O balde usa o modelo de arte; o `Basin` procedural antigo do `WaterSource` fica oculto e só o gatilho de água permanece.
+- O balde usa o modelo de arte dividido: a estrutura fica estática e só o `Balde_Grab` pode ser pego. O botão da estrutura (`SimpleButton` + `WaterDispenser`) enche o balde quando ele está sob o bico; o `WaterSource` procedural antigo foi removido.
+- O papiro funcional é a folha `Papiro_Superior`, com `XRGrabInteractable`, `Rigidbody` e `CorrectionPapyrus`; a caixa não tem colisão sólida para o raio alcançar a folha.
 - Os **10 primários** e os **110 processados/resíduos** têm `visualPrefab` ligado. O `ComponentVisuals` troca o modelo do item quando o componente muda, e o `LabPersistence` usa o `visualPrefab` ao carregar itens.
 - As fileiras das estantes foram alinhadas aos anéis frontais; os itens nascem cinemáticos (`ShelfItem`) para não caírem e ganham física quando o jogador os pega.
 

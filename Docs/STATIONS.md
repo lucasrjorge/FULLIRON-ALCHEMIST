@@ -82,16 +82,18 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 
 - O menu **Fulliron > Prototype > Integrar Estacoes e Props** (`Editor/StationsPropsIntegration.cs`) importa os FBX, cria os materiais toon e reposiciona tudo de forma idempotente.
 - Os materiais opacos usam `Fulliron/ToonLit`; vidro, água e cristal usam URP Lit transparente.
-- Cada estação recebeu um `BoxCollider` de contorno para teleporte e física simples.
+- As estações de bancada receberam uma colisão fiel à malha (`MeshCollider` na `*_Estrutura`) para teleporte e física, em vez de uma caixa de contorno que cobria as áreas de apoio; as estantes não recebem colisor para não bloquear a pega dos itens.
 - As estações ficam 3 cm à frente do ponto mais saliente da parede (sill/guarda-corpo), para não cortar a base nas janelas.
 - As partes móveis (`Botao_Fileira_1..5`, `Soprador`, `Manivela`, `Grade_1..3`, `Alavanca_Vermelha/Azul`, portas/tampos e `Cristais_Base`) estão separadas e são as âncoras para os scripts de estação.
-- As bases das alavancas ficam na estrutura estática; só a haste e a pega giram, evitando que a base tombe com o movimento.
+- As bases das alavancas ficam na estrutura estática; só a haste e a pega giram, evitando que a base tombe com o movimento. As alavancas da Sublimatio partem em repouso (0°) e ligam com um empurrão de 10° para frente, sem exigir o curso completo.
 - A camada de animação está descrita em [`ANIMATIONS.md`](ANIMATIONS.md).
 - A cena `SalaDeAlquimia.unity` é a **cena principal**; a `Laboratorium.unity` fica como versão legada com a sala hexagonal e o protótipo antigo.
-- O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (sockets, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.
+- O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (pads físicos, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.
 - Na Calcinatio, a **plataforma saliente do forno** com borda de latão é uma área física de apoio: o componente é colocado/dropado nela e detectado por uma zona de trigger, sem encaixe exato. O soprador recebe um **puxador em T** no topo, limitado a um curso vertical com retorno automático; o medidor de calor fica **na mesa**; o brilho do fogo só aparece com calor/bombeamento.
+- Na Sublimatio, a **plataforma de carga** fica à frente da câmara redonda, na altura da mesa, com borda de latão e zona física; o brilho laranja da janela foi removido para não sugerir um encaixe que não existe.
+- Na Dissolutio, a **plataforma de carga** fica na base do tubo, na altura da mesa, com borda de latão e zona física; a manivela de arte gira no plano da roda (eixo horizontal), acompanhando a manivela física.
 - As quatro âncoras da Mesa do Símbolo agora são **pads físicos com borda** e zona de trigger (Aqua, Ignis, Terra, Aer). O componente é apoiado/dropado no pad e detectado; não há `XRSocketInteractor` na cena principal.
-- O balde de arte vira o balde funcional (recebe `Rigidbody`, `XRGrabInteractable` e `WaterBucket`); o papiro funcional fica sobre a pilha de papiros; a vitrine funcional com a varinha quebrável substitui a vitrine decorativa, que fica desativada no mesmo ponto da parede.
+- O balde de arte é dividido em estrutura estática + `Balde_Grab` móvel; o `Balde_Grab` recebe `Rigidbody`, `XRGrabInteractable` e `WaterBucket`, e o `Botao_Balde` vira um dispensador (`SimpleButton` + `WaterDispenser`) que enche o balde quando ele está sob o bico. O papiro funcional é a folha superior (`Papiro_Superior`) da pilha; a vitrine funcional tem o martelo separado do suporte estático (`Case_Martelo_Suporte`) e uma zona de impacto que quebra o vidro frontal.
 
 
 ## Mesa do Símbolo inclinada

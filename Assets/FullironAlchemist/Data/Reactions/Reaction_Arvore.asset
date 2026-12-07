@@ -15,12 +15,12 @@ MonoBehaviour:
   id: arvore
   displayName: "Rea\xE7\xE3o \xC1rvore"
   symbolId: ouro
-  resultDescription: "Sal em Ignis, Merc\xFArio em Terra, C\xE1lcio em Aqua e Prata
-    em Aer formam a \xC1rvore."
+  resultDescription: "Sal em Ignis, Merc\xFArio em Terra, Orvalho Cristalizado em
+    Aqua e Prata Filtrada em Aer formam a \xC1rvore."
   requirements:
   - anchorElement: 2
     exactComponent: {fileID: 11400000, guid: 47b4ecfe775799244823bb3b2453edfe, type: 2}
-    requiredComponentId: salt
+    requiredComponentId: 
     ignoreComponent: 0
     requireState: 1
     requiredState: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
     requiredMaxStage: -1
   - anchorElement: 3
     exactComponent: {fileID: 11400000, guid: b3e1d97790782d042b294297dcc88c31, type: 2}
-    requiredComponentId: mercury
+    requiredComponentId: 
     ignoreComponent: 0
     requireState: 1
     requiredState: 0
@@ -41,8 +41,8 @@ MonoBehaviour:
     requiredMinStage: -1
     requiredMaxStage: -1
   - anchorElement: 1
-    exactComponent: {fileID: 11400000, guid: 50b962fb98a042341aec3c6747605463, type: 2}
-    requiredComponentId: dew_crystal_weak
+    exactComponent: {fileID: 11400000, guid: d3564c5c56fbd214fab969d294358a8f, type: 2}
+    requiredComponentId: 
     ignoreComponent: 0
     requireState: 1
     requiredState: 10
@@ -52,11 +52,11 @@ MonoBehaviour:
     requiredMinStage: -1
     requiredMaxStage: -1
   - anchorElement: 4
-    exactComponent: {fileID: 11400000, guid: 0922f68f4e831134bba16b12a0d435ee, type: 2}
-    requiredComponentId: silver
+    exactComponent: {fileID: 11400000, guid: 492a71398dad14f429d3070771844c89, type: 2}
+    requiredComponentId: 
     ignoreComponent: 0
     requireState: 1
-    requiredState: 0
+    requiredState: 2
     requiredTags: 0
     matchAllTags: 1
     requiredLineageId: 
@@ -68,13 +68,12 @@ MonoBehaviour:
   successEffectPrefab: {fileID: 5951269616561294545, guid: 19a3d4df1105d0f42a69903672b1405b, type: 3}
   consumeComponents: 1
   failureProfile:
-    defectType: 4
-    cleanupType: 1
+    defectType: 0
+    cleanupType: 0
     anomalyType: 0
-    failureEffectPrefab: {fileID: 5951269616561294545, guid: 19a3d4df1105d0f42a69903672b1405b, type: 3}
+    failureEffectPrefab: {fileID: 0}
     playerEffect: 0
     playerEffectDuration: 0
     recordInGrimoire: 1
-    failureMessage: "A \xE1rvore cresceu nas \xE2ncoras erradas e come\xE7ou a pegar
-      fogo. Apague com o balde."
-  priority: 20
+    failureMessage: "A rea\xE7\xE3o n\xE3o se completou."
+  priority: 0

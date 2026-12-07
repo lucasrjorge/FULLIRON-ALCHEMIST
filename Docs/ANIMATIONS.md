@@ -37,7 +37,7 @@ Assets/FullironAlchemist/Scripts/Stations/Animation/
 Assets/FullironAlchemist/Editor/StationAnimationsIntegration.cs
 ```
 
-O menu **Fulliron > Prototype > Adicionar Animações das Estações** cria `Animacoes_SalaDeAlquimia`, liga os componentes aos objetos de arte e às mecânicas existentes e salva a cena. Ele é idempotente e deve ser executado **depois** de `Integrar Mecânicas na Sala de Alquimia`, porque usa os sockets, manivela, fole e alavancas criados por ela.
+O menu **Fulliron > Prototype > Adicionar Animações das Estações** cria `Animacoes_SalaDeAlquimia`, liga os componentes aos objetos de arte e às mecânicas existentes e salva a cena. Ele é idempotente e deve ser executado **depois** de `Integrar Mecânicas na Sala de Alquimia`, porque usa os pads físicos, a manivela, o fole e as alavancas criados por ela.
 
 Para uma cena já montada, o menu **Fulliron > Prototype > Corrigir Arte e Interações da Sala** restaura a vitrine/pistola/martelo de arte, troca as alavancas sintéticas pelas físicas, reposiciona os controles utilitários, liga os visuais dos 10 primários e dos 110 processados e chama a integração de animações.
 
@@ -54,18 +54,20 @@ Para uma cena já montada, o menu **Fulliron > Prototype > Corrigir Arte e Inter
 
 ## Dissolutio
 
-1. A `Manivela` de arte gira acompanhando a manivela física (`CrankWheel.NetDegrees`).
-2. A portinhola/tampa do tubo fecha quando o componente é posicionado.
-3. Um orbe com a cor do componente desce pelo tubo conforme o progresso da manivela; o item real fica oculto durante o trajeto.
-4. A água escoa (o cilindro de água desce de nível) e um jato de partículas sai pela base.
-5. As três grades se recolhem lateralmente.
-6. No resultado, o componente troca com estouro; o botão afunda.
-7. O resíduo é cuspido pelo funil e cai no prato da Terra.
+1. O componente é apoiado ou dropado na **plataforma de carga** na base do tubo, na altura da mesa; uma zona de trigger detecta o item, sem encaixe exato.
+2. A `Manivela` de arte gira acompanhando a manivela física (`CrankWheel.NetDegrees`) no **plano da roda** (eixo horizontal), da esquerda para a direita.
+3. A portinhola/tampa do tubo fecha quando o componente é posicionado.
+4. Um orbe com a cor do componente desce pelo tubo conforme o progresso da manivela; o item real fica oculto durante o trajeto.
+5. A água escoa (o cilindro de água desce de nível) e um jato de partículas sai pela base.
+6. As três grades se recolhem lateralmente.
+7. No resultado, o componente troca com estouro; o botão afunda. O item processado permanece na plataforma para ser pego.
+8. O resíduo é cuspido pelo funil e cai no prato da Terra.
 
 ## Sublimatio
 
-1. As alavancas de arte são físicas: base estática, haste móvel com `StationLever` e `XRGrabInteractable`; o jogador empurra/puxa a haste. A vermelha liga o aquecimento; a azul abre a câmara de resfriamento. O animador não força a rotação das alavancas, para não brigar com a mão do jogador.
-2. A janela frontal fecha e o tampo superior abre no aquecimento.
+1. O componente é apoiado ou dropado na **plataforma de carga** à frente da câmara redonda, na altura da mesa; a zona de trigger detecta o item. O brilho laranja da janela foi removido para não parecer um encaixe.
+2. As alavancas de arte são físicas: base estática, haste móvel com `StationLever` e `XRGrabInteractable`. Elas partem em repouso (0°) e ligam com um empurrão de 10° para frente; não é preciso percorrer o curso inteiro. A vermelha liga o aquecimento; a azul abre a câmara de resfriamento. O animador não força a rotação das alavancas, para não brigar com a mão do jogador.
+3. A janela frontal fecha e o tampo superior abre no aquecimento.
 3. O brilho da câmara cresce com a exposição; a fumaça sai do componente e muda de cor conforme `vaporState` (`GasWeak`, `GasStable`, `GasUnstable`).
 4. O componente encolhe até dissolver; o vapor sobe pelo tubo.
 5. Ao cristalizar, o tampo fecha, a janela abre e o compartimento inferior abre.
@@ -93,5 +95,6 @@ Não há extração de gás: o único produto da Sublimatio é o cristal. O bot�
 - Calcinatio revisada: plataforma com borda de latão no forno, puxador em T no topo do soprador, fogo invisível em repouso e medidor de calor apoiado na mesa.
 - O resíduo permanece no prato da Terra (o `Rigidbody` fica cinemático ao fim do trajeto).
 - Os itens das estantes usam os modelos novos, ficam cinemáticos até serem pegos e são posicionados nos anéis frontais.
-- A vitrine/pistola/martelo de arte estão ativos; a caixa procedural antiga foi removida.
+- A vitrine/pistola/martelo de arte estão ativos; o suporte do martelo é estático, a caixa procedural antiga foi removida e o vidro frontal quebra com o impacto na zona frontal.
 - A alavanca vermelha é o aquecimento; a azul inicia a cristalização. Desligar o aquecimento também conclui a Sublimatio (regra atual do jogo).
+- O balde e a folha superior dos papiros voltaram a ser interativos: o balde móvel fica em `Balde_Grab` e o botão da estrutura o enche sob o bico; a folha `Papiro_Superior` recebe `CorrectionPapyrus`.

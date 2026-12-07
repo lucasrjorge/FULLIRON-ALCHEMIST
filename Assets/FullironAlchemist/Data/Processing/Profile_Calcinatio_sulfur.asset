@@ -25,33 +25,26 @@ MonoBehaviour:
     vaporState: 7
     message: Ainda cru.
   - minProgress: 0.15
-    maxProgress: 0.42
+    maxProgress: 0.45
     output: {fileID: 11400000, guid: ca2f0df2f99e54e4fae6df20d06eaa07, type: 2}
     outputState: 4
     residueAmount: 1
     vaporState: 7
     message: Calcinado.
-  - minProgress: 0.42
-    maxProgress: 0.68
+  - minProgress: 0.45
+    maxProgress: 0.75
     output: {fileID: 11400000, guid: 723b6ed7b5c3bee48a2583a79acf362a, type: 2}
     outputState: 5
     residueAmount: 1
     vaporState: 7
     message: Supercalcinado.
-  - minProgress: 0.68
-    maxProgress: 0.86
+  - minProgress: 0.75
+    maxProgress: 1
     output: {fileID: 11400000, guid: 1dd9530d5c840034c96f43a229595b2b, type: 2}
     outputState: 6
     residueAmount: 1
     vaporState: 7
     message: Cinza.
-  - minProgress: 0.86
-    maxProgress: 1
-    output: {fileID: 11400000, guid: 7d980a9d0297d49b593906707301788a, type: 2}
-    outputState: 12
-    residueAmount: 2
-    vaporState: 7
-    message: Vitrificado.
   interruptOutcome:
     minProgress: 0
     maxProgress: 1

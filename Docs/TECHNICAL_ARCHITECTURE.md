@@ -447,7 +447,7 @@ PrototypeLab
 ## 7. Wiring de interação
 
 - **Itens:** `XRGrabInteractable` + `Rigidbody` + collider. Ajustar `movementType` para `Instantaneous` ou `VelocityTracking` conforme conforto.
-- **Sockets:** `XRSocketInteractor` com collider trigger e attach transform; usar `ItemSocket` para expor o item.
+- **Pads físicos:** `PhysicalItemZone` com collider trigger sobre uma plataforma; o item é apoiado/dropado e detectado, sem `XRSocketInteractor` nem posição exata. É o padrão das estações e das quatro âncoras do símbolo.
 - **Botões:** `XRSimpleInteractable` + collider + `SimpleButton` com evento UnityEvent.
 - **Toggles:** `XRSimpleInteractable` + `ToggleButton` com estado ligado/desligado.
 - **Manivela:** `XRBaseInteractable` próprio com cálculo de ângulo local e evento de progresso.
