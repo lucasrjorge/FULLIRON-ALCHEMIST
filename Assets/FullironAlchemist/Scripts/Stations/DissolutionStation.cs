@@ -11,6 +11,7 @@ namespace Fulliron.Alchemy
         [Header("Referências")]
         [SerializeField] AlchemyDatabase database;
         [SerializeField] ItemSocket itemSocket;
+        [SerializeField] PhysicalItemZone itemZone;
         [SerializeField] CrankWheel crank;
         [SerializeField] GaugeBar gauge;
         [SerializeField] TMP_Text statusText;
@@ -47,7 +48,9 @@ namespace Fulliron.Alchemy
 
         void Update()
         {
-            var item = itemSocket != null ? itemSocket.CurrentItem : null;
+            var item = itemZone != null
+                ? itemZone.CurrentItem
+                : itemSocket != null ? itemSocket.CurrentItem : null;
             float progress = crank != null ? crank.Progress01 : 0f;
 
             if (item == null || item.Component == null)
@@ -158,14 +161,17 @@ namespace Fulliron.Alchemy
 
         void Extract()
         {
-            if (tracked == null || itemSocket == null || extractedSpawn == null)
+            if (tracked == null || extractedSpawn == null)
                 return;
 
-            var socket = itemSocket.Socket;
-            if (socket != null && socket.interactablesSelected.Count > 0)
+            if (itemSocket != null)
             {
-                var interactable = socket.interactablesSelected[0];
-                socket.interactionManager.SelectExit(socket, interactable);
+                var socket = itemSocket.Socket;
+                if (socket != null && socket.interactablesSelected.Count > 0)
+                {
+                    var interactable = socket.interactablesSelected[0];
+                    socket.interactionManager.SelectExit(socket, interactable);
+                }
             }
 
             var target = tracked.transform;

@@ -332,6 +332,20 @@ def build_balde(scene, mats):
     add_cylinder("Agua_Balde_Superficie", 0.112, 0.012, (0, 0, 0.323),
                  mats["water"], col, root, vertices=12)
 
+    bucket_grab = bpy.data.objects.new("Balde_Grab", None)
+    col.objects.link(bucket_grab)
+    bucket_grab.parent = root
+    bucket_grab.location = (0.0, 0.0, 0.10)
+    bucket_grab.empty_display_type = 'PLAIN_AXES'
+    bucket_grab.empty_display_size = 0.05
+    for name in ("Balde_Metal", "Balde_Alca", "Agua_Balde", "Agua_Balde_Superficie"):
+        part = bpy.data.objects.get(name)
+        if part is None:
+            continue
+        world = part.matrix_world.copy()
+        part.parent = bucket_grab
+        part.matrix_world = world
+
     parts.append(add_box("Balde_Parede", (0, 0.44, 0.72),
                          (0.82, 0.06, 1.45), mats["stone"], col, root, 0.01))
     parts.append(add_box("Balde_Placa_Parede", (0, 0.40, 1.22),
@@ -472,11 +486,16 @@ def build_case(scene, mats):
 
     build_gun(root, col, mats)
 
+    support_parts = []
+    support_parts.append(add_box("Martelo_Suporte", (0.66, 0.13, 1.26), (0.20, 0.06, 0.34),
+                                 mats["metal_dark"], col, root))
+    support_parts.append(add_box("Martelo_Suporte_Gancho", (0.66, 0.09, 1.39), (0.14, 0.04, 0.04),
+                                 mats["metal"], col, root))
+    support = join_parts(support_parts, "Case_Martelo_Suporte")
+    if support is not None:
+        support.parent = root
+
     hammer_parts = []
-    hammer_parts.append(add_box("Martelo_Suporte", (0.66, 0.13, 1.26), (0.20, 0.06, 0.34),
-                                mats["metal_dark"], col, root))
-    hammer_parts.append(add_box("Martelo_Suporte_Gancho", (0.66, 0.09, 1.39), (0.14, 0.04, 0.04),
-                                mats["metal"], col, root))
     hammer_parts.append(add_beam("Martelo_Cabo", (0.66, 0.04, 1.30), (0.66, 0.04, 1.08),
                                  0.018, mats["wood"], col, root, vertices=8))
     hammer_parts.append(add_box("Martelo_Cabeca", (0.66, 0.04, 1.34), (0.22, 0.08, 0.08),

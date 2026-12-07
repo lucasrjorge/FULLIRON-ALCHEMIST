@@ -10,13 +10,17 @@ namespace Fulliron.Alchemy
     public class PumpHandle : MonoBehaviour
     {
         [SerializeField] Vector3 localAxis = Vector3.down;
+        [SerializeField, Min(0.01f)] float travel = 0.12f;
         [SerializeField, Min(0.01f)] float triggerDistance = 0.08f;
+        [SerializeField, Min(0.01f)] float returnSpeed = 0.35f;
 
         [SerializeField] UnityEvent onPumped = new UnityEvent();
 
         XRGrabInteractable grab;
         IXRSelectInteractor interactor;
         Vector3 restLocalPosition;
+        Vector3 grabStartLocal;
+        float grabStartDisplacement;
         bool latched;
 
         public UnityEvent OnPumped => onPumped;
@@ -27,7 +31,7 @@ namespace Fulliron.Alchemy
             {
                 float displacement = Vector3.Dot(transform.localPosition - restLocalPosition,
                     localAxis.normalized);
-                return Mathf.Clamp01(displacement / Mathf.Max(0.0001f, triggerDistance));
+                return Mathf.Clamp01(displacement / Mathf.Max(0.0001f, travel));
             }
         }
 
@@ -36,6 +40,11 @@ namespace Fulliron.Alchemy
             grab = GetComponent<XRGrabInteractable>();
             if (grab == null)
                 Debug.LogError($"[Fulliron] PumpHandle '{name}': XRGrabInteractable ausente.", this);
+            else
+            {
+                grab.trackPosition = false;
+                grab.trackRotation = false;
+            }
 
             restLocalPosition = transform.localPosition;
         }
@@ -64,6 +73,12 @@ namespace Fulliron.Alchemy
         void OnSelected(SelectEnterEventArgs args)
         {
             interactor = args.interactorObject;
+
+            var attach = interactor != null ? interactor.GetAttachTransform(grab) : null;
+            var hand = attach != null ? attach.position : interactor != null ? interactor.transform.position : transform.position;
+            grabStartLocal = transform.parent != null ? transform.parent.InverseTransformPoint(hand) : hand;
+            grabStartDisplacement = Vector3.Dot(transform.localPosition - restLocalPosition,
+                localAxis.normalized);
         }
 
         void OnDeselected(SelectExitEventArgs args)
@@ -74,7 +89,23 @@ namespace Fulliron.Alchemy
         void Update()
         {
             Vector3 axis = localAxis.normalized;
-            float displacement = Vector3.Dot(transform.localPosition - restLocalPosition, axis);
+            float displacement;
+
+            if (interactor != null)
+            {
+                var attach = interactor.GetAttachTransform(grab);
+                var hand = attach != null ? attach.position : interactor.transform.position;
+                var handLocal = transform.parent != null ? transform.parent.InverseTransformPoint(hand) : hand;
+                float raw = grabStartDisplacement + Vector3.Dot(handLocal - grabStartLocal, axis);
+                displacement = Mathf.Clamp(raw, 0f, travel);
+                transform.localPosition = restLocalPosition + axis * displacement;
+            }
+            else
+            {
+                transform.localPosition = Vector3.MoveTowards(transform.localPosition,
+                    restLocalPosition, returnSpeed * Time.deltaTime);
+                displacement = Vector3.Dot(transform.localPosition - restLocalPosition, axis);
+            }
 
             if (!latched && displacement >= triggerDistance)
             {

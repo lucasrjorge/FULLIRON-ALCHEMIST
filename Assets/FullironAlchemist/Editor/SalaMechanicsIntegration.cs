@@ -196,7 +196,7 @@ namespace Fulliron.Alchemy.Editor
             if (salaSymbol == null)
                 salaSymbol = data.Symbol;
 
-            var sockets = new ItemSocket[4];
+            var anchorZones = new PhysicalItemZone[4];
             var offsets = new[]
             {
                 new Vector3(-1.0f, 0f, -0.425f),
@@ -207,13 +207,11 @@ namespace Fulliron.Alchemy.Editor
 
             var right = surfaceRoot.transform.right;
             var forward = surfaceRoot.transform.forward;
-            for (int i = 0; i < sockets.Length; i++)
+            for (int i = 0; i < anchorZones.Length; i++)
             {
-                var pos = surfaceCenter + right * offsets[i].x + forward * offsets[i].z + surfaceUp * 0.02f;
-                var socketParent = new GameObject("Mecanica_Anchor_" + elements[i]);
-                socketParent.transform.SetParent(parent, true);
-                socketParent.transform.SetPositionAndRotation(pos, surfaceRotation);
-                sockets[i] = CreateElementSocket(socketParent.transform, "AnchorSocket_" + elements[i], elements[i], Vector3.zero);
+                var pos = surfaceCenter + right * offsets[i].x + forward * offsets[i].z + surfaceUp * 0.012f;
+                anchorZones[i] = CreateElementAnchorZone(parent, "Mecanica_Anchor_" + elements[i],
+                    pos, surfaceRotation, elements[i], materials);
             }
 
             var castButton = CreateButton(parent, "CastButton",
@@ -260,9 +258,11 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("castGesture").objectReferenceValue = gesture;
             serialized.FindProperty("symbolId").stringValue = "ouro";
             var socketArray = serialized.FindProperty("sockets");
-            socketArray.arraySize = sockets.Length;
-            for (int i = 0; i < sockets.Length; i++)
-                socketArray.GetArrayElementAtIndex(i).objectReferenceValue = sockets[i];
+            socketArray.arraySize = 0;
+            var zoneArray = serialized.FindProperty("anchorZones");
+            zoneArray.arraySize = anchorZones.Length;
+            for (int i = 0; i < anchorZones.Length; i++)
+                zoneArray.GetArrayElementAtIndex(i).objectReferenceValue = anchorZones[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             BuildSalaGrimoireBoard(parent, roomCenter, mesa, grimoire, materials);
@@ -441,11 +441,13 @@ namespace Fulliron.Alchemy.Editor
             CreateHoverLabel(platformRoot.transform, "HoverLabel", "FORNO",
                 new Vector3(0f, 0.16f, 0f), 0.025f, 24f, new Vector2(12f, 4f), materials.Hover);
 
-            var socketPosition = platformPosition + Vector3.up * 0.02f;
-            var socketParent = new GameObject("Mecanica_CalcinationSocket");
-            socketParent.transform.SetParent(parent, true);
-            socketParent.transform.SetPositionAndRotation(socketPosition, station.transform.rotation);
-            var socket = CreateElementSocket(socketParent.transform, "CalcinationSocket", AlchemicalElement.None, Vector3.zero);
+            var zoneObject = new GameObject("Mecanica_CalcinationZone");
+            zoneObject.transform.SetParent(platformRoot.transform, false);
+            zoneObject.transform.localPosition = new Vector3(0f, 0.18f, 0f);
+            var zoneCollider = zoneObject.AddComponent<BoxCollider>();
+            zoneCollider.size = new Vector3(0.55f, 0.30f, 0.45f);
+            zoneCollider.isTrigger = true;
+            var itemZone = zoneObject.AddComponent<PhysicalItemZone>();
 
             var blower = FindChildRecursive(station.transform, "Soprador");
             var blowerBounds = blower != null ? GetRendererBounds(blower) : bounds;
@@ -461,6 +463,8 @@ namespace Fulliron.Alchemy.Editor
             var pumpGrab = pumpRoot.AddComponent<XRGrabInteractable>();
             pumpGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
             pumpGrab.throwOnDetach = false;
+            pumpGrab.trackPosition = false;
+            pumpGrab.trackRotation = false;
             CreateCylinder(pumpRoot.transform, "Grip", new Vector3(0f, 0.05f, 0f), 0.025f, 0.16f, materials.Brass, false);
             CreateBox(pumpRoot.transform, "HandleBar", new Vector3(0f, 0.13f, 0f),
                 new Vector3(0.05f, 0.05f, 0.30f), materials.Brass, false);
@@ -469,7 +473,9 @@ namespace Fulliron.Alchemy.Editor
             var pump = pumpRoot.AddComponent<PumpHandle>();
             var pumpSerialized = new SerializedObject(pump);
             pumpSerialized.FindProperty("localAxis").vector3Value = Vector3.down;
+            pumpSerialized.FindProperty("travel").floatValue = 0.12f;
             pumpSerialized.FindProperty("triggerDistance").floatValue = 0.08f;
+            pumpSerialized.FindProperty("returnSpeed").floatValue = 0.35f;
             pumpSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var artSeal = FindChildRecursive(station.transform, "Botao_Calcinatio");
@@ -501,8 +507,9 @@ namespace Fulliron.Alchemy.Editor
                 Quaternion.LookRotation(front), 0.02f, 24f, new Vector2(20f, 4f),
                 new Color(1f, 0.92f, 0.65f));
 
-            var gaugePosition = new Vector3(station.transform.position.x + 0.2f,
-                station.transform.position.y + 0.53f, station.transform.position.z - 0.2f);
+            var tangent = Vector3.Cross(Vector3.up, front);
+            var gaugePosition = fireCenter + front * 0.03f
+                + tangent * 0.36f + Vector3.up * 0.30f;
             var gauge = CreateGauge(parent, gaugePosition, materials);
             gauge.transform.rotation = Quaternion.LookRotation(front, Vector3.up);
 
@@ -514,7 +521,8 @@ namespace Fulliron.Alchemy.Editor
             var calcination = mechanics.AddComponent<CalcinationStation>();
             var serialized = new SerializedObject(calcination);
             serialized.FindProperty("database").objectReferenceValue = data.Database;
-            serialized.FindProperty("itemSocket").objectReferenceValue = socket;
+            serialized.FindProperty("itemSocket").objectReferenceValue = null;
+            serialized.FindProperty("itemZone").objectReferenceValue = itemZone;
             serialized.FindProperty("pumpHandle").objectReferenceValue = pump;
             serialized.FindProperty("sealButton").objectReferenceValue = sealButton;
             serialized.FindProperty("heatGauge").objectReferenceValue = gauge;
@@ -630,11 +638,15 @@ namespace Fulliron.Alchemy.Editor
             var front = Horizontal(roomCenter - station.transform.position);
             var water = FindChildRecursive(station.transform, "Dissolutio_Agua");
             var waterBounds = water != null ? GetRendererBounds(water) : bounds;
-            var socketPosition = new Vector3(waterBounds.center.x, waterBounds.max.y + 0.06f, waterBounds.center.z);
-            var socketParent = new GameObject("Mecanica_DissolutionSocket");
-            socketParent.transform.SetParent(parent, true);
-            socketParent.transform.SetPositionAndRotation(socketPosition, station.transform.rotation);
-            var socket = CreateElementSocket(socketParent.transform, "DissolutionSocket", AlchemicalElement.None, Vector3.zero);
+            var platformCenter = new Vector3(
+                waterBounds.center.x,
+                waterBounds.min.y + 0.03f,
+                waterBounds.center.z) + front * 0.42f;
+            var platformSize = new Vector3(0.42f, 0.06f, 0.42f);
+            var platform = CreateLoadingPlatform(parent, "Mecanica_DissolutionPlatform",
+                platformCenter, Quaternion.identity, platformSize, "DISSOLUTIO", materials);
+            var itemZone = CreatePhysicalZone(platform.transform, "Mecanica_DissolutionZone",
+                new Vector3(0.38f, 0.32f, 0.38f));
 
             var manivela = FindChildRecursive(station.transform, "Manivela");
             var manivelaBounds = manivela != null ? GetRendererBounds(manivela) : bounds;
@@ -657,7 +669,7 @@ namespace Fulliron.Alchemy.Editor
             var crank = handleRoot.AddComponent<CrankWheel>();
             var crankSerialized = new SerializedObject(crank);
             crankSerialized.FindProperty("center").objectReferenceValue = pivot.transform;
-            var crankAxis = pivot.transform.InverseTransformDirection(SmallestWorldAxis(manivelaBounds.size));
+            var crankAxis = pivot.transform.InverseTransformDirection(-front);
             crankSerialized.FindProperty("localAxis").vector3Value = crankAxis;
             crankSerialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -682,7 +694,8 @@ namespace Fulliron.Alchemy.Editor
             var dissolution = mechanics.AddComponent<DissolutionStation>();
             var serialized = new SerializedObject(dissolution);
             serialized.FindProperty("database").objectReferenceValue = data.Database;
-            serialized.FindProperty("itemSocket").objectReferenceValue = socket;
+            serialized.FindProperty("itemSocket").objectReferenceValue = null;
+            serialized.FindProperty("itemZone").objectReferenceValue = itemZone;
             serialized.FindProperty("crank").objectReferenceValue = crank;
             serialized.FindProperty("gauge").objectReferenceValue = gauge;
             serialized.FindProperty("statusText").objectReferenceValue = status;
@@ -708,13 +721,40 @@ namespace Fulliron.Alchemy.Editor
             var red = FindChildRecursive(station.transform, "Alavanca_Vermelha");
             var blue = FindChildRecursive(station.transform, "Alavanca_Azul");
             var right = (red != null ? red.transform.right : station.transform.right);
-            var socketPosition = red != null
-                ? red.position - right * 0.54f + Vector3.up * 0.28f
-                : bounds.center + Vector3.up * 0.75f;
-            var socketParent = new GameObject("Mecanica_SublimationSocket");
-            socketParent.transform.SetParent(parent, true);
-            socketParent.transform.SetPositionAndRotation(socketPosition, station.transform.rotation);
-            var socket = CreateElementSocket(socketParent.transform, "SublimationSocket", AlchemicalElement.None, Vector3.zero);
+            var window = FindChildRecursive(station.transform, "Sublimation_Janela");
+            var windowBounds = window != null ? GetRendererBounds(window) : bounds;
+            var platformCenter = new Vector3(
+                windowBounds.center.x,
+                Mathf.Max(0.94f, windowBounds.min.y - 0.09f),
+                windowBounds.center.z) + front * 0.20f;
+            var platformSize = new Vector3(0.36f, 0.06f, 0.30f);
+            var platform = CreateLoadingPlatform(parent, "Mecanica_SublimationPlatform",
+                platformCenter, Quaternion.identity, platformSize, "SUBLIMATIO", materials);
+            var itemZone = CreatePhysicalZone(platform.transform, "Mecanica_SublimationZone",
+                new Vector3(0.34f, 0.30f, 0.28f));
+
+            var structure = FindChildRecursive(station.transform, "Sublimation_Estrutura");
+            var darkMaterial = AssetDatabase.LoadAssetAtPath<Material>(
+                "Assets/FullironAlchemist/Materials/Stations/M_Est_MetalEscuro.mat");
+            if (structure != null && darkMaterial != null)
+            {
+                var structureRenderer = structure.GetComponent<MeshRenderer>();
+                if (structureRenderer != null)
+                {
+                    var structureMaterials = structureRenderer.sharedMaterials;
+                    bool changed = false;
+                    for (int i = 0; i < structureMaterials.Length; i++)
+                    {
+                        if (structureMaterials[i] != null && structureMaterials[i].name.StartsWith("M_Est_Brasa"))
+                        {
+                            structureMaterials[i] = darkMaterial;
+                            changed = true;
+                        }
+                    }
+                    if (changed)
+                        structureRenderer.sharedMaterials = structureMaterials;
+                }
+            }
 
             var heaterToggle = SalaArtFixesIntegration.ConfigureArtLever(red, false);
             var coolingLever = SalaArtFixesIntegration.ConfigureArtLever(blue, false);
@@ -725,11 +765,12 @@ namespace Fulliron.Alchemy.Editor
             crystalSpawn.SetParent(parent, true);
             crystalSpawn.position = crystalPosition;
 
-            var vapor = CreateSphere(parent, "Mecanica_Vapor", socketPosition + Vector3.up * 0.25f, 0.35f, materials.Glass, false);
+            var vaporPosition = platformCenter + Vector3.up * 0.20f;
+            var vapor = CreateSphere(parent, "Mecanica_Vapor", vaporPosition + Vector3.up * 0.25f, 0.35f, materials.Glass, false);
             var vaporRenderer = vapor.GetComponent<MeshRenderer>();
             var vaporLightObject = new GameObject("Mecanica_VaporLight");
             vaporLightObject.transform.SetParent(parent, true);
-            vaporLightObject.transform.position = socketPosition + Vector3.up * 0.35f;
+            vaporLightObject.transform.position = vaporPosition + Vector3.up * 0.35f;
             var vaporLight = vaporLightObject.AddComponent<Light>();
             vaporLight.type = LightType.Point;
             vaporLight.range = 3f;
@@ -749,7 +790,8 @@ namespace Fulliron.Alchemy.Editor
             var sublimation = mechanics.AddComponent<SublimationStation>();
             var serialized = new SerializedObject(sublimation);
             serialized.FindProperty("database").objectReferenceValue = data.Database;
-            serialized.FindProperty("itemSocket").objectReferenceValue = socket;
+            serialized.FindProperty("itemSocket").objectReferenceValue = null;
+            serialized.FindProperty("itemZone").objectReferenceValue = itemZone;
             serialized.FindProperty("heaterToggle").objectReferenceValue = heaterToggle;
             serialized.FindProperty("coolingLever").objectReferenceValue = coolingLever;
             serialized.FindProperty("statusText").objectReferenceValue = status;
@@ -779,11 +821,10 @@ namespace Fulliron.Alchemy.Editor
             var balde = FindSceneObject("Balde");
             if (balde != null)
             {
-                var baldeBounds = GetRendererBounds(balde);
                 ConfigureArtBucket(balde);
                 var source = FindChildRecursive(hazards, "WaterSource");
                 if (source != null)
-                    source.position = baldeBounds.center + Vector3.up * 0.5f + front * 1.6f;
+                    Object.DestroyImmediate(source.gameObject);
                 var bucket = FindChildRecursive(hazards, "WaterBucket");
                 if (bucket != null)
                     Object.DestroyImmediate(bucket.gameObject);
@@ -792,16 +833,10 @@ namespace Fulliron.Alchemy.Editor
             var papiros = FindSceneObject("PapirosCorrecao");
             if (papiros != null)
             {
-                var papirosBounds = GetRendererBounds(papiros);
                 var papel = FindChildRecursive(hazards, "CorrectionPapyrus");
                 if (papel != null)
-                {
-                    papel.position = new Vector3(
-                        papirosBounds.center.x,
-                        papirosBounds.max.y + 0.02f,
-                        papirosBounds.center.z);
-                    papel.rotation = Quaternion.Euler(0f, papiros.transform.eulerAngles.y, 0f);
-                }
+                    Object.DestroyImmediate(papel.gameObject);
+                ConfigureCorrectionPapyrus(papiros);
             }
 
             var caseProp = FindSceneObject("CasePistolaVarinha");
@@ -901,40 +936,299 @@ namespace Fulliron.Alchemy.Editor
 
         static void ConfigureArtBucket(GameObject balde)
         {
-            if (balde.GetComponent<WaterBucket>() == null)
-                balde.AddComponent<WaterBucket>();
+            var rootCollider = balde.GetComponent<Collider>();
+            if (rootCollider != null)
+                Object.DestroyImmediate(rootCollider);
 
-            if (balde.GetComponent<Rigidbody>() == null)
+            var oldBucket = balde.GetComponent<WaterBucket>();
+            if (oldBucket != null)
+                Object.DestroyImmediate(oldBucket);
+            var oldBody = balde.GetComponent<Rigidbody>();
+            if (oldBody != null)
+                Object.DestroyImmediate(oldBody);
+            var oldGrab = balde.GetComponent<XRGrabInteractable>();
+            if (oldGrab != null)
+                Object.DestroyImmediate(oldGrab);
+
+            var grab = FindChildRecursive(balde.transform, "Balde_Grab");
+            if (grab == null)
             {
-                var body = balde.AddComponent<Rigidbody>();
-                body.mass = 1f;
-                body.useGravity = true;
+                Debug.LogError("[Fulliron] Balde_Grab ausente. Reexporte o FBX do balde antes de integrar.");
+                return;
             }
 
-            if (balde.GetComponent<XRGrabInteractable>() == null)
-                balde.AddComponent<XRGrabInteractable>();
+            var water = FindChildRecursive(grab.transform, "Agua_Balde");
+            var surface = FindChildRecursive(grab.transform, "Agua_Balde_Superficie");
+            var bucket = grab.GetComponent<WaterBucket>();
+            if (bucket == null)
+                bucket = grab.gameObject.AddComponent<WaterBucket>();
 
-            var water = FindChildRecursive(balde.transform, "Agua_Balde");
-            var surface = FindChildRecursive(balde.transform, "Agua_Balde_Superficie");
-            var bucket = balde.GetComponent<WaterBucket>();
-            var serialized = new SerializedObject(bucket);
-            serialized.FindProperty("waterVisual").objectReferenceValue = water != null ? water.gameObject : null;
-            serialized.FindProperty("waterSurfaceVisual").objectReferenceValue = surface != null ? surface.gameObject : null;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            var bucketSerialized = new SerializedObject(bucket);
+            bucketSerialized.FindProperty("waterVisual").objectReferenceValue = water != null ? water.gameObject : null;
+            bucketSerialized.FindProperty("waterSurfaceVisual").objectReferenceValue = surface != null ? surface.gameObject : null;
+            bucketSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             if (water != null)
                 water.gameObject.SetActive(false);
             if (surface != null)
                 surface.gameObject.SetActive(false);
+
+            AddLocalBoundsCollider(grab.gameObject);
+
+            var body = grab.GetComponent<Rigidbody>();
+            if (body == null)
+                body = grab.gameObject.AddComponent<Rigidbody>();
+            body.mass = 1f;
+            body.isKinematic = true;
+            body.useGravity = false;
+
+            var interaction = grab.GetComponent<XRGrabInteractable>();
+            if (interaction == null)
+                interaction = grab.gameObject.AddComponent<XRGrabInteractable>();
+            interaction.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            interaction.throwOnDetach = false;
+
+            if (grab.GetComponent<ShelfItem>() == null)
+                grab.gameObject.AddComponent<ShelfItem>();
+
+            var structure = FindChildRecursive(balde.transform, "Balde_Estrutura");
+            if (structure != null)
+            {
+                var filter = structure.GetComponent<MeshFilter>();
+                if (filter != null && filter.sharedMesh != null)
+                {
+                    var meshCollider = structure.GetComponent<MeshCollider>();
+                    if (meshCollider == null)
+                        meshCollider = structure.gameObject.AddComponent<MeshCollider>();
+                    meshCollider.sharedMesh = filter.sharedMesh;
+                    meshCollider.convex = false;
+                }
+            }
+
+            ConfigureBucketButton(balde, bucket);
         }
 
-        static Vector3 SmallestWorldAxis(Vector3 size)
+        static void ConfigureBucketButton(GameObject balde, WaterBucket bucket)
         {
-            if (size.x <= size.y && size.x <= size.z)
-                return Vector3.right;
-            if (size.y <= size.z)
-                return Vector3.up;
-            return Vector3.forward;
+            var button = FindChildRecursive(balde.transform, "Botao_Balde");
+            if (button == null)
+            {
+                Debug.LogWarning("[Fulliron] Botao_Balde não encontrado no modelo do balde.");
+                return;
+            }
+
+            AddLocalBoundsCollider(button.gameObject);
+
+            if (button.GetComponent<XRSimpleInteractable>() == null)
+                button.gameObject.AddComponent<XRSimpleInteractable>();
+
+            var simple = button.GetComponent<SimpleButton>();
+            if (simple == null)
+                simple = button.gameObject.AddComponent<SimpleButton>();
+
+            var center = Vector3.zero;
+            var baldeObject = FindSceneObject("Balde");
+            if (baldeObject != null)
+                center = baldeObject.transform.position;
+            var pushWorld = Horizontal(button.position - center);
+            var localPush = button.transform.InverseTransformDirection(pushWorld);
+
+            var simpleSerialized = new SerializedObject(simple);
+            simpleSerialized.FindProperty("cap").objectReferenceValue = button.transform;
+            simpleSerialized.FindProperty("pressDirection").vector3Value = localPush;
+            simpleSerialized.FindProperty("pressDepth").floatValue = 0.02f / 100f;
+            simpleSerialized.FindProperty("pressDuration").floatValue = 0.08f;
+            simpleSerialized.FindProperty("returnDuration").floatValue = 0.15f;
+            simpleSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var dispenser = button.GetComponent<WaterDispenser>();
+            if (dispenser == null)
+                dispenser = button.gameObject.AddComponent<WaterDispenser>();
+
+            var spout = FindChildRecursive(balde.transform, "Mecanica_BaldeSpout");
+            if (spout == null)
+            {
+                var spoutObject = new GameObject("Mecanica_BaldeSpout");
+                spout = spoutObject.transform;
+                spout.SetParent(balde.transform, true);
+            }
+
+            var front = Horizontal(-balde.transform.position);
+            spout.position = button.position + front * 0.335f + Vector3.down * 0.57f;
+
+            var dispenserSerialized = new SerializedObject(dispenser);
+            dispenserSerialized.FindProperty("bucket").objectReferenceValue = bucket;
+            dispenserSerialized.FindProperty("spout").objectReferenceValue = spout;
+            dispenserSerialized.FindProperty("fillRadius").floatValue = 0.85f;
+            dispenserSerialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void ConfigureCorrectionPapyrus(GameObject papiros)
+        {
+            var rootCollider = papiros.GetComponent<Collider>();
+            if (rootCollider != null)
+                Object.DestroyImmediate(rootCollider);
+
+            var paper = FindChildRecursive(papiros.transform, "Papiro_Superior");
+            if (paper == null)
+                paper = FindChildRecursive(papiros.transform, "Papiro_7");
+            if (paper == null)
+            {
+                Debug.LogError("[Fulliron] Papiro_Superior não encontrado no modelo dos papiros.");
+                return;
+            }
+
+            AddLocalBoundsCollider(paper.gameObject);
+
+            var body = paper.GetComponent<Rigidbody>();
+            if (body == null)
+                body = paper.gameObject.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+
+            var interaction = paper.GetComponent<XRGrabInteractable>();
+            if (interaction == null)
+                interaction = paper.gameObject.AddComponent<XRGrabInteractable>();
+            interaction.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            interaction.throwOnDetach = false;
+
+            if (paper.GetComponent<ShelfItem>() == null)
+                paper.gameObject.AddComponent<ShelfItem>();
+
+            var papyrus = paper.GetComponent<CorrectionPapyrus>();
+            if (papyrus == null)
+                papyrus = paper.gameObject.AddComponent<CorrectionPapyrus>();
+
+            var papyrusSerialized = new SerializedObject(papyrus);
+            papyrusSerialized.FindProperty("drawDistance").floatValue = 0.35f;
+            papyrusSerialized.FindProperty("hideAfterUse").boolValue = true;
+            papyrusSerialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void AddLocalBoundsCollider(GameObject target)
+        {
+            if (target == null)
+                return;
+
+            var box = target.GetComponent<BoxCollider>();
+            if (box == null)
+                box = target.AddComponent<BoxCollider>();
+
+            var local = GetLocalBounds(target, target.transform);
+            box.center = local.center;
+            box.size = local.size;
+        }
+
+        static Bounds GetLocalBounds(GameObject root, Transform space)
+        {
+            bool has = false;
+            var bounds = new Bounds();
+            var toLocal = space.worldToLocalMatrix;
+            foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh = filter.sharedMesh;
+                if (mesh == null)
+                    continue;
+
+                var meshBounds = mesh.bounds;
+                var matrix = toLocal * filter.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = new Vector3(
+                        (i & 1) == 0 ? meshBounds.min.x : meshBounds.max.x,
+                        (i & 2) == 0 ? meshBounds.min.y : meshBounds.max.y,
+                        (i & 4) == 0 ? meshBounds.min.z : meshBounds.max.z);
+                    var point = matrix.MultiplyPoint3x4(corner);
+                    if (!has)
+                    {
+                        bounds = new Bounds(point, Vector3.zero);
+                        has = true;
+                    }
+                    else
+                    {
+                        bounds.Encapsulate(point);
+                    }
+                }
+            }
+
+            return bounds;
+        }
+
+        static PhysicalItemZone CreatePhysicalZone(Transform platform, string name, Vector3 size)
+        {
+            var zoneObject = new GameObject(name);
+            zoneObject.transform.SetParent(platform, false);
+            zoneObject.transform.localPosition = new Vector3(0f, 0.18f, 0f);
+            zoneObject.transform.localRotation = Quaternion.identity;
+            var collider = zoneObject.AddComponent<BoxCollider>();
+            collider.size = size;
+            collider.isTrigger = true;
+            return zoneObject.AddComponent<PhysicalItemZone>();
+        }
+
+        static PhysicalItemZone CreateElementAnchorZone(
+            Transform parent,
+            string name,
+            Vector3 position,
+            Quaternion rotation,
+            AlchemicalElement element,
+            PrototypeMaterials materials)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, true);
+            root.transform.SetPositionAndRotation(position, rotation);
+
+            CreateBox(root.transform, "Base", Vector3.zero,
+                new Vector3(0.20f, 0.02f, 0.20f), materials.Metal, true);
+            CreateBox(root.transform, "Rim_Frente", new Vector3(0f, 0.025f, 0.09f),
+                new Vector3(0.20f, 0.035f, 0.02f), materials.Brass, true);
+            CreateBox(root.transform, "Rim_Tras", new Vector3(0f, 0.025f, -0.09f),
+                new Vector3(0.20f, 0.035f, 0.02f), materials.Brass, true);
+            CreateBox(root.transform, "Rim_Direita", new Vector3(0.09f, 0.025f, 0f),
+                new Vector3(0.02f, 0.035f, 0.20f), materials.Brass, true);
+            CreateBox(root.transform, "Rim_Esquerda", new Vector3(-0.09f, 0.025f, 0f),
+                new Vector3(0.02f, 0.035f, 0.20f), materials.Brass, true);
+
+            root.AddComponent<XRSimpleInteractable>();
+            CreateHoverLabel(root.transform, "HoverLabel", element.ToString(),
+                new Vector3(0f, 0.18f, 0f), 0.022f, 22f, new Vector2(12f, 4f), materials.Hover);
+
+            var zoneObject = new GameObject("Zona");
+            zoneObject.transform.SetParent(root.transform, false);
+            zoneObject.transform.localPosition = new Vector3(0f, 0.09f, 0f);
+            zoneObject.transform.localRotation = Quaternion.identity;
+            var zoneCollider = zoneObject.AddComponent<BoxCollider>();
+            zoneCollider.size = new Vector3(0.20f, 0.16f, 0.20f);
+            zoneCollider.isTrigger = true;
+
+            var zone = zoneObject.AddComponent<PhysicalItemZone>();
+            var serialized = new SerializedObject(zone);
+            serialized.FindProperty("element").enumValueIndex = (int)element;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return zone;
+        }
+
+        static GameObject CreateLoadingPlatform(
+            Transform parent,
+            string name,
+            Vector3 center,
+            Quaternion rotation,
+            Vector3 size,
+            string label,
+            PrototypeMaterials materials)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, true);
+            root.transform.SetPositionAndRotation(center, rotation);
+            CreateBox(root.transform, "Plataforma", Vector3.zero, size, materials.Stone, true);
+            CreateBox(root.transform, "Borda_Frente",
+                new Vector3(0f, size.y * 0.5f + 0.012f, size.z * 0.5f - 0.02f),
+                new Vector3(size.x, 0.024f, 0.04f), materials.Brass, false);
+            root.AddComponent<XRSimpleInteractable>();
+            CreateHoverLabel(root.transform, "HoverLabel", label,
+                new Vector3(0f, size.y * 0.5f + 0.16f, 0f),
+                0.025f, 24f, new Vector2(16f, 4f), materials.Hover);
+            return root;
         }
     }
 }

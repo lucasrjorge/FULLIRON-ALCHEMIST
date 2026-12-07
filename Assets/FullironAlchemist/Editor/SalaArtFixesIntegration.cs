@@ -75,6 +75,11 @@ namespace Fulliron.Alchemy.Editor
             if (lever == null)
                 return null;
 
+            var restRotation = lever.localRotation;
+            var source = PrefabUtility.GetCorrespondingObjectFromSource(lever.gameObject);
+            if (source != null)
+                restRotation = source.transform.localRotation;
+
             AddCollider(lever.gameObject);
             var grab = lever.GetComponent<XRGrabInteractable>();
             if (grab == null)
@@ -97,11 +102,13 @@ namespace Fulliron.Alchemy.Editor
                 stationLever = lever.gameObject.AddComponent<StationLever>();
 
             var serialized = new SerializedObject(stationLever);
-            serialized.FindProperty("localAxis").vector3Value = Vector3.right;
+            serialized.FindProperty("localAxis").vector3Value = Vector3.left;
             serialized.FindProperty("handleRestDirection").vector3Value = Vector3.forward;
-            serialized.FindProperty("minAngle").floatValue = -30f;
+            serialized.FindProperty("useRestLocalRotation").boolValue = true;
+            serialized.FindProperty("restLocalRotation").quaternionValue = restRotation;
+            serialized.FindProperty("minAngle").floatValue = 0f;
             serialized.FindProperty("maxAngle").floatValue = 30f;
-            serialized.FindProperty("onAngle").floatValue = 12f;
+            serialized.FindProperty("onAngle").floatValue = 10f;
             serialized.FindProperty("startOn").boolValue = startsOn;
             serialized.FindProperty("returnSpeed").floatValue = 150f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -152,6 +159,9 @@ namespace Fulliron.Alchemy.Editor
                 pistolGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
                 pistolGrab.throwOnDetach = false;
 
+                if (pistol.GetComponent<ShelfItem>() == null)
+                    pistol.gameObject.AddComponent<ShelfItem>();
+
                 var wand = pistol.GetComponent<WandWeapon>();
                 if (wand == null)
                     wand = pistol.gameObject.AddComponent<WandWeapon>();
@@ -179,6 +189,8 @@ namespace Fulliron.Alchemy.Editor
                 serialized.FindProperty("contents").objectReferenceValue = pistol != null ? pistol : null;
                 serialized.FindProperty("requiredImpact").floatValue = 0.4f;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                ConfigureStrikeZone(caseArt, glass, breakable);
             }
 
             if (hammer != null)
@@ -188,6 +200,7 @@ namespace Fulliron.Alchemy.Editor
                 if (body == null)
                     body = hammer.gameObject.AddComponent<Rigidbody>();
                 body.mass = 0.6f;
+                body.isKinematic = true;
                 body.useGravity = false;
 
                 var grab = hammer.GetComponent<XRGrabInteractable>();
@@ -196,9 +209,71 @@ namespace Fulliron.Alchemy.Editor
                 grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
                 grab.throwOnDetach = false;
 
+                var impact = hammer.GetComponent<SphereCollider>();
+                if (impact == null)
+                    impact = hammer.gameObject.AddComponent<SphereCollider>();
+                impact.isTrigger = true;
+                var hammerMesh = hammer.GetComponent<MeshFilter>();
+                if (hammerMesh != null && hammerMesh.sharedMesh != null)
+                {
+                    impact.center = hammerMesh.sharedMesh.bounds.center;
+                    var extents = hammerMesh.sharedMesh.bounds.extents;
+                    impact.radius = Mathf.Max(extents.x, extents.y, extents.z) * 0.85f;
+                }
+                else
+                {
+                    impact.radius = 0.0016f;
+                }
+
+                if (hammer.GetComponent<ShelfItem>() == null)
+                    hammer.gameObject.AddComponent<ShelfItem>();
                 if (hammer.GetComponent<EmergencyHammer>() == null)
                     hammer.gameObject.AddComponent<EmergencyHammer>();
             }
+        }
+
+        static void ConfigureStrikeZone(GameObject caseArt, Transform glass, BreakableGlassCase breakable)
+        {
+            var zoneTransform = FindChild(caseArt.transform, "Case_StrikeZone");
+            GameObject zone;
+            if (zoneTransform == null)
+            {
+                zone = new GameObject("Case_StrikeZone");
+                zone.transform.SetParent(caseArt.transform, true);
+            }
+            else
+            {
+                zone = zoneTransform.gameObject;
+            }
+
+            var structure = FindChild(caseArt.transform, "Case_Estrutura");
+            var caseBounds = structure != null
+                ? GetRendererBounds(structure.gameObject)
+                : GetRendererBounds(caseArt);
+            var glassBounds = GetRendererBounds(glass.gameObject);
+            var front = glassBounds.center - caseBounds.center;
+            front.y = 0f;
+            if (front.sqrMagnitude < 0.0001f)
+                front = caseArt.transform.forward;
+            front.Normalize();
+
+            zone.transform.SetPositionAndRotation(
+                glassBounds.center + front * 0.14f,
+                Quaternion.LookRotation(front, Vector3.up));
+
+            var collider = zone.GetComponent<BoxCollider>();
+            if (collider == null)
+                collider = zone.AddComponent<BoxCollider>();
+            collider.isTrigger = true;
+            collider.center = Vector3.zero;
+            collider.size = new Vector3(0.86f, 0.62f, 0.46f);
+
+            var strikeZone = zone.GetComponent<BreakableGlassStrikeZone>();
+            if (strikeZone == null)
+                strikeZone = zone.AddComponent<BreakableGlassStrikeZone>();
+            var serialized = new SerializedObject(strikeZone);
+            serialized.FindProperty("breakable").objectReferenceValue = breakable;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static Transform EnsureMuzzle(Transform pistol)

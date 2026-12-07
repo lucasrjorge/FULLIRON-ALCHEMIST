@@ -43,8 +43,8 @@ Para uma cena já montada, o menu **Fulliron > Prototype > Corrigir Arte e Inter
 
 ## Calcination
 
-1. O componente é colocado na **plataforma do forno**, que fica saliente na boca com uma borda de latão. O socket fica no centro dessa plataforma.
-2. O `Soprador` tem um **puxador em T no topo**; o jogador empurra para baixo. O fole desce proporcionalmente ao deslocamento (`PumpHandle.Compression01`).
+1. O componente é colocado ou dropado fisicamente na **plataforma do forno**, que fica saliente na boca com uma borda de latão. Não há encaixe exato: uma zona de trigger detecta qualquer componente apoiado sobre a plataforma.
+2. O `Soprador` tem um **puxador em T no topo**, preso a um eixo vertical. O jogador empurra para baixo, solta e espera o puxador voltar ao repouso para bombear de novo; ele não pode ser carregado para fora da bancada. O fole desce proporcionalmente ao deslocamento (`PumpHandle.Compression01`).
 3. O brilho laranja do forno **só existe quando há calor ou bombeamento**: a superfície de fogo fica invisível em repouso e ganha opacidade/emissão com o calor; a luz do forno e as brasas sobem junto. Partículas de brasa saem da boca.
 4. O botão de selar afunda e volta.
 5. Ao aplicar o resultado, o componente troca com um estouro de partículas.

@@ -126,7 +126,7 @@ namespace Fulliron.Alchemy
             bool loaded = item != null;
 
             if (manivela != null)
-                RotateLocal(manivela, Angle(manivelaRest, -station.NetCrankDegrees, Vector3.right), 720f);
+                RotateLocal(manivela, Angle(manivelaRest, -station.NetCrankDegrees, Vector3.forward), 720f);
 
             if (water != null)
             {
@@ -255,7 +255,7 @@ namespace Fulliron.Alchemy
         void ApplyPreview(bool loaded, float progress)
         {
             if (manivela != null)
-                manivela.localRotation = Angle(manivelaRest, -360f * progress, Vector3.right);
+                manivela.localRotation = Angle(manivelaRest, -360f * progress, Vector3.forward);
             if (water != null)
                 water.localScale = new Vector3(waterRestScale.x, waterRestScale.y,
                     waterRestScale.z * (loaded ? Mathf.Lerp(1f, 0.1f, progress) : 1f));

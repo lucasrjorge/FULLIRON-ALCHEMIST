@@ -30,11 +30,11 @@ Os FBX finais ficam em `Assets/FullironAlchemist/Art/Stations/Models/` e foram g
 | --- | ---: | --- | --- |
 | `Estante` | 3.280 | 2,4 × 0,46 × 1,7 m | 5 fileiras, 3 encaixes por fileira, botão por fileira, medalhão circular dourado |
 | `MesaDoSimbolo` | 408 | 3,5 × 1,15 × 1,06 m | Tampo inclinado a 19,4°, pernas, pergaminho, 4 medalhões, prateleiras laterais, grimório e bandeja |
-| `CalcinationStation` | 1.184 | 3,2 × 1,2 × 1,8 m | Forno de pedra com porta, tubo de vidro, soprador, botão e saída de resíduo com prato da Terra |
+| `CalcinationStation` | 884 | 2,6 × 0,9 × 1,46 m | Forno de pedra com porta, chaminé, bancada, tubo de vidro, soprador vertical, botão e prato da Terra |
 | `DissolutioStation` | 2.020 | 3,0 × 1,3 × 1,9 m | Tubo de vidro com água e 3 grades, manivela, câmara, botão e saída de resíduo |
-| `SublimationTable` | 1.308 | 2,8 × 1,2 × 1,9 m | Câmara circular com janela e tampo, tubo, câmara quadrada com portas, alavancas vermelha/azul e funil |
+| `SublimationTable` | 912 | 2,2 × 0,9 × 1,54 m | Câmara circular com janela e tampo, tubo, câmara quadrada com portas, alavancas vermelha/azul e bandeja de carga |
 
-Total: **8.200 triângulos** (a Mesa do Símbolo foi reconstruída com tampo inclinado e ficou com 408).
+Total: **7.416 triângulos** (Estante 3.280 + Mesa do Símbolo 408 + Calcinatio 884 + Dissolutio 1.932 + Sublimatio 912).
 
 A cesta com os gizes soma **436 triângulos** (limite pedido: 1.000).
 
@@ -89,7 +89,8 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 - A camada de animação está descrita em [`ANIMATIONS.md`](ANIMATIONS.md).
 - A cena `SalaDeAlquimia.unity` é a **cena principal**; a `Laboratorium.unity` fica como versão legada com a sala hexagonal e o protótipo antigo.
 - O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (sockets, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.
-- Na Calcinatio, o socket fica na **plataforma saliente do forno** com borda de latão; o soprador recebe um **puxador em T** no topo; o medidor de calor fica **na mesa**; o brilho do fogo só aparece com calor/bombeamento.
+- Na Calcinatio, a **plataforma saliente do forno** com borda de latão é uma área física de apoio: o componente é colocado/dropado nela e detectado por uma zona de trigger, sem encaixe exato. O soprador recebe um **puxador em T** no topo, limitado a um curso vertical com retorno automático; o medidor de calor fica **na mesa**; o brilho do fogo só aparece com calor/bombeamento.
+- As quatro âncoras da Mesa do Símbolo agora são **pads físicos com borda** e zona de trigger (Aqua, Ignis, Terra, Aer). O componente é apoiado/dropado no pad e detectado; não há `XRSocketInteractor` na cena principal.
 - O balde de arte vira o balde funcional (recebe `Rigidbody`, `XRGrabInteractable` e `WaterBucket`); o papiro funcional fica sobre a pilha de papiros; a vitrine funcional com a varinha quebrável substitui a vitrine decorativa, que fica desativada no mesmo ponto da parede.
 
 
@@ -102,3 +103,25 @@ A Mesa do Símbolo foi reconstruída em `Blender/build_symbol_table.py`:
 - Bandeja e pote de giz são posicionados por empties `Anchor_Bandeja` e `Anchor_PoteDeGiz` exportados no FBX.
 - A superfície de desenho, as âncoras, o estilete e os botões acompanham a inclinação (`SymbolSurfaceTilt` em `SalaMechanicsIntegration.cs`).
 - A mesa não tem mais as duas travessas compridas que deixavam a estrutura pesada; ficou uma travessa central.
+
+
+## Redesenho de Calcinatio e Sublimatio
+
+As duas bancadas foram refeitas em `Blender/build_stations_redesign.py`, que reconstrói só esses dois roots, salva `Stations.blend` e exporta os FBX.
+
+**CalcinationStation**
+
+- Forno de pedra à esquerda, com base, corpo, cúpula octogonal, chaminé e capuz; porta com dobradiça (`Pivot_Porta_Forno`) e chama (`M_Est_Fogo`).
+- Bancada de madeira encostada no forno, com quatro pernas e travessa central.
+- Tubo de vidro vertical ligado ao forno por tubulação metálica; portinhola e tampo separados.
+- `Soprador` virou um fole baixo com puxador vertical preso à bancada (o `PumpHandle` procedural fica logo acima).
+- Botão de selar e prato da Terra na ponta direita; plataforma de pedra em frente à porta para apoiar o componente.
+
+**SublimationTable**
+
+- Bancada única de 2,2 m; nada mais flutua nem fica em alturas diferentes.
+- Câmara circular com janela, tampo articulado (`Pivot_Tampa_Sublimatio`) e tubo de vidro ligado ao gabinete.
+- Gabinete de vidro com porta frontal (`Pivot_Porta_Sublimatio`) e porta lateral (`Pivot_Porta_Direita_Sublimatio`), cristais em `Cristais_Base`.
+- Alavancas vermelha e azul com base na bancada; a plataforma de carga fica apoiada no tampo.
+
+O integrador das mecânicas deixou de deslocar as alavancas para baixo a cada execução e passou a medir a altura da plataforma a partir do tampo.

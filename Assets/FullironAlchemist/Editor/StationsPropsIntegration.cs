@@ -104,16 +104,16 @@ namespace Fulliron.EditorTools
             var root = new GameObject("EstacoesProps");
             var stations = new Dictionary<string, GameObject>();
 
-            stations["Mesa"] = PlaceModel("MesaDoSimbolo", StationsFolder, "FE", 0f, "MesaDoSimbolo", root.transform, room);
-            stations["ShelfFG"] = PlaceModel("Estante", StationsFolder, "FG", 0f, "Estante_FG", root.transform, room);
-            stations["ShelfED"] = PlaceModel("Estante", StationsFolder, "ED", 0f, "Estante_ED", root.transform, room);
-            stations["Calcination"] = PlaceModel("CalcinationStation", StationsFolder, "GH", 0f, "CalcinationStation", root.transform, room);
-            stations["Dissolution"] = PlaceModel("DissolutioStation", StationsFolder, "DC", 0f, "DissolutioStation", root.transform, room);
-            stations["Sublimation"] = PlaceModel("SublimationTable", StationsFolder, "AB", 0f, "SublimationTable", root.transform, room);
+            stations["Mesa"] = PlaceModel("MesaDoSimbolo", StationsFolder, "FE", 0f, "MesaDoSimbolo", root.transform, room, true);
+            stations["ShelfFG"] = PlaceModel("Estante", StationsFolder, "FG", 0f, "Estante_FG", root.transform, room, true);
+            stations["ShelfED"] = PlaceModel("Estante", StationsFolder, "ED", 0f, "Estante_ED", root.transform, room, true);
+            stations["Calcination"] = PlaceModel("CalcinationStation", StationsFolder, "GH", 0f, "CalcinationStation", root.transform, room, true);
+            stations["Dissolution"] = PlaceModel("DissolutioStation", StationsFolder, "DC", 0f, "DissolutioStation", root.transform, room, true);
+            stations["Sublimation"] = PlaceModel("SublimationTable", StationsFolder, "AB", 0f, "SublimationTable", root.transform, room, true);
 
-            PlaceModel("Balde", PropsFolder, "HA", -1.05f, "Balde", root.transform, room);
-            var caseProp = PlaceModel("CasePistolaVarinha", PropsFolder, "HA", 1.10f, "CasePistolaVarinha", root.transform, room);
-            var papiros = PlaceModel("PapirosCorrecao", PropsFolder, "CB", 0f, "PapirosCorrecao", root.transform, room);
+            PlaceModel("Balde", PropsFolder, "HA", -1.05f, "Balde", root.transform, room, false);
+            var caseProp = PlaceModel("CasePistolaVarinha", PropsFolder, "HA", 1.10f, "CasePistolaVarinha", root.transform, room, false);
+            var papiros = PlaceModel("PapirosCorrecao", PropsFolder, "CB", 0f, "PapirosCorrecao", root.transform, room, false);
 
             if (stations["Mesa"] != null)
                 PlaceMesaProps(stations["Mesa"], root.transform);
@@ -134,7 +134,7 @@ namespace Fulliron.EditorTools
         }
 
         static GameObject PlaceModel(string modelName, string folder, string edge, float tangentOffset,
-            string instanceName, Transform parent, GameObject room)
+            string instanceName, Transform parent, GameObject room, bool station)
         {
             string path = $"{folder}/{modelName}.fbx";
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -173,7 +173,11 @@ namespace Fulliron.EditorTools
             if (placedBounds.min.y > 0.01f)
                 instance.transform.position -= Vector3.up * (placedBounds.min.y - 0.005f);
 
-            AddCollider(instance);
+            if (station)
+                AddStationCollider(instance);
+            else
+                AddCollider(instance);
+
             Debug.Log($"[Fulliron] {instanceName}: aresta {edge}, {depth:0.00} m de fundura.");
             return instance;
         }
@@ -436,6 +440,45 @@ namespace Fulliron.EditorTools
                 collider = root.AddComponent<BoxCollider>();
             collider.center = local.center;
             collider.size = local.size;
+        }
+
+        static void AddStationCollider(GameObject root)
+        {
+            var box = root.GetComponent<BoxCollider>();
+            if (box != null)
+                Object.DestroyImmediate(box);
+
+            if (root.name.StartsWith("Estante"))
+                return;
+
+            Transform structure = null;
+            foreach (var child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name.EndsWith("_Estrutura"))
+                {
+                    structure = child;
+                    break;
+                }
+            }
+
+            if (structure == null)
+            {
+                AddCollider(root);
+                return;
+            }
+
+            var filter = structure.GetComponent<MeshFilter>();
+            if (filter == null || filter.sharedMesh == null)
+            {
+                AddCollider(root);
+                return;
+            }
+
+            var meshCollider = structure.GetComponent<MeshCollider>();
+            if (meshCollider == null)
+                meshCollider = structure.gameObject.AddComponent<MeshCollider>();
+            meshCollider.sharedMesh = filter.sharedMesh;
+            meshCollider.convex = false;
         }
 
         static Vector3 FrontOf(GameObject room, string edge)

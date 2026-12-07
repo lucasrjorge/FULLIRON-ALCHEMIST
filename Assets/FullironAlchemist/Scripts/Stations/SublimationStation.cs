@@ -10,6 +10,7 @@ namespace Fulliron.Alchemy
         [Header("Referências")]
         [SerializeField] AlchemyDatabase database;
         [SerializeField] ItemSocket itemSocket;
+        [SerializeField] PhysicalItemZone itemZone;
         [SerializeField] StationLever heaterToggle;
         [SerializeField] StationLever coolingLever;
         [SerializeField] TMP_Text statusText;
@@ -81,7 +82,9 @@ namespace Fulliron.Alchemy
 
         void Update()
         {
-            var item = itemSocket != null ? itemSocket.CurrentItem : null;
+            var item = itemZone != null
+                ? itemZone.CurrentItem
+                : itemSocket != null ? itemSocket.CurrentItem : null;
 
             if (item == null || item.Component == null)
             {
@@ -176,7 +179,9 @@ namespace Fulliron.Alchemy
             exposure = 0f;
             crystallized = false;
 
-            if (itemSocket != null)
+            if (itemZone != null)
+                itemZone.Release();
+            else if (itemSocket != null)
                 itemSocket.Release();
 
             if (item != null)

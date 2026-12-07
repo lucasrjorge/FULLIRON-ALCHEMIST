@@ -53,6 +53,8 @@ Guia de entrada para agentes que vão implementar o FULLIRON ALCHEMIST. Leia est
 - Todo componente é um **objeto físico único** no laboratório. Não criar inventário abstrato, menu de itens ou hotbar.
 - O hover/pega tem alcance de **2,5 m**; o nome aparece só no hover e o item **voa até a mão** ao ser pego à distância.
 - Ao soltar, componentes, resíduos, ferramentas e props voltam a ser **dinâmicos e caem**. Apenas controles fixos de estação (alavancas, manivela e bomba) permanecem cinemáticos.
+- Na Calcinatio, o componente é colocado/dropado **fisicamente na plataforma do forno**; não usar socket de encaixe exato. O soprador é um **puxador vertical preso à bancada**: empurra para baixo, retorna sozinho e não pode ser carregado pelo jogador.
+- Todas as estações e as quatro âncoras do símbolo usam **pads físicos com zona de detecção**, não `XRSocketInteractor`. O componente é apoiado/dropado e detectado por trigger; não há encaixe automático nem posição exata.
 - Ingredientes-base ficam em estantes com **botão de reposição por fileira**. Componentes processados são objetos físicos.
 - Processar errado **transforma** o componente em outro componente permanente. Não existe “consertar” o componente errado.
 - Processos funcionam em **tempo real**. Alguns são ativos; outros continuam sozinhos. Ignorar gera um componente errado. Remover o item ou desligar a fonte pausa/interrompe.

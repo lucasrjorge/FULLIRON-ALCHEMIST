@@ -9,6 +9,7 @@ namespace Fulliron.Alchemy
         [Header("Referências")]
         [SerializeField] AlchemyDatabase database;
         [SerializeField] ItemSocket[] sockets;
+        [SerializeField] PhysicalItemZone[] anchorZones;
         [SerializeField] SimpleButton castButton;
         [SerializeField] GrimoireManager grimoire;
         [SerializeField] AlchemicalItem resultItemPrefab;
@@ -51,6 +52,12 @@ namespace Fulliron.Alchemy
 
         public void ReleaseItems(Transform discardPoint = null)
         {
+            if (anchorZones != null)
+            {
+                for (int i = 0; i < anchorZones.Length; i++)
+                    anchorZones[i]?.Release(discardPoint);
+            }
+
             if (sockets == null)
                 return;
 
@@ -71,7 +78,22 @@ namespace Fulliron.Alchemy
                 return;
 
             var request = new ReactionRequest { symbolId = effectiveSymbol };
-            if (sockets != null)
+            if (anchorZones != null && anchorZones.Length > 0)
+            {
+                for (int i = 0; i < anchorZones.Length; i++)
+                {
+                    var zone = anchorZones[i];
+                    if (zone == null)
+                        continue;
+                    var item = zone.CurrentItem;
+                    if (item == null)
+                        continue;
+
+                    request.placements.Add(new Placement(zone.Element, item));
+                    grimoire?.DiscoverComponent(item.Component);
+                }
+            }
+            else if (sockets != null)
             {
                 for (int i = 0; i < sockets.Length; i++)
                 {

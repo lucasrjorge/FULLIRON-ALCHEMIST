@@ -12,9 +12,11 @@ namespace Fulliron.Alchemy
         [Header("Eixo e curso")]
         [SerializeField] Vector3 localAxis = Vector3.right;
         [SerializeField] Vector3 handleRestDirection = Vector3.forward;
+        [SerializeField] bool useRestLocalRotation;
+        [SerializeField] Quaternion restLocalRotation = Quaternion.identity;
         [SerializeField] float minAngle;
-        [SerializeField, Min(0f)] float maxAngle = 32f;
-        [SerializeField] float onAngle = 14f;
+        [SerializeField, Min(0f)] float maxAngle = 30f;
+        [SerializeField] float onAngle = 10f;
         [SerializeField] float angleSign = 1f;
 
         [Header("Estado")]
@@ -38,7 +40,7 @@ namespace Fulliron.Alchemy
         void Awake()
         {
             grab = GetComponent<XRGrabInteractable>();
-            restRotation = transform.localRotation;
+            restRotation = useRestLocalRotation ? restLocalRotation : transform.localRotation;
             var parentRotation = transform.parent != null ? transform.parent.rotation : Quaternion.identity;
             hingeWorld = parentRotation * (restRotation * localAxis.normalized);
             referenceWorld = parentRotation * (restRotation * handleRestDirection.normalized);

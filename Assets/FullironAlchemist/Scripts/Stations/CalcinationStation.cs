@@ -9,6 +9,7 @@ namespace Fulliron.Alchemy
         [Header("Referências")]
         [SerializeField] AlchemyDatabase database;
         [SerializeField] ItemSocket itemSocket;
+        [SerializeField] PhysicalItemZone itemZone;
         [SerializeField] SimpleButton pumpButton;
         [SerializeField] PumpHandle pumpHandle;
         [SerializeField] SimpleButton sealButton;
@@ -82,7 +83,9 @@ namespace Fulliron.Alchemy
         {
             heat = Mathf.Max(0f, heat - heatDecay * Time.deltaTime);
 
-            var item = itemSocket != null ? itemSocket.CurrentItem : null;
+            var item = itemZone != null
+                ? itemZone.CurrentItem
+                : itemSocket != null ? itemSocket.CurrentItem : null;
             if (item == null)
             {
                 tracked = null;

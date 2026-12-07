@@ -178,10 +178,9 @@ A cena foi auditada em profundidade (hierarquia, bounds e renders). Foram corrig
 - **Mãos** de luva substituindo o modelo dos controles (ver `HANDS.md`).
 - Textos TMP do painel passaram a usar `LiberationSans SDF` (o material da fonte Inter renderiza blocos sólidos nesta máquina) e recebem rotação de 180° em Y, como nas placas dos props.
 
-Pendências visuais encontradas, ainda não alteradas:
+Bancadas redesenhadas:
 
-- `CalcinationStation`: a bancada de madeira atravessa o forno e o pilar central alto parece solto; o conjunto tem peças que não conversam com o resto.
-- `SublimationTable`: câmara, gabinete e bancada ficam em alturas diferentes, com vãos aparentes entre as peças.
-- `Balde`: a plataforma de 1,45 m é bem mais alta que os outros props de chão.
+- `CalcinationStation` e `SublimationTable` foram refeitas em `Blender/build_stations_redesign.py`: forno + bancada com chaminé e tubo ligados, e bancada única com câmara, gabinete e alavancas apoiados. Ver `STATIONS.md`.
+- Resta revisar a altura do `Balde` (plataforma de 1,45 m) em relação aos outros props de chão.
 
 > **Atenção:** `Integrar Mecânicas na Sala de Alquimia` recria o banco em `Data/` (componentes, perfis e reações) a partir do código. Ele pode remover entradas adicionadas depois, como o 4º estágio de Calcinatio (`Vitrificado_<Primário>`). Se isso acontecer, restaure `Assets/FullironAlchemist/Data` do Git e mantenha apenas o símbolo regenerado.
