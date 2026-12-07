@@ -250,8 +250,11 @@ Regras:
 
 ### 5.8 Locomoção e conforto
 
-- Teleporte + movimento contínuo alternáveis; snap turn.
-- 360° de olhar; sentado sem limite; em pé ~40 min.
+- Movimento contínuo suave e linear como padrão; teleporte alternativo.
+- Giro contínuo suave no analógico; snap turn opcional para conforto.
+- 360° de olhar físico com o headset; sentado sem limite; em pé ~40 min.
+- Hover/pega à distância de até 2,5 m; o item voa até a mão e o nome só aparece no hover.
+- Itens, resíduos, ferramentas e props soltos caem; controles fixos de estação permanecem cinemáticos.
 - Ver mãos/controles e o que segura.
 - Efeitos permitidos: vinheta/blur e cor/alucinação; sem inversão de controles.
 

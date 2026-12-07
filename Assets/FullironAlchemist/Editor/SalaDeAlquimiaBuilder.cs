@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.XR.CoreUtils;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -90,7 +91,7 @@ namespace Fulliron.EditorTools
                      {
                          "FULLIRON_PROTOTYPE", "FULLIRON_HEX_ROOM", "HexFloor",
                          "SalaDeAlquimia", "SalaDeAlquimia_Backdrop", "SalaDeAlquimia_Chao",
-                         "SalaDeAlquimia_Colisores", "Luz_Interna_Sala"
+                         "SalaDeAlquimia_Colisores", "Luz_Interna_Sala", "XR Interaction Simulator", "Plane"
                      })
             {
                 var found = GameObject.Find(rootName);
@@ -286,8 +287,16 @@ namespace Fulliron.EditorTools
             var rig = GameObject.Find("XR Origin (XR Rig)");
             if (rig == null)
                 return;
+
             rig.transform.position = new Vector3(0f, 0f, -4.4f);
             rig.transform.rotation = Quaternion.identity;
+
+            var origin = rig.GetComponent<XROrigin>();
+            if (origin != null)
+            {
+                origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Floor;
+                origin.CameraYOffset = 1.36144f;
+            }
         }
 
         static void SetupLighting()

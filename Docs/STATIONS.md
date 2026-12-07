@@ -29,12 +29,12 @@ Os FBX finais ficam em `Assets/FullironAlchemist/Art/Stations/Models/` e foram g
 | Objeto raiz | Triângulos | Dimensões aproximadas | Conteúdo |
 | --- | ---: | --- | --- |
 | `Estante` | 3.280 | 2,4 × 0,46 × 1,7 m | 5 fileiras, 3 encaixes por fileira, botão por fileira, medalhão circular dourado |
-| `MesaDoSimbolo` | 1.736 | 4,9 × 1,0 × 0,92 m | Tampo, pernas, pergaminho, 4 âncoras, cesta com gizes, grimório e bandeja |
+| `MesaDoSimbolo` | 408 | 3,5 × 1,15 × 1,06 m | Tampo inclinado a 19,4°, pernas, pergaminho, 4 medalhões, prateleiras laterais, grimório e bandeja |
 | `CalcinationStation` | 1.184 | 3,2 × 1,2 × 1,8 m | Forno de pedra com porta, tubo de vidro, soprador, botão e saída de resíduo com prato da Terra |
 | `DissolutioStation` | 2.020 | 3,0 × 1,3 × 1,9 m | Tubo de vidro com água e 3 grades, manivela, câmara, botão e saída de resíduo |
 | `SublimationTable` | 1.308 | 2,8 × 1,2 × 1,9 m | Câmara circular com janela e tampo, tubo, câmara quadrada com portas, alavancas vermelha/azul e funil |
 
-Total: **9.528 triângulos**.
+Total: **8.200 triângulos** (a Mesa do Símbolo foi reconstruída com tampo inclinado e ficou com 408).
 
 A cesta com os gizes soma **436 triângulos** (limite pedido: 1.000).
 
@@ -89,4 +89,16 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 - A camada de animação está descrita em [`ANIMATIONS.md`](ANIMATIONS.md).
 - A cena `SalaDeAlquimia.unity` é a **cena principal**; a `Laboratorium.unity` fica como versão legada com a sala hexagonal e o protótipo antigo.
 - O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (sockets, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.
+- Na Calcinatio, o socket fica na **plataforma saliente do forno** com borda de latão; o soprador recebe um **puxador em T** no topo; o medidor de calor fica **na mesa**; o brilho do fogo só aparece com calor/bombeamento.
 - O balde de arte vira o balde funcional (recebe `Rigidbody`, `XRGrabInteractable` e `WaterBucket`); o papiro funcional fica sobre a pilha de papiros; a vitrine funcional com a varinha quebrável substitui a vitrine decorativa, que fica desativada no mesmo ponto da parede.
+
+
+## Mesa do Símbolo inclinada
+
+A Mesa do Símbolo foi reconstruída em `Blender/build_symbol_table.py`:
+
+- Tampo de 2,4 × 1,02 m inclinado a **19,4°** (borda do jogador a 0,70 m, borda da parede a 1,06 m).
+- Duas prateleiras planas a 0,80 m: bandeja à esquerda, grimório e botão à direita.
+- Bandeja e pote de giz são posicionados por empties `Anchor_Bandeja` e `Anchor_PoteDeGiz` exportados no FBX.
+- A superfície de desenho, as âncoras, o estilete e os botões acompanham a inclinação (`SymbolSurfaceTilt` em `SalaMechanicsIntegration.cs`).
+- A mesa não tem mais as duas travessas compridas que deixavam a estrutura pesada; ficou uma travessa central.

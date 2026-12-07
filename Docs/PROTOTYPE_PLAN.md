@@ -34,7 +34,7 @@ O protótipo não precisa de arte final, áudio definitivo, puzzles definitivos,
 **Agente entrega:**
 
 - Checklist de criação da cena `PrototypeLab` a partir de `BasicScene`.
-- Guia de configuração de teleporte, movimento contínuo, snap turn e zona de conjuração.
+- Guia de configuração de movimento contínuo (padrão), teleporte alternativo, giro suave, snap turn opcional e zona de conjuração.
 - `PrototypeLog` e um cubo de teste grab.
 
 **Usuário monta:**
@@ -45,12 +45,12 @@ O protótipo não precisa de arte final, áudio definitivo, puzzles definitivos,
 
 **Teste de aceite:**
 
-- Andar por teleporte e por movimento contínuo; alternar entre eles.
-- Girar com snap turn.
+- Andar por movimento contínuo suave e linear; alternar para teleporte quando quiser.
+- Girar fisicamente com o headset e suavemente com o analógico direito; snap turn permanece como opção.
 - Pegar, soltar e arremessar o cubo.
 - Console sem erros.
 
-**Conceitos:** XR Origin, tracking space, conforto, escala, teleporte, snap turn.
+**Conceitos:** XR Origin, tracking space, conforto, escala, locomoção contínua, teleporte, giro suave.
 
 ### Fase 1 — Núcleo, itens, tags e estantes
 
@@ -252,7 +252,7 @@ O protótipo não precisa de arte final, áudio definitivo, puzzles definitivos,
 
 | Teste | Editor (Simulator) | Quest via Link | Build Android |
 |---|---|---|---|
-| Locomoção e snap turn | Sim | Sim | Sim |
+| Locomoção contínua, giro suave e teleporte | Sim | Sim | Sim |
 | Grab e arremesso | Sim | Sim | Sim |
 | Reposição de estante | Sim | Sim | Sim |
 | Bandeja | Sim | Sim | Sim |

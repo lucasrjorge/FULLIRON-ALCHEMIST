@@ -43,12 +43,14 @@ Para uma cena já montada, o menu **Fulliron > Prototype > Corrigir Arte e Inter
 
 ## Calcination
 
-1. O `Soprador` desce proporcionalmente ao deslocamento do fole (`PumpHandle.Compression01`), com o jogador empurrando o puxador.
-2. A luz do forno e as brasas sobem com o calor; partículas de brasa saem da boca.
-3. O botão de selar afunda e volta.
-4. Ao aplicar o resultado, o componente troca com um estouro de partículas.
-5. A `Porta_Forno` fecha a boca do forno; o tampo e a portinhola do tubo abrem.
-6. O resíduo nasce no início do cano e percorre o cano até o prato da Terra.
+1. O componente é colocado na **plataforma do forno**, que fica saliente na boca com uma borda de latão. O socket fica no centro dessa plataforma.
+2. O `Soprador` tem um **puxador em T no topo**; o jogador empurra para baixo. O fole desce proporcionalmente ao deslocamento (`PumpHandle.Compression01`).
+3. O brilho laranja do forno **só existe quando há calor ou bombeamento**: a superfície de fogo fica invisível em repouso e ganha opacidade/emissão com o calor; a luz do forno e as brasas sobem junto. Partículas de brasa saem da boca.
+4. O botão de selar afunda e volta.
+5. Ao aplicar o resultado, o componente troca com um estouro de partículas.
+6. A `Porta_Forno` fecha a boca do forno; o tampo e a portinhola do tubo abrem.
+7. O resíduo nasce no início do cano e percorre o cano até o prato da Terra.
+8. O medidor de calor fica **apoiado na mesa**, à frente da bancada, e não flutuando acima dela.
 
 ## Dissolutio
 
@@ -88,6 +90,7 @@ Não há extração de gás: o único produto da Sublimatio é o cristal. O bot�
 - O menu de animações já foi executado na `SalaDeAlquimia.unity`.
 - As prévias de pose podem ser acionadas pelos menus de contexto dos componentes (`Preview/...`) para inspecionar as posições sem Play Mode.
 - Testado em Play Mode: Calcinatio transforma o enxofre em cinza, fecha a porta do forno, abre o tubo e gera resíduo; Dissolutio transforma o sal, gira a manivela, esvazia a água, recolhe as grades, extrai o componente e gera resíduo; Sublimatio emite fumaça colorida, dissolve a entrada, cresce os cristais, abre as portas e gera o cristal físico.
+- Calcinatio revisada: plataforma com borda de latão no forno, puxador em T no topo do soprador, fogo invisível em repouso e medidor de calor apoiado na mesa.
 - O resíduo permanece no prato da Terra (o `Rigidbody` fica cinemático ao fim do trajeto).
 - Os itens das estantes usam os modelos novos, ficam cinemáticos até serem pegos e são posicionados nos anéis frontais.
 - A vitrine/pistola/martelo de arte estão ativos; a caixa procedural antiga foi removida.

@@ -26,16 +26,19 @@ A demo web é um recorte de apresentação, não substitui a implementação VR 
 
 1. Abra o projeto no Unity Hub com a versão **6000.3.8f1**.
 2. Aguarde a importação inicial dos pacotes. A pasta `Library` ainda não existe no clone; o primeiro carregamento pode demorar.
-3. Abra `Assets/Scenes/BasicScene.unity` para testar o rig e a base do laboratório.
-4. Teste no Editor com **XR Device Simulator** ou com o Quest conectado via Link.
+3. Abra `Assets/Scenes/SalaDeAlquimia.unity` para testar a sala principal.
+4. Teste no Editor com o **XR Interaction Simulator** (instanciado automaticamente só no Editor) ou com o Quest conectado via Link.
 5. Para build standalone, use o build target **Android** e o perfil **Meta Quest Touch Plus** já habilitado no OpenXR.
 
 A cena `Assets/Scenes/SampleScene.unity` é o tutorial original do template VR. **Não altere essa cena nem os assets de `VRTemplateAssets`** sem necessidade explícita.
 
 ## Controles e conforto
 
-- O jogador pode olhar em 360 graus e também virar com o controle (snap turn), inclusive sentado.
-- Locomoção: teleporte e movimento contínuo, alternáveis; snap turn.
+- O jogador pode olhar em 360 graus fisicamente com o headset e também virar suavemente com o analógico direito, inclusive sentado.
+- Locomoção: movimento contínuo suave e linear com o analógico esquerdo é o padrão; o teleporte continua disponível como alternativa.
+- O snap turn fica desligado por padrão e pode ser reativado como opção de conforto.
+- Hover/pega à distância: até **2,5 m**; o nome aparece só no hover e o item voa até a mão.
+- Ao soltar, itens e props voltam a cair; apenas controles fixos de estação permanecem cinemáticos.
 - O jogador precisa ver as mãos/controles e o que está segurando.
 - Sessão sentada: tempo ilimitado. Em pé: cerca de 40 minutos de conforto.
 - Efeitos no jogador são limitados a vinheta/blur e alteração de cor/alucinação. Não há dano, morte ou respawn.

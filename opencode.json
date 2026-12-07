@@ -12,7 +12,7 @@
       },
       "blender": {
         "type": "local",
-        "command": ["/home/iron/.local/bin/uvx", "mcp-for-blender"],
+        "command": ["/Users/mac04/.local/bin/uvx", "mcp-for-blender"],
         "timeout": {
           "startup": 60000
         }

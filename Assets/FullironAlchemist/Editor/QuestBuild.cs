@@ -44,6 +44,10 @@ namespace Fulliron.EditorTools
                 return false;
             }
 
+            var simulator = UnityEngine.Object.FindAnyObjectByType<UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRInteractionSimulator>();
+            if (simulator != null)
+                Debug.LogWarning("[Fulliron] XR Interaction Simulator ativo na cena aberta. Ele substitui o HMD real na build; remova-o antes de gerar o APK.");
+
             string projectRoot = Path.GetDirectoryName(Application.dataPath);
             string outputDirectory = Path.Combine(projectRoot, OutputDirectory);
             Directory.CreateDirectory(outputDirectory);

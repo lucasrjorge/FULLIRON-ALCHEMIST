@@ -179,9 +179,9 @@ A `BasicScene` já contém:
 1. Se estiver no Editor sem headset, ative o **XR Device Simulator** (`Window > XR > XR Device Simulator`) ou use o Quest via Link.
 2. Entre em Play Mode.
 3. Teste:
-   - olhar em 360 graus;
-   - virar com snap turn;
-   - andar com movimento contínuo (analógico);
+   - olhar em 360 graus fisicamente com o headset;
+   - virar suavemente com o analógico direito (snap turn é opcional);
+   - andar com movimento contínuo (analógico esquerdo);
    - teleportar;
    - pegar/soltar um cubo de teste (você vai criar um abaixo).
 4. Se algum modo de locomoção não funcionar, verifique o GameObject de locomoção dentro do XR Origin e me avise. Nesta fase não vamos criar o botão de alternância; vamos validar os dois modos manualmente.
@@ -571,7 +571,7 @@ Entre em Play Mode e faça:
 
 ## 11. O que você aprendeu nesta fase
 
-- XR Origin, tracking space, teleporte, movimento contínuo e snap turn.
+- XR Origin, tracking space, teleporte, movimento contínuo e giro suave.
 - ScriptableObjects para dados de componentes.
 - Prefab genérico + dados definidos em runtime pela estante.
 - `XRGrabInteractable`, `Rigidbody`, Collider e interaction layers.

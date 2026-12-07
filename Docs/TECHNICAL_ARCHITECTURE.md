@@ -499,7 +499,8 @@ SymbolTable
 
 ## 12. Estratégia de testes
 
-- Editor: XR Device Simulator para locomoção, grab e botões.
+- Editor: XR Interaction Simulator instanciado automaticamente apenas no Editor (nunca na build) para locomoção, grab e botões.
+- Locomoção em player: movimento contínuo linear como padrão, teleporte alternativo e giro contínuo suave; snap turn opcional.
 - Quest via Link para testar gesto, alcance e leitura.
 - Build Android para validar IL2CPP/ARM64.
 - Testes manuais por fase, com checklist em `Docs/PROTOTYPE_PLAN.md`.

@@ -37,7 +37,7 @@ Olhar o Grimório
   -> Se der errado, cuidar do laboratório
 ```
 
-O jogador pode andar livremente pelo laboratório, alternar entre teleporte e movimento contínuo e usar snap turn. Alguns processos são ativos, outros são passivos e continuam sozinhos.
+O jogador pode andar livremente pelo laboratório com movimento contínuo suave, virar com o headset ou com o analógico direito sem saltos e, se quiser, trocar para teleporte. Alguns processos são ativos, outros são passivos e continuam sozinhos.
 
 ## Laboratório e estações
 
@@ -65,9 +65,12 @@ As paredes atrás das bancadas têm os símbolos alquímicos dos elementos. A Te
 ## Apresentação dos componentes
 
 - O nome do componente aparece apenas no hover/seleção, não o tempo todo.
+- O hover só é ativado a até **2,5 m** de distância; não é possível mirar e pegar itens do outro lado da sala.
+- Ao pegar à distância, o item **voa até a mão**; ele não fica parado no ponto distante.
 - Quando o item está em um socket (slot físico de encaixe, como os da bandeja), o nome some.
 - Os nomes persistentes das fileiras de estante e os textos das estações foram removidos.
 - A identificação das estações é feita pelos símbolos alquímicos nas paredes.
+- Componentes, resíduos, ferramentas e props soltos voltam a ser **dinâmicos e caem**; apenas controles fixos de estação (alavancas, manivela e bomba) continuam cinemáticos.
 
 ## Componentes primários
 
@@ -216,8 +219,9 @@ A consequência é definida pelo **tipo de erro** (`DefectType`). Processar erra
 ## Conforto e acessibilidade
 
 - O jogador pode ficar sentado ou em pé.
-- Olhar em 360 graus; snap turn disponível para quem está sentado.
-- Teleporte e movimento contínuo alternáveis.
+- Olhar em 360 graus fisicamente; giro contínuo suave no analógico direito para quem está sentado.
+- Movimento contínuo suave e linear é o padrão; teleporte fica como alternativa.
+- Snap turn fica disponível como opção de conforto, desligado por padrão.
 - Textos grandes, contrastados e a uma distância confortável.
 - Evitar efeitos que invertam controles ou causem desorientação forte. Efeitos permitidos: vinheta/blur e cor/alucinação.
 - A falha de gravidade invertida afeta **apenas objetos do cenário**, nunca o jogador.

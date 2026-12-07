@@ -119,11 +119,11 @@ namespace Fulliron.EditorTools
                 PlaceMesaProps(stations["Mesa"], root.transform);
 
             if (papiros != null)
-                AddSign(papiros, FrontOf(room, "CB"), 1.42f, 0.108f, 0.82f, 0.20f, 0.034f,
+                AddSign(papiros, FrontOf(room, "CB"), 0.10f, 0.108f, 0.82f, 0.20f, 0.034f,
                     "USE EM CASO DE\nDESBALANCEAMENTO DO\nCAMPO ENERGÉTICO");
 
             if (caseProp != null)
-                AddSign(caseProp, FrontOf(room, "HA"), 1.76f, 0.098f, 0.98f, 0.20f, 0.038f,
+                AddSign(caseProp, FrontOf(room, "HA"), 0.10f, 0.098f, 0.98f, 0.20f, 0.038f,
                     "USE EM CASO DE\nHOMÚNUCULO RAIVOSO");
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -169,6 +169,10 @@ namespace Fulliron.EditorTools
             var position = wallCenter + tangent * tangentOffset + inward * (protrusion + depth + 0.03f);
             instance.transform.position = position;
 
+            var placedBounds = GetWorldBounds(instance);
+            if (placedBounds.min.y > 0.01f)
+                instance.transform.position -= Vector3.up * (placedBounds.min.y - 0.005f);
+
             AddCollider(instance);
             Debug.Log($"[Fulliron] {instanceName}: aresta {edge}, {depth:0.00} m de fundura.");
             return instance;
@@ -178,8 +182,8 @@ namespace Fulliron.EditorTools
         {
             var trayPlaceholder = FindChild(mesa.transform, "Bandeja");
             var basketPlaceholder = FindChild(mesa.transform, "CestaDeGizes");
-            var table = FindChild(mesa.transform, "Mesa_Estrutura");
-            float top = table != null ? GetWorldBounds(table.gameObject).max.y : mesa.transform.position.y + 0.92f;
+            var trayAnchor = FindChild(mesa.transform, "Anchor_Bandeja");
+            var basketAnchor = FindChild(mesa.transform, "Anchor_PoteDeGiz");
             float yaw = mesa.transform.eulerAngles.y;
             var rotation = Quaternion.Euler(0f, yaw, 0f);
 
@@ -191,17 +195,13 @@ namespace Fulliron.EditorTools
                 if (child.name.StartsWith("Giz_"))
                     child.gameObject.SetActive(false);
 
-            if (trayPlaceholder != null)
-            {
-                var position = new Vector3(trayPlaceholder.position.x, top, trayPlaceholder.position.z);
-                InstantiateProp("Bandeja", "Bandeja_Prop", parent, position, rotation);
-            }
+            var trayTarget = trayAnchor != null ? trayAnchor : trayPlaceholder;
+            if (trayTarget != null)
+                InstantiateProp("Bandeja", "Bandeja_Prop", parent, trayTarget.position, rotation);
 
-            if (basketPlaceholder != null)
-            {
-                var position = new Vector3(basketPlaceholder.position.x, top, basketPlaceholder.position.z);
-                InstantiateProp("PoteDeGiz", "PoteDeGiz_Prop", parent, position, rotation);
-            }
+            var basketTarget = basketAnchor != null ? basketAnchor : basketPlaceholder;
+            if (basketTarget != null)
+                InstantiateProp("PoteDeGiz", "PoteDeGiz_Prop", parent, basketTarget.position, rotation);
         }
 
         static GameObject InstantiateProp(string modelName, string instanceName, Transform parent,
@@ -226,10 +226,10 @@ namespace Fulliron.EditorTools
             float width, float height, float fontSize, string text)
         {
             var target = prop.transform;
+            var propTop = GetWorldBounds(prop).max.y;
             var label = new GameObject(prop.name + "_Placa");
             label.transform.SetParent(target.parent, true);
-            label.transform.position = target.position
-                                       + Vector3.up * heightOffset
+            label.transform.position = new Vector3(target.position.x, propTop + heightOffset, target.position.z)
                                        - front * backOffset;
             label.transform.rotation = Quaternion.LookRotation(front, Vector3.up) * Quaternion.Euler(0f, 180f, 0f);
 

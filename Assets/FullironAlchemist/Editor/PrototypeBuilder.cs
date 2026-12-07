@@ -2236,11 +2236,13 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("continuousTurnProvider").objectReferenceValue = continuousTurn;
             serialized.FindProperty("snapTurnProvider").objectReferenceValue = snapTurn;
             serialized.FindProperty("modeButton").objectReferenceValue = button;
-            serialized.FindProperty("startInTeleport").boolValue = true;
+            serialized.FindProperty("startInTeleport").boolValue = false;
+            serialized.FindProperty("allowSnapTurn").boolValue = false;
+            serialized.FindProperty("maxGrabDistance").floatValue = 2.5f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            if (teleport == null || move == null || snapTurn == null)
-                Debug.LogWarning("[Fulliron] LocomotionSettings: teleporte, movimento ou snap turn não encontrados na cena.");
+            if (teleport == null || move == null || continuousTurn == null)
+                Debug.LogWarning("[Fulliron] LocomotionSettings: teleporte, movimento ou giro contínuo não encontrados na cena.");
         }
 
         static void BuildLabReset(Transform parent, PrototypeMaterials materials)

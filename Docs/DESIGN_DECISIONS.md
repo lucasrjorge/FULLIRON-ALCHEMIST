@@ -175,13 +175,25 @@ Regras:
 
 ### 2.16 Locomoção e conforto
 
-**Decisão:** teleporte e movimento contínuo, alternáveis; snap turn.
+**Decisão:** movimento contínuo suave e linear é o padrão; teleporte fica como alternativa. O giro é contínuo e suave; snap turn é uma opção de conforto desligada por padrão.
 
-- O jogador pode andar livremente pelo laboratório.
-- Pode olhar em 360 graus.
+- O jogador pode andar livremente pelo laboratório com o analógico esquerdo.
+- Pode olhar em 360 graus fisicamente com o headset e virar com o analógico direito sem saltos.
+- O teleporte continua disponível pelo botão de locomoção e é lembrado entre sessões.
 - Pode jogar sentado; nesse caso, o tempo é ilimitado.
 - Em pé, conforto estimado em ~40 minutos.
 - O jogador precisa ver as mãos/controles e o que está segurando.
+
+### 2.16.1 Pega, hover e física
+
+**Decisão:** a interação é física, mas com alcance limitado para incentivar aproximação.
+
+- O hover e a pega à distância têm alcance de **2,5 m**.
+- O nome só aparece no hover/seleção; fora do alcance, o item não é destacado.
+- Ao pegar à distância, o item **voa até a mão**.
+- Componentes, resíduos, ferramentas e props soltos voltam a ser dinâmicos, com gravidade, e caem.
+- Apenas controles fixos de estação (alavancas, manivela e bomba) continuam cinemáticos.
+- Ao operar uma bancada, o item deve poder ser apoiado fisicamente nela ou encaixado no socket.
 
 ### 2.17 Tom
 

@@ -80,9 +80,15 @@ Assets/FullironAlchemist/Editor/SalaDeAlquimiaBuilder.cs
 ```
 
 - O menu **Fulliron > Prototype > Integrar Sala de Alquimia** refaz a importação de forma idempotente.
-- Ele copia a base da cena `Laboratorium` (XR Origin, XR Interaction Manager, EventSystem e XR Interaction Simulator), remove a sala hexagonal e o protótipo, adiciona a sala octogonal e o fundo, cria o chão com `TeleportationArea` e oito colisores de parede, e salva a cena.
+- Ele copia a base da cena `Laboratorium` (XR Origin, XR Interaction Manager e EventSystem), remove a sala hexagonal, o protótipo e qualquer `XR Interaction Simulator` que tenha vindo da base, adiciona a sala octogonal e o fundo, cria o chão com `TeleportationArea` e oito colisores de parede, e salva a cena.
+- O `XR Interaction Simulator` é instanciado **somente no Editor** pelo `XRDeviceSimulatorSettings`; ele não entra na build, porque em player remove o HMD real e usa um HMD simulado.
 - O jogador começa na borda sul, olhando para a aresta **FE** (Mesa do Símbolo).
 - A cena foi adicionada às **Build Settings**.
+- Locomoção padrão: movimento contínuo suave e linear no analógico esquerdo e giro contínuo suave no analógico direito. O botão `LocomotionToggle` alterna para teleporte; o snap turn fica desligado por padrão.
+- O giro do analógico direito usa uma ação própria, independente do `ControllerInputActionManager` do Starter Assets, que desativa o `Turn` quando o movimento contínuo está ligado.
+- O `XROrigin` usa **Floor** como tracking origin, então a altura da câmera vem da altura real do jogador no Quest. O `Camera Offset` continua em 1,36144 m como fallback para modos de rastreamento por dispositivo.
+- Alcance de hover/pega: **2,5 m**. O objeto voa até a mão ao ser pego à distância; o nome só aparece no hover.
+- Componentes, resíduos, ferramentas e props soltos voltam a ser dinâmicos e caem. `PhysicalOnRelease` é aplicado a todos os `XRGrabInteractable`, exceto `StationLever`, `PumpHandle` e `CrankWheel`.
 - A `Laboratorium.unity` continua intacta como cena legada, com a sala hexagonal e o protótipo antigo.
 - A `SalaDeAlquimia.unity` é a **cena principal**: build index 0 e Play Mode. O menu `Fulliron > Prototype > Definir Sala de Alquimia como Cena Principal` reaplica essa configuração.
 - A cena octogonal recebeu as cinco estações, o balde, os papiros, o case da pistola-varinha, a bandeja e o pote de giz pelo menu **Fulliron > Prototype > Integrar Estacoes e Props**.
@@ -159,3 +165,23 @@ O script limpa a cena `SalaDeAlquimia`, reconstrói tudo, salva o `.blend` e, se
 - Converter os componentes primários existentes para o toon (rodar o construtor de prefabs) ou decidir mantê-los em URP Lit.
 - Otimizar os contornos/draw calls antes do build de Quest, unindo malhas por material.
 - A sala hexagonal antiga continua disponível em `Laboratorium.unity` apenas como legado.
+
+
+## Ajustes visuais — auditoria
+
+A cena foi auditada em profundidade (hierarquia, bounds e renders). Foram corrigidos:
+
+- **Plano padrão `Plane` (8 × 8 m)** da cena base: duplicava o piso e a área de teleporte; removido.
+- **`PapirosCorrecao` e `CasePistolaVarinha` flutuando** 0,8 m e 0,9 m acima do chão; agora apoiam no piso e as placas acompanham a altura do móvel.
+- **`Mecanica_GrimoireBoard` flutuando** sobre a mesa: virou painel de páginas apoiado em dois suportes na prateleira direita, com textos legíveis.
+- **Mesa do Símbolo** inclinada e mais baixa (ver `STATIONS.md`).
+- **Mãos** de luva substituindo o modelo dos controles (ver `HANDS.md`).
+- Textos TMP do painel passaram a usar `LiberationSans SDF` (o material da fonte Inter renderiza blocos sólidos nesta máquina) e recebem rotação de 180° em Y, como nas placas dos props.
+
+Pendências visuais encontradas, ainda não alteradas:
+
+- `CalcinationStation`: a bancada de madeira atravessa o forno e o pilar central alto parece solto; o conjunto tem peças que não conversam com o resto.
+- `SublimationTable`: câmara, gabinete e bancada ficam em alturas diferentes, com vãos aparentes entre as peças.
+- `Balde`: a plataforma de 1,45 m é bem mais alta que os outros props de chão.
+
+> **Atenção:** `Integrar Mecânicas na Sala de Alquimia` recria o banco em `Data/` (componentes, perfis e reações) a partir do código. Ele pode remover entradas adicionadas depois, como o 4º estágio de Calcinatio (`Vitrificado_<Primário>`). Se isso acontecer, restaure `Assets/FullironAlchemist/Data` do Git e mantenha apenas o símbolo regenerado.

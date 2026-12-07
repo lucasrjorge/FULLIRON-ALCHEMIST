@@ -15,6 +15,8 @@ namespace Fulliron.Alchemy
         [SerializeField] GaugeBar heatGauge;
         [SerializeField] TMP_Text statusText;
         [SerializeField] Light fireLight;
+        [SerializeField] Renderer fireRenderer;
+        [SerializeField] int fireMaterialIndex = 4;
         [SerializeField] Transform residueSpawn;
         [SerializeField] AlchemicalItem residueItemPrefab;
         [SerializeField] StationAlert alert;
@@ -35,6 +37,7 @@ namespace Fulliron.Alchemy
         float exposure;
         AlchemicalItem tracked;
         bool finished;
+        Material fireMaterial;
 
         float NormalizedHeat => maxHeat > 0f ? Mathf.Clamp01(heat / maxHeat) : 0f;
 
@@ -47,6 +50,13 @@ namespace Fulliron.Alchemy
         {
             if (grimoire == null)
                 grimoire = GrimoireManager.Instance;
+
+            if (fireRenderer != null)
+            {
+                var materials = fireRenderer.materials;
+                if (fireMaterialIndex >= 0 && fireMaterialIndex < materials.Length)
+                    fireMaterial = materials[fireMaterialIndex];
+            }
 
             if (pumpButton != null)
                 pumpButton.OnPressed.AddListener(AddHeat);
@@ -117,7 +127,7 @@ namespace Fulliron.Alchemy
         {
             if (tracked == null || tracked.Component == null)
             {
-                SetStatus("Coloque um componente no cadinho.");
+                SetStatus("Coloque um componente na plataforma do forno.");
                 return;
             }
 
@@ -190,6 +200,8 @@ namespace Fulliron.Alchemy
         void UpdateVisuals()
         {
             float normalized = NormalizedHeat;
+            float pumpCompression = pumpHandle != null ? pumpHandle.Compression01 : 0f;
+            float fireLevel = Mathf.Clamp01(Mathf.Max(normalized, pumpCompression * 0.35f));
 
             if (heatGauge != null)
                 heatGauge.SetValue(normalized, $"Calor {heat:0}\n{StageName()}");
@@ -198,8 +210,15 @@ namespace Fulliron.Alchemy
 
             if (fireLight != null)
             {
-                fireLight.intensity = 0.2f + normalized * 3f;
-                fireLight.color = Color.Lerp(new Color(1f, 0.35f, 0.08f), new Color(1f, 0.8f, 0.35f), normalized);
+                fireLight.intensity = fireLevel * 3f;
+                fireLight.color = Color.Lerp(new Color(1f, 0.35f, 0.08f), new Color(1f, 0.8f, 0.35f), fireLevel);
+            }
+
+            if (fireMaterial != null)
+            {
+                var baseColor = new Color(1f, 0.28f, 0.04f, fireLevel);
+                fireMaterial.SetColor("_BaseColor", baseColor);
+                fireMaterial.SetColor("_EmissionColor", new Color(1f, 0.35f, 0.05f) * (fireLevel * 3f));
             }
 
             if (statusText == null)
@@ -207,7 +226,7 @@ namespace Fulliron.Alchemy
 
             if (tracked == null || tracked.Component == null)
             {
-                statusText.text = "Coloque um componente no cadinho.\nBOMBEAR aquece; SELAR recolhe.";
+                statusText.text = "Coloque um componente na plataforma do forno.\nBOMBEAR aquece; SELAR recolhe.";
                 return;
             }
 
@@ -222,7 +241,7 @@ namespace Fulliron.Alchemy
 
             if (exposure < 0.001f && heat < 1f)
             {
-                statusText.text = "BOMBEAR para aquecer.\n" + StageName();
+                statusText.text = "BOMBEAR o soprador para aquecer.\n" + StageName();
                 return;
             }
 

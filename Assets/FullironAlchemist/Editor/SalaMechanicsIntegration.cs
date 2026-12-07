@@ -4,6 +4,7 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -16,6 +17,7 @@ namespace Fulliron.Alchemy.Editor
     {
         const string SalaScenePath = "Assets/Scenes/SalaDeAlquimia.unity";
         const string MechanicsRootName = "Mecanicas_SalaDeAlquimia";
+        const float SymbolSurfaceTilt = 19.4f;
 
         [MenuItem("Fulliron/Prototype/Integrar Mecanicas na Sala de Alquimia", priority = 3)]
         public static void IntegrateSalaMechanics()
@@ -129,9 +131,12 @@ namespace Fulliron.Alchemy.Editor
             var mesaBounds = GetRendererBounds(mesa);
             var front = Horizontal(roomCenter - mesa.transform.position);
             var parchment = FindChildRecursive(mesa.transform, "Pergaminho");
-            var surfaceCenter = parchment != null ? parchment.position : mesaBounds.center + Vector3.up * 0.9f;
-            var surfaceRotation = Quaternion.Euler(0f, parchment != null ? parchment.eulerAngles.y : mesa.transform.eulerAngles.y, 0f);
-            var surfaceSize = new Vector2(2.4f, 1.1f);
+            var surfaceRotation = Quaternion.LookRotation(front) * Quaternion.Euler(SymbolSurfaceTilt, 0f, 0f);
+            var surfaceCenter = parchment != null
+                ? GetRendererBounds(parchment.gameObject).center + surfaceRotation * Vector3.up * 0.004f
+                : mesaBounds.center + Vector3.up * 0.88f;
+            var surfaceSize = new Vector2(2.2f, 0.9f);
+            var surfaceUp = surfaceRotation * Vector3.up;
 
             var surfaceRoot = new GameObject("Mecanica_DrawingSurface");
             surfaceRoot.transform.SetParent(parent, true);
@@ -143,16 +148,18 @@ namespace Fulliron.Alchemy.Editor
             surfaceSerialized.FindProperty("strokeMaterial").objectReferenceValue = materials.Symbol;
             surfaceSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+            var buttonsY = mesa.transform.position.y + 0.825f;
             var clearButton = CreateButton(parent, "ClearDrawingButton",
-                surfaceCenter + front * 0.55f - surfaceRoot.transform.right * 0.75f + Vector3.up * 0.02f,
+                new Vector3(surfaceCenter.x, buttonsY, surfaceCenter.z)
+                + surfaceRoot.transform.right * -1.48f + front * 0.34f,
                 materials, "LIMPAR");
 
             var stylusRoot = new GameObject("Mecanica_Estilete");
             stylusRoot.transform.SetParent(parent, true);
-            var gizObject = FindSceneObject("Giz");
-            var giz = gizObject != null ? gizObject.transform : null;
-            var stylusCenter = giz != null ? giz.position + Vector3.up * 0.05f : mesaBounds.center + Vector3.up * 1.05f;
-            stylusRoot.transform.SetPositionAndRotation(stylusCenter, Quaternion.identity);
+            var stylusCenter = new Vector3(surfaceCenter.x, buttonsY + 0.05f, surfaceCenter.z)
+                               + surfaceRoot.transform.right * 1.48f - front * 0.34f;
+            stylusRoot.transform.SetPositionAndRotation(stylusCenter,
+                Quaternion.LookRotation(front) * Quaternion.Euler(0f, 0f, 90f));
             var stylusBody = stylusRoot.AddComponent<Rigidbody>();
             stylusBody.useGravity = false;
             var stylusCollider = stylusRoot.AddComponent<BoxCollider>();
@@ -172,10 +179,10 @@ namespace Fulliron.Alchemy.Editor
 
             var anchors = new Vector2[]
             {
-                new Vector2(0.5f - 1.0f / surfaceSize.x, 0.5f - 0.44f / surfaceSize.y),
-                new Vector2(0.5f + 1.0f / surfaceSize.x, 0.5f - 0.44f / surfaceSize.y),
-                new Vector2(0.5f - 1.0f / surfaceSize.x, 0.5f + 0.44f / surfaceSize.y),
-                new Vector2(0.5f + 1.0f / surfaceSize.x, 0.5f + 0.44f / surfaceSize.y)
+                new Vector2(0.5f - 1.0f / surfaceSize.x, 0.5f - 0.425f / surfaceSize.y),
+                new Vector2(0.5f + 1.0f / surfaceSize.x, 0.5f - 0.425f / surfaceSize.y),
+                new Vector2(0.5f - 1.0f / surfaceSize.x, 0.5f + 0.425f / surfaceSize.y),
+                new Vector2(0.5f + 1.0f / surfaceSize.x, 0.5f + 0.425f / surfaceSize.y)
             };
             var elements = new[]
             {
@@ -192,17 +199,17 @@ namespace Fulliron.Alchemy.Editor
             var sockets = new ItemSocket[4];
             var offsets = new[]
             {
-                new Vector3(-1.0f, 0f, -0.44f),
-                new Vector3(1.0f, 0f, -0.44f),
-                new Vector3(-1.0f, 0f, 0.44f),
-                new Vector3(1.0f, 0f, 0.44f)
+                new Vector3(-1.0f, 0f, -0.425f),
+                new Vector3(1.0f, 0f, -0.425f),
+                new Vector3(-1.0f, 0f, 0.425f),
+                new Vector3(1.0f, 0f, 0.38f)
             };
 
             var right = surfaceRoot.transform.right;
             var forward = surfaceRoot.transform.forward;
             for (int i = 0; i < sockets.Length; i++)
             {
-                var pos = surfaceCenter + right * offsets[i].x + forward * offsets[i].z + Vector3.up * 0.02f;
+                var pos = surfaceCenter + right * offsets[i].x + forward * offsets[i].z + surfaceUp * 0.02f;
                 var socketParent = new GameObject("Mecanica_Anchor_" + elements[i]);
                 socketParent.transform.SetParent(parent, true);
                 socketParent.transform.SetPositionAndRotation(pos, surfaceRotation);
@@ -210,23 +217,24 @@ namespace Fulliron.Alchemy.Editor
             }
 
             var castButton = CreateButton(parent, "CastButton",
-                surfaceCenter + front * 0.55f + surfaceRoot.transform.right * 0.75f + Vector3.up * 0.02f,
+                new Vector3(surfaceCenter.x, buttonsY, surfaceCenter.z)
+                + right * 1.48f + front * 0.34f,
                 materials, "CONJURAR");
 
             var resultSpawn = new GameObject("Mecanica_ResultSpawn").transform;
             resultSpawn.SetParent(parent, true);
-            resultSpawn.position = surfaceCenter + front * 0.3f + Vector3.up * 0.35f;
+            resultSpawn.position = surfaceCenter + front * 0.38f + Vector3.up * 0.28f;
 
             var status = CreateWorldText(parent, "SymbolStatus", "",
-                mesaBounds.center + Vector3.up * (mesaBounds.extents.y + 0.1f) + front * 0.2f,
+                surfaceCenter - forward * 0.58f + Vector3.up * 0.52f,
                 Quaternion.LookRotation(front), 0.02f, 24f, new Vector2(20f, 4f),
                 new Color(1f, 0.92f, 0.65f));
 
             var castZone = new GameObject("Mecanica_CastZone");
             castZone.transform.SetParent(parent, true);
-            castZone.transform.position = mesaBounds.center;
+            castZone.transform.position = surfaceCenter + Vector3.up * 0.25f;
             var zoneCollider = castZone.AddComponent<BoxCollider>();
-            zoneCollider.size = new Vector3(mesaBounds.size.x * 1.05f, 2.2f, mesaBounds.size.z * 1.5f);
+            zoneCollider.size = new Vector3(surfaceSize.x + 1.2f, 1.7f, 1.5f);
             zoneCollider.isTrigger = true;
             var gesture = castZone.AddComponent<CastGestureDetector>();
             var gestureSerialized = new SerializedObject(gesture);
@@ -269,28 +277,47 @@ namespace Fulliron.Alchemy.Editor
             PrototypeMaterials materials)
         {
             var book = FindChildRecursive(mesa.transform, "Grimorio");
-            var bookPosition = book != null ? book.position : mesa.transform.position + Vector3.up * 1.2f;
+            var bookPosition = book != null
+                ? GetRendererBounds(book.gameObject).center
+                : mesa.transform.position + Vector3.up * 1.2f;
             var front = Horizontal(roomCenter - mesa.transform.position);
 
             var boardRoot = new GameObject("Mecanica_GrimoireBoard");
             boardRoot.transform.SetParent(parent, true);
-            boardRoot.transform.position = bookPosition + Vector3.up * 0.55f + front * 0.1f;
-            boardRoot.transform.rotation = Quaternion.LookRotation(front);
+            boardRoot.transform.position = bookPosition - front * 0.40f + Vector3.up * 0.33f;
+            boardRoot.transform.rotation = Quaternion.LookRotation(front) * Quaternion.Euler(-9f, 0f, 0f);
 
-            CreateBox(boardRoot.transform, "Panel", new Vector3(0f, 0f, 0.03f),
-                new Vector3(1.1f, 0.7f, 0.02f), materials.WoodDark, false);
+            var boardBottom = boardRoot.transform.position - boardRoot.transform.up * 0.20f;
+            var supportHeight = Mathf.Max(0.06f, boardBottom.y - bookPosition.y + 0.04f);
+            var supportsRoot = new GameObject("Supports");
+            supportsRoot.transform.SetParent(parent, true);
+            supportsRoot.transform.position = boardBottom;
+            supportsRoot.transform.rotation = Quaternion.LookRotation(front);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateBox(supportsRoot.transform, "Support_" + (side > 0 ? "D" : "E"),
+                    new Vector3(side * 0.30f, -supportHeight * 0.5f, -0.03f),
+                    new Vector3(0.04f, supportHeight, 0.04f), materials.WoodDark, false);
+                CreateBox(supportsRoot.transform, "Foot_" + (side > 0 ? "D" : "E"),
+                    new Vector3(side * 0.30f, -supportHeight + 0.015f, 0f),
+                    new Vector3(0.12f, 0.03f, 0.16f), materials.WoodDark, false);
+            }
+            CreateBox(supportsRoot.transform, "Support_Back",
+                new Vector3(0f, -supportHeight * 0.5f, -0.05f),
+                new Vector3(0.66f, 0.03f, 0.03f), materials.WoodDark, false);
 
-            var title = CreateWorldText(boardRoot.transform, "Title", "GRIMÓRIO",
-                new Vector3(0f, 0.28f, 0f), Quaternion.identity, 0.02f, 28f,
-                new Vector2(20f, 3f), new Color(1f, 0.9f, 0.55f));
-            var reactions = CreateWorldText(boardRoot.transform, "Reactions", "Reações:",
-                new Vector3(-0.25f, 0.08f, 0f), Quaternion.identity, 0.018f, 20f,
-                new Vector2(18f, 24f), new Color(0.95f, 0.86f, 0.65f));
-            reactions.alignment = TextAlignmentOptions.TopLeft;
-            var components = CreateWorldText(boardRoot.transform, "Components", "Componentes:",
-                new Vector3(0.25f, 0.08f, 0f), Quaternion.identity, 0.018f, 20f,
-                new Vector2(18f, 24f), new Color(0.95f, 0.86f, 0.65f));
-            components.alignment = TextAlignmentOptions.TopLeft;
+            CreateBox(boardRoot.transform, "Panel", new Vector3(0f, 0f, -0.02f),
+                new Vector3(0.62f, 0.40f, 0.02f), materials.Pages, false);
+
+            var title = CreateBoardText(boardRoot.transform, "Title", "GRIMÓRIO",
+                new Vector3(0f, 0.135f, 0.12f), 0.30f, new Vector2(0.58f, 0.08f),
+                new Color(0.16f, 0.10f, 0.05f), TextAlignmentOptions.Center);
+            var reactions = CreateBoardText(boardRoot.transform, "Reactions", "Reações:",
+                new Vector3(-0.15f, -0.04f, 0.12f), 0.13f, new Vector2(0.27f, 0.20f),
+                new Color(0.20f, 0.13f, 0.06f), TextAlignmentOptions.TopLeft);
+            var components = CreateBoardText(boardRoot.transform, "Components", "Componentes:",
+                new Vector3(0.15f, -0.04f, 0.12f), 0.13f, new Vector2(0.27f, 0.20f),
+                new Color(0.20f, 0.13f, 0.06f), TextAlignmentOptions.TopLeft);
 
             var board = boardRoot.AddComponent<GrimoireBoard>();
             var serialized = new SerializedObject(board);
@@ -299,6 +326,32 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("reactionsText").objectReferenceValue = reactions;
             serialized.FindProperty("componentsText").objectReferenceValue = components;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static TextMeshPro CreateBoardText(Transform parent, string name, string text,
+            Vector3 localPosition, float fontSize, Vector2 rectSize, Color color,
+            TextAlignmentOptions alignment)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            go.transform.localScale = Vector3.one;
+
+            var tmp = go.AddComponent<TextMeshPro>();
+            tmp.font = TMP_Settings.defaultFontAsset;
+            tmp.fontSize = fontSize;
+            tmp.text = text;
+            tmp.color = color;
+            tmp.alignment = alignment;
+            tmp.overflowMode = TextOverflowModes.Overflow;
+            tmp.rectTransform.sizeDelta = rectSize;
+            tmp.ForceMeshUpdate();
+
+            var renderer = go.GetComponent<MeshRenderer>();
+            if (renderer != null && tmp.font != null)
+                renderer.sharedMaterial = tmp.font.material;
+            return tmp;
         }
 
         static void BuildSalaShelf(
@@ -366,10 +419,29 @@ namespace Fulliron.Alchemy.Editor
         {
             var bounds = GetRendererBounds(station);
             var front = Horizontal(roomCenter - station.transform.position);
-            var port = FindChildRecursive(station.transform, "Portinhola_Tubo");
-            var socketPosition = port != null
-                ? port.position + Vector3.up * 0.25f
-                : bounds.center + Vector3.up * 0.7f;
+            var structure = FindChildRecursive(station.transform, "Calcination_Estrutura");
+            var fireCenter = GetCalcinationFireCenter(structure, bounds, front);
+            var platformPosition = fireCenter + front * 0.12f + Vector3.down * 0.01f;
+
+            var platformRoot = new GameObject("Mecanica_CalcinationPlatform");
+            platformRoot.transform.SetParent(parent, true);
+            platformRoot.transform.position = platformPosition;
+            var platformVisual = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            platformVisual.name = "Plataforma";
+            platformVisual.transform.SetParent(platformRoot.transform, false);
+            platformVisual.transform.localPosition = Vector3.zero;
+            platformVisual.transform.localScale = new Vector3(0.55f, 0.07f, 0.42f);
+            var platformRenderer = platformVisual.GetComponent<MeshRenderer>();
+            var stone = AssetDatabase.LoadAssetAtPath<Material>("Assets/FullironAlchemist/Materials/Stations/M_Est_Pedra.mat");
+            if (platformRenderer != null && stone != null)
+                platformRenderer.sharedMaterial = stone;
+            CreateBox(platformRoot.transform, "Borda", new Vector3(0.275f, 0.05f, 0f),
+                new Vector3(0.04f, 0.05f, 0.42f), materials.Brass, false);
+            platformRoot.AddComponent<XRSimpleInteractable>();
+            CreateHoverLabel(platformRoot.transform, "HoverLabel", "FORNO",
+                new Vector3(0f, 0.16f, 0f), 0.025f, 24f, new Vector2(12f, 4f), materials.Hover);
+
+            var socketPosition = platformPosition + Vector3.up * 0.02f;
             var socketParent = new GameObject("Mecanica_CalcinationSocket");
             socketParent.transform.SetParent(parent, true);
             socketParent.transform.SetPositionAndRotation(socketPosition, station.transform.rotation);
@@ -377,7 +449,7 @@ namespace Fulliron.Alchemy.Editor
 
             var blower = FindChildRecursive(station.transform, "Soprador");
             var blowerBounds = blower != null ? GetRendererBounds(blower) : bounds;
-            var pumpPosition = blowerBounds.center + Vector3.up * 0.2f;
+            var pumpPosition = new Vector3(blowerBounds.center.x, blowerBounds.max.y + 0.09f, blowerBounds.center.z);
             var pumpRoot = new GameObject("Mecanica_PumpHandle");
             pumpRoot.transform.SetParent(parent, true);
             pumpRoot.transform.position = pumpPosition;
@@ -385,11 +457,15 @@ namespace Fulliron.Alchemy.Editor
             pumpBody.isKinematic = true;
             pumpBody.useGravity = false;
             var pumpCollider = pumpRoot.AddComponent<SphereCollider>();
-            pumpCollider.radius = 0.07f;
+            pumpCollider.radius = 0.17f;
             var pumpGrab = pumpRoot.AddComponent<XRGrabInteractable>();
             pumpGrab.movementType = XRBaseInteractable.MovementType.Instantaneous;
             pumpGrab.throwOnDetach = false;
-            CreateCylinder(pumpRoot.transform, "Grip", Vector3.zero, 0.03f, 0.18f, materials.WoodLight, false);
+            CreateCylinder(pumpRoot.transform, "Grip", new Vector3(0f, 0.05f, 0f), 0.025f, 0.16f, materials.Brass, false);
+            CreateBox(pumpRoot.transform, "HandleBar", new Vector3(0f, 0.13f, 0f),
+                new Vector3(0.05f, 0.05f, 0.30f), materials.Brass, false);
+            CreateHoverLabel(pumpRoot.transform, "HoverLabel", "SOPRADOR",
+                new Vector3(0f, 0.32f, 0f), 0.025f, 26f, new Vector2(16f, 4f), materials.Hover);
             var pump = pumpRoot.AddComponent<PumpHandle>();
             var pumpSerialized = new SerializedObject(pump);
             pumpSerialized.FindProperty("localAxis").vector3Value = Vector3.down;
@@ -400,15 +476,19 @@ namespace Fulliron.Alchemy.Editor
             var sealPosition = artSeal != null ? artSeal.position + Vector3.up * 0.05f : bounds.center + front * 0.5f;
             var sealButton = CreateButton(parent, "SealButton", sealPosition, materials, "SELAR");
 
+            var fireLightPosition = fireCenter + front * 0.12f + Vector3.up * 0.08f;
             var lightObject = new GameObject("Mecanica_CalcinationFireLight");
             lightObject.transform.SetParent(parent, true);
-            lightObject.transform.position = bounds.center + Vector3.up * 0.55f;
+            lightObject.transform.position = fireLightPosition;
             var fireLight = lightObject.AddComponent<Light>();
             fireLight.type = LightType.Point;
-            fireLight.range = 3f;
-            fireLight.intensity = 0.5f;
+            fireLight.range = 2.2f;
+            fireLight.intensity = 0f;
             fireLight.color = new Color(1f, 0.45f, 0.12f);
             fireLight.shadows = LightShadows.None;
+
+            var fireMaterial = EnsureCalcinationFireMaterial();
+            var fireIndex = AssignCalcinationFireMaterial(structure, fireMaterial);
 
             var earth = FindChildRecursive(station.transform, "Terra_Simbolo");
             var residuePosition = earth != null ? earth.position + Vector3.up * 0.06f : bounds.center + station.transform.right * 0.8f + Vector3.up * 0.85f;
@@ -420,7 +500,12 @@ namespace Fulliron.Alchemy.Editor
                 bounds.center + Vector3.up * (bounds.extents.y + 0.1f) + front * 0.2f,
                 Quaternion.LookRotation(front), 0.02f, 24f, new Vector2(20f, 4f),
                 new Color(1f, 0.92f, 0.65f));
-            var gauge = CreateGauge(parent, bounds.center + front * 0.6f + Vector3.up * 1.1f, materials);
+
+            var gaugePosition = new Vector3(station.transform.position.x + 0.2f,
+                station.transform.position.y + 0.53f, station.transform.position.z - 0.2f);
+            var gauge = CreateGauge(parent, gaugePosition, materials);
+            gauge.transform.rotation = Quaternion.LookRotation(front, Vector3.up);
+
             var alert = CreateStationAlert(parent, bounds.center + Vector3.up * 1.2f, materials);
 
             var mechanics = new GameObject("Mecanica_Calcination");
@@ -435,11 +520,101 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("heatGauge").objectReferenceValue = gauge;
             serialized.FindProperty("statusText").objectReferenceValue = status;
             serialized.FindProperty("fireLight").objectReferenceValue = fireLight;
+            serialized.FindProperty("fireRenderer").objectReferenceValue = structure != null ? structure.GetComponent<MeshRenderer>() : null;
+            serialized.FindProperty("fireMaterialIndex").intValue = fireIndex;
             serialized.FindProperty("residueSpawn").objectReferenceValue = residueSpawn;
             serialized.FindProperty("residueItemPrefab").objectReferenceValue = itemPrefab;
             serialized.FindProperty("alert").objectReferenceValue = alert;
             serialized.FindProperty("grimoire").objectReferenceValue = grimoire;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static Vector3 GetCalcinationFireCenter(Transform structure, Bounds fallbackBounds, Vector3 front)
+        {
+            if (structure != null)
+            {
+                var meshFilter = structure.GetComponent<MeshFilter>();
+                var renderer = structure.GetComponent<MeshRenderer>();
+                if (meshFilter != null && renderer != null && meshFilter.sharedMesh != null)
+                {
+                    var mesh = meshFilter.sharedMesh;
+                    var vertices = mesh.vertices;
+                    for (int i = 0; i < mesh.subMeshCount && i < renderer.sharedMaterials.Length; i++)
+                    {
+                        if (!IsCalcinationFireMaterial(renderer.sharedMaterials[i]))
+                            continue;
+
+                        var triangles = mesh.GetTriangles(i);
+                        var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                        var max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+                        for (int t = 0; t < triangles.Length; t++)
+                        {
+                            var world = meshFilter.transform.TransformPoint(vertices[triangles[t]]);
+                            min = Vector3.Min(min, world);
+                            max = Vector3.Max(max, world);
+                        }
+
+                        if (min.x <= max.x)
+                            return (min + max) * 0.5f;
+                    }
+                }
+            }
+
+            return fallbackBounds.center + front * 0.4f + Vector3.down * 0.2f;
+        }
+
+        static Material EnsureCalcinationFireMaterial()
+        {
+            const string path = "Assets/FullironAlchemist/Materials/Stations/M_Calcinatio_Fogo.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                material.name = "M_Calcinatio_Fogo";
+                AssetDatabase.CreateAsset(material, path);
+            }
+
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.SetColor("_BaseColor", new Color(1f, 0.28f, 0.04f, 0f));
+            material.SetColor("_EmissionColor", Color.black);
+            material.EnableKeyword("_EMISSION");
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static int AssignCalcinationFireMaterial(Transform structure, Material fireMaterial)
+        {
+            if (structure == null || fireMaterial == null)
+                return 4;
+
+            var renderer = structure.GetComponent<MeshRenderer>();
+            if (renderer == null)
+                return 4;
+
+            var materials = renderer.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                if (!IsCalcinationFireMaterial(materials[i]))
+                    continue;
+
+                materials[i] = fireMaterial;
+                renderer.sharedMaterials = materials;
+                return i;
+            }
+
+            return 4;
+        }
+
+        static bool IsCalcinationFireMaterial(Material material)
+        {
+            return material != null
+                && (material.name.StartsWith("M_Est_Fogo") || material.name.StartsWith("M_Calcinatio_Fogo"));
         }
 
         static void BuildSalaDissolution(
