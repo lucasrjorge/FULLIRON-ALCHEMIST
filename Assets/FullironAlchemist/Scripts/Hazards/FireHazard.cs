@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -9,16 +10,28 @@ namespace Fulliron.Alchemy
         [SerializeField] GameObject fireRoot;
         [SerializeField] Light fireLight;
         [SerializeField] ParticleSystem fireParticles;
+        [SerializeField] AudioSource fireAudio;
 
         [Header("Ajustes")]
         [SerializeField, Min(0f)] float autoExtinguishAfter;
 
         Coroutine autoRoutine;
 
+        public event Action<FireHazard> Ignited;
+        public event Action<FireHazard> Extinguished;
+
         public bool IsBurning { get; private set; }
 
         void Awake()
         {
+            if (fireAudio != null)
+            {
+                fireAudio.playOnAwake = false;
+                fireAudio.loop = true;
+                if (fireAudio.clip == null)
+                    fireAudio.clip = EffectAudio.Fire();
+            }
+
             SetBurning(false);
         }
 
@@ -63,6 +76,7 @@ namespace Fulliron.Alchemy
 
         void SetBurning(bool burning)
         {
+            bool changed = IsBurning != burning;
             IsBurning = burning;
 
             if (fireRoot != null)
@@ -78,6 +92,27 @@ namespace Fulliron.Alchemy
                 else
                     fireParticles.Stop();
             }
+
+            if (fireAudio != null)
+            {
+                if (burning)
+                {
+                    if (!fireAudio.isPlaying)
+                        fireAudio.Play();
+                }
+                else
+                {
+                    fireAudio.Stop();
+                }
+            }
+
+            if (!changed)
+                return;
+
+            if (burning)
+                Ignited?.Invoke(this);
+            else
+                Extinguished?.Invoke(this);
         }
     }
 }

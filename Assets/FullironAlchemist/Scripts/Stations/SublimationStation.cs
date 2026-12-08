@@ -39,6 +39,9 @@ namespace Fulliron.Alchemy
         public bool IsHeating => heaterToggle != null && heaterToggle.IsOn;
         public bool IsCrystallized => crystallized;
         public ProcessingOutcome CurrentOutcomePublic => CurrentOutcome;
+        public ComponentState CurrentVaporState => CurrentOutcome != null
+            ? CurrentOutcome.vaporState
+            : ComponentState.Raw;
         public Color CurrentVaporColor => CurrentOutcome != null
             ? VaporColor(CurrentOutcome.vaporState)
             : new Color(0.65f, 0.82f, 1f);

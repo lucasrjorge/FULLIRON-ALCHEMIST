@@ -15,11 +15,12 @@ Primeira passada do **cenário definitivo** do laboratório, feita no Blender 5.
 | Item | Valor |
 | --- | --- |
 | Lados do octógono | 8 |
-| Comprimento de cada lado | 5,5 m |
-| Raio da circunferência | 7,19 m |
-| Apótema (centro até a parede) | 6,64 m |
-| Distância entre paredes opostas | 14,37 m |
-| Área útil aproximada | 146 m² |
+| Comprimento de cada lado | 4,6 m |
+| Raio da circunferência | 6,01 m |
+| Apótema (centro até a parede) | 5,55 m |
+| Distância entre paredes opostas (plano a plano) | 11,11 m |
+| Diâmetro circunscrito (vértice a vértice) | 12,02 m |
+| Área útil aproximada | 102 m² |
 | Altura das paredes | 5,6 m |
 | Tambor + base da cúpula | 7,15 m |
 | Ápice da cúpula | 12,4 m |
@@ -28,6 +29,8 @@ Primeira passada do **cenário definitivo** do laboratório, feita no Blender 5.
 | Triângulos totais da cena | 9.094 |
 
 O total inclui campo, colinas, árvores, sol e os textos de referência da planta; a sala sozinha fica abaixo dos 10.000 triângulos.
+
+O diâmetro é controlado por `SIDE` no `Blender/build_alchemy_room.py`. A largura da janela (`WIN_HALF`) e os montantes/painéis acompanha o lado, então basta trocar o `SIDE` e regerar. Os colisores, o chão e a posição inicial do XR Origin saem da geometria da parede `Parede_FE`, e as estações, props e mecânicas são reposicionados a partir das paredes.
 
 ## Layout das arestas
 
@@ -149,11 +152,18 @@ O menu salva a cena a cada etapa, deixa `SalaDeAlquimia.unity` aberta e é idemp
 Com o Blender 5.3:
 
 ```bash
-~/opt/blender/blender --background Blender/SalaDeAlquimia.blend \
+/Applications/Blender.app/Contents/MacOS/Blender --background \
   --python Blender/build_alchemy_room.py
+
+/Applications/Blender.app/Contents/MacOS/Blender --background \
+  --python Blender/export_alchemy_room.py
 ```
 
-O script limpa a cena `SalaDeAlquimia`, reconstrói tudo, salva o `.blend` e, se `DO_RENDER = True`, renderiza as quatro vistas. Na configuração atual, `DO_RENDER = False`; os renders foram feitos separadamente para controlar o tempo.
+O primeiro script limpa a cena `SalaDeAlquimia`, reconstrói tudo, salva o `.blend` e, se `DO_RENDER = True`, renderiza as quatro vistas. Na configuração atual, `DO_RENDER = False`; os renders foram feitos separadamente para controlar o tempo.
+
+O segundo abre o `.blend` e exporta `SalaDeAlquimia.fbx` (raiz `SalaDeAlquimia` + filhos) e `SalaDeAlquimia_Backdrop.fbx` (coleção `Backdrop_Provisorio`) para `Assets/FullironAlchemist/Art/Environment/Models/`, com as mesmas opções usadas para estações e props.
+
+Ambos aceitam `FULLIRON_ROOT` para apontar o repositório; sem a variável, usam a pasta acima do script. Depois de trocar o `SIDE`, rode **Fulliron > Prototype > Montar Sala de Alquimia Completa** para reposicionar estações, props, mecânicas, colisores e o XR Origin.
 
 ## Próximos passos
 

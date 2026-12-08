@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: tin_calcined
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: tin_calcined
-  displayName: Estanho Calcinado
+  displayName: "H\xF3lmio"
   description: Variante calcinada de Estanho.
   primary: 0
   defaultState: 4

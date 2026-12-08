@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnxofreDissolvido
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: sulfur_dissolved
-  displayName: Enxofre Dissolvido
+  displayName: "Alum\xEDnio"
   description: Enxofre filtrado por Dissolutio.
   primary: 0
   defaultState: 2

@@ -37,6 +37,7 @@ namespace Fulliron.Alchemy
         Transform itemVisual;
         Vector3 itemRestScale;
         bool cached;
+        ComponentState lastVaporState = ComponentState.Raw;
 
         void Awake()
         {
@@ -102,6 +103,13 @@ namespace Fulliron.Alchemy
             heating = station.IsHeating;
             exposure = station.Exposure01;
             bool nowCrystallized = station.IsCrystallized;
+            var vaporState = station.CurrentVaporState;
+            if (vaporState != lastVaporState)
+            {
+                if (lastVaporState != ComponentState.Raw && item != null)
+                    item.GetComponent<ComponentStateVfx>()?.PlayPulse();
+                lastVaporState = vaporState;
+            }
 
             if (nowCrystallized && !crystallized)
                 StartCoroutine(CrystalSequence());
@@ -153,9 +161,9 @@ namespace Fulliron.Alchemy
             if (itemVisual == null)
                 return;
 
-            float factor = crystallized ? 0.05f : Mathf.Lerp(1f, 0.18f, Mathf.Clamp01(exposure));
+            float factor = crystallized ? 0.05f : Mathf.Lerp(1f, 0.16f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(exposure)));
             itemVisual.localScale = Vector3.Lerp(itemVisual.localScale,
-                itemRestScale * factor, 2.5f * Time.deltaTime);
+                itemRestScale * factor, 1.8f * Time.deltaTime);
         }
 
         void UpdateSmoke(AlchemicalItem item)

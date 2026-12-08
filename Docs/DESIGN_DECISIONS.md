@@ -378,7 +378,7 @@ Regras:
 ### 8.5 Convenção de âncoras
 
 - O parêntese após o componente é a **âncora/elemento**: `Componente (Elemento)` = o componente vai na âncora daquele elemento.
-- Componente sem parêntese usa a âncora restante. Na reação Árvore: Sal (Ignis), Mercúrio (Terra), Orvalho cristalizado (Aqua) e Prata filtrada (Aer).
+- Componente sem parêntese usa a âncora restante. Na reação Árvore: Sal (Ignis), Mercúrio (Terra), Cálcio (Aqua) e Prata (Aer).
 
 ### 8.6 Grimório: revelação
 

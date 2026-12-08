@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: dew_crystal_weak
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: dew_crystal_weak
-  displayName: Cristal de Orvalho Fraco
+  displayName: "C\xE1lcio"
   description: Cristal fraco de Orvalho.
   primary: 0
   defaultState: 10

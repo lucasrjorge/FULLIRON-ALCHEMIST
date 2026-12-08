@@ -57,6 +57,8 @@ namespace Fulliron.Alchemy.Editor
                     basin.gameObject.SetActive(false);
             }
 
+            ConfigureBucketSplash();
+
             MoveUtilityControls();
             MoveShelfRows();
             RemoveShelfColliders();
@@ -276,6 +278,28 @@ namespace Fulliron.Alchemy.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        static void ConfigureBucketSplash()
+        {
+            var bucket = Object.FindAnyObjectByType<WaterBucket>();
+            if (bucket == null)
+                return;
+
+            var splash = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/FullironAlchemist/Prefabs/Reactions/WaterSplash.prefab");
+            if (splash == null)
+            {
+                Debug.LogWarning("[Fulliron] WaterSplash.prefab ausente. Rode 'Construir Efeitos das Reações'.");
+                return;
+            }
+
+            var serialized = new SerializedObject(bucket);
+            serialized.FindProperty("splashPrefab").objectReferenceValue = splash;
+            serialized.FindProperty("splashLifetime").floatValue = 1.4f;
+            serialized.FindProperty("splashCooldown").floatValue = 0.25f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(bucket);
+        }
+
         static Transform EnsureMuzzle(Transform pistol)
         {
             var existing = FindChild(pistol, "Muzzle");
@@ -296,13 +320,27 @@ namespace Fulliron.Alchemy.Editor
 
         static void MoveUtilityControls()
         {
+            float apothem = CurrentApothem();
+
             var reset = GameObject.Find("LabReset");
             if (reset != null)
-                reset.transform.position = new Vector3(0f, 0f, 2.45f);
+                reset.transform.position = new Vector3(0f, 0f, apothem - 4.19f);
 
             var locomotion = GameObject.Find("LocomotionSettings");
             if (locomotion != null)
-                locomotion.transform.position = new Vector3(0f, 0f, -2.4f);
+                locomotion.transform.position = new Vector3(0f, 0f, -(apothem - 4.24f));
+        }
+
+        static float CurrentApothem()
+        {
+            var colliders = GameObject.Find("SalaDeAlquimia_Colisores");
+            if (colliders != null && colliders.transform.childCount > 0)
+            {
+                var position = colliders.transform.GetChild(0).position;
+                return new Vector2(position.x, position.z).magnitude;
+            }
+
+            return 6.639f;
         }
 
         static void MoveShelfRows()

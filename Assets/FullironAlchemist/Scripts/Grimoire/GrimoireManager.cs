@@ -1,9 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 namespace Fulliron.Alchemy
 {
+    public class GrimoireCatalogEntry
+    {
+        public string Id;
+        public string Name;
+        public string Description;
+        public string Construction;
+        public Color Tint;
+        public AlchemicalComponent Component;
+    }
+
     public class GrimoireManager : MonoBehaviour
     {
         public static GrimoireManager Instance { get; private set; }
@@ -18,6 +29,7 @@ namespace Fulliron.Alchemy
         {
             public List<string> components = new List<string>();
             public List<string> componentNames = new List<string>();
+            public List<string> componentDescriptions = new List<string>();
             public List<string> componentConstructions = new List<string>();
             public List<string> recipes = new List<string>();
             public List<string> placements = new List<string>();
@@ -81,6 +93,234 @@ namespace Fulliron.Alchemy
                 return null;
 
             return state.componentConstructions[index];
+        }
+
+        public string GetComponentDescription(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id) || state.components == null || state.componentDescriptions == null)
+                return null;
+
+            int index = state.components.IndexOf(id);
+            if (index < 0 || index >= state.componentDescriptions.Count)
+                return null;
+
+            return state.componentDescriptions[index];
+        }
+
+        public bool IsRecipeComplete(ReactionRecipe recipe)
+        {
+            if (recipe == null || !IsRecipeDiscovered(recipe) || recipe.requirements == null)
+                return false;
+
+            for (int i = 0; i < recipe.requirements.Count; i++)
+            {
+                var requirement = recipe.requirements[i];
+                if (requirement == null)
+                    continue;
+
+                if (!IsPlacementRevealed(recipe, requirement.anchorElement))
+                    return false;
+
+                var component = ResolveRequirementComponent(requirement);
+                if (component != null && !IsComponentDiscovered(component))
+                    return false;
+            }
+
+            return true;
+        }
+
+        public AlchemicalComponent ResolveRequirementComponent(ReactionRequirement requirement)
+        {
+            if (requirement == null)
+                return null;
+
+            if (requirement.exactComponent != null)
+                return requirement.exactComponent;
+
+            if (!string.IsNullOrWhiteSpace(requirement.requiredComponentId) && database != null)
+                return database.FindComponent(requirement.requiredComponentId);
+
+            return null;
+        }
+
+        public List<GrimoireCatalogEntry> GetCatalogEntries()
+        {
+            var entries = new List<GrimoireCatalogEntry>();
+            var seen = new HashSet<string>();
+
+            if (database != null && database.components != null)
+            {
+                for (int i = 0; i < database.components.Count; i++)
+                {
+                    var component = database.components[i];
+                    if (component == null || !IsComponentDiscovered(component))
+                        continue;
+
+                    AddCatalogEntry(entries, seen, component);
+                }
+            }
+
+            var runtime = database != null ? database.RuntimeComponents : null;
+            if (runtime != null)
+            {
+                foreach (var component in runtime)
+                {
+                    if (component == null || !IsComponentDiscovered(component))
+                        continue;
+
+                    AddCatalogEntry(entries, seen, component);
+                }
+            }
+
+            if (state.components != null)
+            {
+                for (int i = 0; i < state.components.Count; i++)
+                {
+                    string id = state.components[i];
+                    if (string.IsNullOrWhiteSpace(id) || seen.Contains(id))
+                        continue;
+
+                    var component = database != null ? database.FindComponent(id) : null;
+                    if (component != null)
+                    {
+                        AddCatalogEntry(entries, seen, component);
+                        continue;
+                    }
+
+                    entries.Add(new GrimoireCatalogEntry
+                    {
+                        Id = id,
+                        Name = GetComponentName(id) ?? id,
+                        Description = GetComponentDescription(id),
+                        Construction = GetComponentConstruction(id),
+                        Tint = new Color(0.58f, 0.56f, 0.52f),
+                        Component = null
+                    });
+                    seen.Add(id);
+                }
+            }
+
+            entries.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+            return entries;
+        }
+
+        public string GetComponentHint(AlchemicalComponent component)
+        {
+            if (component == null)
+                return "Componente desconhecido. Compare as descrições com o catálogo.";
+
+            var builder = new StringBuilder();
+            if (!string.IsNullOrWhiteSpace(component.Description))
+                builder.Append(component.Description.Trim());
+
+            if (component.IsPrimary)
+            {
+                if (builder.Length > 0)
+                    builder.Append(' ');
+                builder.Append("Dica: é um componente primário; não precisa passar por estação.");
+                return builder.ToString();
+            }
+
+            string processHint = FindProcessHint(component);
+            if (!string.IsNullOrEmpty(processHint))
+            {
+                if (builder.Length > 0)
+                    builder.Append(' ');
+                builder.Append(processHint);
+            }
+            else if (component.ProcessedBy != ProcessType.None)
+            {
+                if (builder.Length > 0)
+                    builder.Append(' ');
+                builder.Append("Dica: nasce de um processo de ").Append(component.ProcessedBy).Append('.');
+            }
+            else
+            {
+                if (builder.Length > 0)
+                    builder.Append(' ');
+                builder.Append("Dica: compare esta descrição com o catálogo de componentes.");
+            }
+
+            return builder.ToString();
+        }
+
+        void AddCatalogEntry(List<GrimoireCatalogEntry> entries, HashSet<string> seen, AlchemicalComponent component)
+        {
+            string key = ComponentKey(component);
+            if (string.IsNullOrEmpty(key) || !seen.Add(key))
+                return;
+
+            string construction = GetComponentConstruction(key);
+            if (string.IsNullOrEmpty(construction))
+                construction = BuildConstruction(component);
+
+            entries.Add(new GrimoireCatalogEntry
+            {
+                Id = key,
+                Name = component.DisplayName,
+                Description = component.Description,
+                Construction = DescribeConstruction(construction, component),
+                Tint = component.Tint,
+                Component = component
+            });
+        }
+
+        static string DescribeConstruction(string construction, AlchemicalComponent component)
+        {
+            if (!string.IsNullOrEmpty(construction))
+                return construction;
+
+            if (component == null)
+                return null;
+
+            if (component.IsPrimary)
+                return "Primário — encontrado nas estantes.";
+
+            if (component.ProcessedBy != ProcessType.None)
+                return "Obtido por " + component.ProcessedBy + ".";
+
+            return "Sem registro de como confeccionar.";
+        }
+
+        string FindProcessHint(AlchemicalComponent component)
+        {
+            if (component == null)
+                return null;
+
+            string hint = FindProcessHintIn(database != null ? database.processingProfiles : null, component);
+            if (!string.IsNullOrEmpty(hint))
+                return hint;
+
+            return FindProcessHintIn(database != null ? database.RuntimeProfiles : null, component);
+        }
+
+        static string FindProcessHintIn(IEnumerable<ProcessingProfile> profiles, AlchemicalComponent component)
+        {
+            if (profiles == null || component == null)
+                return null;
+
+            foreach (var profile in profiles)
+            {
+                if (profile == null || profile.outcomes == null)
+                    continue;
+
+                for (int i = 0; i < profile.outcomes.Count; i++)
+                {
+                    var outcome = profile.outcomes[i];
+                    if (outcome == null || outcome.output == null)
+                        continue;
+                    if (outcome.output == profile.input)
+                        continue;
+                    if (outcome.output != component && outcome.output.Id != component.Id)
+                        continue;
+
+                    string input = profile.input != null ? profile.input.DisplayName : "outro componente";
+                    return "Dica: passa por " + profile.process + " a partir de " + input
+                        + " e chega ao estado " + outcome.outputState + ".";
+                }
+            }
+
+            return null;
         }
 
         public bool IsComponentIdDiscovered(string id)
@@ -167,6 +407,11 @@ namespace Fulliron.Alchemy
                     state.componentNames[index] = component.DisplayName;
                     changed = true;
                 }
+                if (state.componentDescriptions[index] != component.Description)
+                {
+                    state.componentDescriptions[index] = component.Description;
+                    changed = true;
+                }
                 if (!string.IsNullOrEmpty(construction) && state.componentConstructions[index] != construction)
                 {
                     state.componentConstructions[index] = construction;
@@ -183,6 +428,7 @@ namespace Fulliron.Alchemy
 
             state.components.Add(key);
             state.componentNames.Add(component.DisplayName);
+            state.componentDescriptions.Add(component.Description);
             state.componentConstructions.Add(construction);
             Save();
             Changed?.Invoke();
@@ -267,6 +513,8 @@ namespace Fulliron.Alchemy
             state = loaded;
             if (state.components == null)
                 state.components = new List<string>();
+            if (state.componentDescriptions == null)
+                state.componentDescriptions = new List<string>();
             if (state.recipes == null)
                 state.recipes = new List<string>();
             if (state.placements == null)
@@ -278,18 +526,26 @@ namespace Fulliron.Alchemy
 
         void EnsureComponentNames()
         {
+            if (state.components == null)
+                state.components = new List<string>();
             if (state.componentNames == null)
                 state.componentNames = new List<string>();
+            if (state.componentDescriptions == null)
+                state.componentDescriptions = new List<string>();
             if (state.componentConstructions == null)
                 state.componentConstructions = new List<string>();
 
             while (state.componentNames.Count < state.components.Count)
                 state.componentNames.Add(null);
+            while (state.componentDescriptions.Count < state.components.Count)
+                state.componentDescriptions.Add(null);
             while (state.componentConstructions.Count < state.components.Count)
                 state.componentConstructions.Add(null);
 
             while (state.componentNames.Count > state.components.Count)
                 state.componentNames.RemoveAt(state.componentNames.Count - 1);
+            while (state.componentDescriptions.Count > state.components.Count)
+                state.componentDescriptions.RemoveAt(state.componentDescriptions.Count - 1);
             while (state.componentConstructions.Count > state.components.Count)
                 state.componentConstructions.RemoveAt(state.componentConstructions.Count - 1);
         }

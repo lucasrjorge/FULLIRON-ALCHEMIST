@@ -5,6 +5,7 @@ namespace Fulliron.Alchemy
     public static class StationVfx
     {
         static Material particleMaterial;
+        static Material debrisMaterial;
         static Texture2D softDot;
 
         static void EnsureMaterial()
@@ -89,6 +90,128 @@ namespace Fulliron.Alchemy
             renderer.sortingFudge = 0.4f;
 
             return ps;
+        }
+
+        public static ParticleSystem Fire(Transform parent, Vector3 position)
+        {
+            var ps = CreateSystem("VFX_FogoComponente", parent, position, true);
+            var main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.18f, 0.5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.08f);
+            main.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(1f, 0.42f, 0.08f, 0.95f),
+                new Color(1f, 0.82f, 0.3f, 0.9f));
+            main.gravityModifier = -0.35f;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 22f;
+            shape.radius = 0.035f;
+
+            var colorOverLifetime = ps.colorOverLifetime;
+            colorOverLifetime.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(new Color(1f, 0.78f, 0.25f), 0f),
+                    new GradientColorKey(new Color(1f, 0.3f, 0.05f), 0.55f),
+                    new GradientColorKey(new Color(0.25f, 0.08f, 0.04f), 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0.85f, 0f),
+                    new GradientAlphaKey(0.55f, 0.6f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            colorOverLifetime.color = new ParticleSystem.MinMaxGradient(gradient);
+
+            var light = ps.gameObject.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 0.6f;
+            light.intensity = 0.6f;
+            light.color = new Color(1f, 0.5f, 0.16f);
+            light.shadows = LightShadows.None;
+
+            ps.Play();
+            return ps;
+        }
+
+        public static void DebrisBurst(Vector3 origin, Vector3 surfacePoint, Color color,
+            int count = 4, float scale = 1f, float linger = 6f)
+        {
+            EnsureDebrisMaterial();
+            if (debrisMaterial == null)
+                return;
+
+            Color shardColor = color;
+            int pieces = Mathf.Clamp(count, 1, 12);
+            for (int i = 0; i < pieces; i++)
+            {
+                var shard = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                shard.name = "VFX_Fragmento";
+                var collider = shard.GetComponent<Collider>();
+                if (collider != null)
+                {
+                    collider.enabled = false;
+                    Object.Destroy(collider);
+                }
+
+                float size = Random.Range(0.012f, 0.038f) * Mathf.Max(0.5f, scale);
+                shard.transform.localScale = new Vector3(
+                    size,
+                    size * Random.Range(0.6f, 1.5f),
+                    size * Random.Range(0.5f, 1.2f));
+                shard.transform.rotation = Random.rotation;
+
+                var renderer = shard.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = debrisMaterial;
+                var block = new MaterialPropertyBlock();
+                block.SetColor("_BaseColor", shardColor);
+                block.SetColor("_Color", shardColor);
+                block.SetColor("_EmissionColor", shardColor * 1.8f);
+                renderer.SetPropertyBlock(block);
+
+                float angle = Random.value * Mathf.PI * 2f;
+                float radius = Random.Range(0.05f, 0.2f) * Mathf.Max(0.6f, scale);
+                var rest = surfacePoint
+                           + new Vector3(Mathf.Cos(angle) * radius, size * 0.55f + Random.Range(0f, 0.02f),
+                               Mathf.Sin(angle) * radius);
+                var start = origin + Random.insideUnitSphere * 0.025f;
+                var debris = shard.AddComponent<VfxDebris>();
+                debris.Configure(start, rest,
+                    Random.Range(0.06f, 0.2f) * Mathf.Max(0.6f, scale),
+                    Random.Range(0.45f, 0.8f),
+                    linger + Random.Range(0f, 2f),
+                    Random.Range(120f, 420f));
+            }
+        }
+
+        static void EnsureDebrisMaterial()
+        {
+            if (debrisMaterial != null)
+                return;
+
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                shader = Shader.Find("Standard");
+            if (shader == null)
+                shader = Shader.Find("Sprites/Default");
+            if (shader == null)
+            {
+                Debug.LogWarning("[Fulliron] Shader de fragmentos não encontrado.");
+                return;
+            }
+
+            debrisMaterial = new Material(shader);
+            debrisMaterial.SetColor("_BaseColor", Color.white);
+            debrisMaterial.SetColor("_Color", Color.white);
+            debrisMaterial.EnableKeyword("_EMISSION");
+            debrisMaterial.SetColor("_EmissionColor", Color.black);
+            debrisMaterial.hideFlags = HideFlags.HideAndDontSave;
         }
 
         public static ParticleSystem Smoke(Transform parent, Vector3 position, Color color)

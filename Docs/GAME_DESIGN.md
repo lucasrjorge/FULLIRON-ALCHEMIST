@@ -185,8 +185,8 @@ Convenção: `Componente (Elemento)` = o componente vai na âncora daquele eleme
 |---|---|
 | Ignis | Sal |
 | Terra | Mercúrio |
-| Aqua | Orvalho cristalizado |
-| Aer | Prata filtrada |
+| Aqua | Cálcio |
+| Aer | Prata |
 
 Resultado: árvore. É a primeira cadeia concreta do jogo completo e usa os 10 primários (Prata) fora do antigo subconjunto do protótipo.
 

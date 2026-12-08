@@ -34,6 +34,8 @@ namespace Fulliron.Alchemy
         bool itemHidden;
         bool cached;
         ParticleSystem waterStream;
+        float debrisTimer;
+        float lastDebrisProgress;
 
         void Awake()
         {
@@ -171,13 +173,41 @@ namespace Fulliron.Alchemy
                     bubble.transform.position = Vector3.Lerp(bubbleStart, tubeBottom, travel);
                 }
 
+                if (!finished && progress > lastDebrisProgress + 0.06f)
+                {
+                    debrisTimer -= Time.deltaTime;
+                    if (debrisTimer <= 0f)
+                    {
+                        SpawnDebris(item, progress);
+                        lastDebrisProgress = progress;
+                        debrisTimer = 0.16f;
+                    }
+                }
+
                 if (finished)
                     RestoreItem();
             }
             else
             {
+                lastDebrisProgress = 0f;
+                debrisTimer = 0f;
                 RestoreItem();
             }
+        }
+
+        void SpawnDebris(AlchemicalItem item, float progress)
+        {
+            if (item == null)
+                return;
+
+            var tint = item.Component != null ? item.Component.Tint : Color.cyan;
+            var origin = bubble != null ? bubble.transform.position : item.transform.position;
+            var surface = new Vector3(
+                item.transform.position.x,
+                item.transform.position.y - 0.05f,
+                item.transform.position.z);
+
+            StationVfx.DebrisBurst(origin, surface, tint, 2, 0.7f + progress * 0.4f, 10f);
         }
 
         void Slide(Transform grade, int index, float progress)
@@ -195,6 +225,8 @@ namespace Fulliron.Alchemy
 
             RestoreItem();
             renderedItem = item;
+            lastDebrisProgress = 0f;
+            debrisTimer = 0f;
             if (item == null)
                 return;
 

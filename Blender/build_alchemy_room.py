@@ -4,14 +4,18 @@ import math
 import os
 from mathutils import Vector, Matrix
 
-ROOT = "/home/iron/FULLIRON-ALCHEMIST"
+try:
+    _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    _SCRIPT_DIR = os.getcwd()
+ROOT = os.environ.get("FULLIRON_ROOT", os.path.dirname(_SCRIPT_DIR))
 BLEND_DIR = os.path.join(ROOT, "Blender")
 RENDER_DIR = os.path.join(ROOT, "Docs", "Images", "SalaDeAlquimia")
 BLEND_PATH = os.path.join(BLEND_DIR, "SalaDeAlquimia.blend")
 os.makedirs(RENDER_DIR, exist_ok=True)
 
 SCENE_NAME = "SalaDeAlquimia"
-SIDE = 5.5
+SIDE = 4.6
 RADIUS = SIDE / (2.0 * math.sin(math.pi / 8.0))
 APOTHEM = RADIUS * math.cos(math.pi / 8.0)
 WALL_H = 5.6
@@ -20,7 +24,9 @@ DOME_TOP = 12.4
 DOME_RISE = DOME_TOP - DRUM_H
 OCULUS_R = 0.7
 THICK = 0.36
-WIN_HALF = 2.28
+WIN_HALF = SIDE * 0.5 - 0.47
+WIN_SCALE = WIN_HALF / 2.28
+SIDE_SCALE = SIDE / 5.5
 WIN_SILL = 1.32
 WIN_SPRING = 4.15
 WIN_RISE = 1.0
@@ -495,7 +501,7 @@ def build_room(scene, root, collections):
                              0.16, 0.54, MAT_STONE_LIGHT, window_col, root)
 
         for u in (-1.14, 0.0, 1.14):
-            local_box(f"Montante_{edge_name}_{u:+.1f}", frame, u, -0.02, 2.72,
+            local_box(f"Montante_{edge_name}_{u:+.1f}", frame, u * WIN_SCALE, -0.02, 2.72,
                       0.07, 0.12, 2.8, MAT_STONE_DARK, window_col, root)
         for w in (2.25, 3.25):
             local_box(f"Travessa_{edge_name}_{w:.1f}", frame, 0.0, -0.02, w,
@@ -512,7 +518,7 @@ def build_room(scene, root, collections):
         local_box(f"Guarda_Corpo_Base_{edge_name}", frame, 0.0, -0.245, 0.24,
                   SIDE - 0.3, 0.035, 0.04, MAT_GOLD, detail_col, root)
         for offset in (-1.7, -0.55, 0.55, 1.7):
-            local_box(f"Painel_{edge_name}_{offset:+.1f}", frame, offset, -0.245, 0.68,
+            local_box(f"Painel_{edge_name}_{offset:+.1f}", frame, offset * SIDE_SCALE, -0.245, 0.68,
                       0.06, 0.02, 0.72, MAT_WOOD_DARK, detail_col, root)
 
         local_box(f"Cornija_{edge_name}", frame, 0.0, -0.02, 5.54,
@@ -868,13 +874,19 @@ def add_camera(scene, collection, name, location, target, lens):
 
 def build_scene():
     global MAT_STONE
-    if bpy.context.window is None:
-        return
-    old_scene = bpy.context.window.scene
-    scene = bpy.data.scenes.get(SCENE_NAME)
-    if scene is None:
-        scene = bpy.data.scenes.new(SCENE_NAME)
-    bpy.context.window.scene = scene
+    window = bpy.context.window
+    if window is not None:
+        scene = bpy.data.scenes.get(SCENE_NAME)
+        if scene is None:
+            scene = bpy.data.scenes.new(SCENE_NAME)
+        window.scene = scene
+    else:
+        scene = bpy.context.scene
+        if scene.name != SCENE_NAME:
+            existing = bpy.data.scenes.get(SCENE_NAME)
+            if existing is not None:
+                bpy.data.scenes.remove(existing)
+            scene.name = SCENE_NAME
     clear_scene(scene)
     create_materials()
     scene.unit_settings.system = 'METRIC'

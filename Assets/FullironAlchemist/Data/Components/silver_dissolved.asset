@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: silver_dissolved
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: silver_dissolved
-  displayName: Prata Filtrada
+  displayName: Prata Dissolvido
   description: Variante dissolvida de Prata.
   primary: 0
   defaultState: 2

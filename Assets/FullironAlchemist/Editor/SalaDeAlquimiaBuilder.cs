@@ -116,8 +116,8 @@ namespace Fulliron.EditorTools
                 backdrop.transform.rotation = Quaternion.AngleAxis(180f, Vector3.up) * backdrop.transform.rotation;
             }
 
-            BuildColliders(room.transform);
-            SetupXrRig(rotate);
+            float apothem = BuildColliders(room.transform);
+            SetupXrRig(apothem);
             SetupLighting();
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -260,12 +260,27 @@ namespace Fulliron.EditorTools
             return renderer != null && renderer.bounds.center.z < 0f;
         }
 
-        static void BuildColliders(Transform room)
+        static float BuildColliders(Transform room)
         {
+            float apothem = 6.639f;
+            float side = 5.5f;
+            float wallHeight = 5.6f;
+
+            var fe = room.GetComponentsInChildren<Transform>(true)
+                .FirstOrDefault(t => t.name.StartsWith("Parede_FE"));
+            var renderer = fe != null ? fe.GetComponent<MeshRenderer>() : null;
+            if (renderer != null)
+            {
+                var bounds = renderer.bounds;
+                apothem = new Vector2(bounds.center.x, bounds.center.z).magnitude;
+                side = Mathf.Max(bounds.size.x, bounds.size.z) - 0.08f;
+                wallHeight = bounds.size.y;
+            }
+
             var floor = new GameObject("SalaDeAlquimia_Chao");
             floor.transform.position = new Vector3(0f, -0.1f, 0f);
             var floorCollider = floor.AddComponent<BoxCollider>();
-            floorCollider.size = new Vector3(14.2f, 0.2f, 14.2f);
+            floorCollider.size = new Vector3(apothem * 2f + 0.92f, 0.2f, apothem * 2f + 0.92f);
             floor.AddComponent<TeleportationArea>();
 
             var colliders = new GameObject("SalaDeAlquimia_Colisores").transform;
@@ -275,20 +290,22 @@ namespace Fulliron.EditorTools
                 var normal = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 var wall = new GameObject($"Colisor_Parede_{i + 1}");
                 wall.transform.SetParent(colliders, false);
-                wall.transform.position = normal * 6.639f + Vector3.up * 2.8f;
+                wall.transform.position = normal * apothem + Vector3.up * (wallHeight * 0.5f);
                 wall.transform.rotation = Quaternion.LookRotation(normal, Vector3.up);
                 var collider = wall.AddComponent<BoxCollider>();
-                collider.size = new Vector3(5.5f, 5.6f, 0.4f);
+                collider.size = new Vector3(side, wallHeight, 0.4f);
             }
+
+            return apothem;
         }
 
-        static void SetupXrRig(bool rotated)
+        static void SetupXrRig(float apothem)
         {
             var rig = GameObject.Find("XR Origin (XR Rig)");
             if (rig == null)
                 return;
 
-            rig.transform.position = new Vector3(0f, 0f, -4.4f);
+            rig.transform.position = new Vector3(0f, 0f, -(apothem - 2.24f));
             rig.transform.rotation = Quaternion.identity;
 
             var origin = rig.GetComponent<XROrigin>();

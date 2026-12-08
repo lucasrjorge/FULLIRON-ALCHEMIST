@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: tin_supercalcined
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: tin_supercalcined
-  displayName: Estanho Supercalcinado
+  displayName: "\xC9rbio"
   description: Variante supercalcinada de Estanho.
   primary: 0
   defaultState: 5

@@ -47,6 +47,17 @@ namespace Fulliron.Alchemy
         public float Exposure01 => exposure;
         public bool IsFinished => finished;
 
+        public int CurrentStage
+        {
+            get
+            {
+                if (exposure < stage1) return 0;
+                if (exposure < stage2) return 1;
+                if (exposure < stage3) return 2;
+                return 3;
+            }
+        }
+
         void Start()
         {
             if (grimoire == null)

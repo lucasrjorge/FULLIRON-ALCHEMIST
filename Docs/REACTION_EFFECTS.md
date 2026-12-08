@@ -43,13 +43,13 @@ O 4º estado de Calcinatio foi criado para os 10 primários (`Vitrificado_<Prim�
 - `ICorrectableHazard` — contrato para anomalias corrigíveis pelo Papiro.
 - `CorrectionPapyrus` agora corrige qualquer `ICorrectableHazard` ativo, não só a gravidade.
 - `PlayerEffectFlags.Blur` e `PlayerEffectFlags.ChromaticAberration`, implementados com `DepthOfField` e `ChromaticAberration` do URP.
-- `EffectAudio` — cliques de Geiger, explosão, vento, teleporte, fogo e whoosh gerados em runtime.
+- `EffectAudio` — cliques de Geiger, explosão, vento, teleporte, fogo, whoosh, crescimento de árvore e respingo gerados em runtime.
 
 ### Efeitos
 
 | Prefab | Script | Papel |
 | --- | --- | --- |
-| `Reaction_Tree` | `TreeReactionEffect` | Crescimento em três grupos (raízes, tronco, copa); fogo após 2 s na falha |
+| `Reaction_Tree` | `TreeReactionEffect` | Crescimento em ordem raízes → tronco → galhos → folhas; fogo progressivo após 2 s na falha; carbonização e vapor ao apagar |
 | `Reaction_Potassium` | `PotassiumEffect` | Esfera verde, luz, faíscas e cliques de Geiger |
 | `Reaction_Hurricane` | `HurricaneEffect` | Vórtice girando dentro de um frasco de vidro |
 | `Reaction_HappyGolem` | `HappyGolemEffect` + `GolemController` | Golem andarilho com rosto feliz; dobra de tamanho na falha |
@@ -59,7 +59,35 @@ O 4º estado de Calcinatio foi criado para os 10 primários (`Vitrificado_<Prim�
 | `Failure_HurricaneChaos` | `HurricaneChaosEffect` | Gira todos os `Rigidbody`; corrigível pelo Papiro |
 | `Failure_MetalBlock` | — | Bloco de metal física e pegável |
 | `Failure_LabFire` | `FireHazard` | Foco de fogo apagável pelo balde |
+| `WaterSplash` | — | Respingo de água instanciado pelo balde ao apagar fogo |
 | `Failure_Scorch` | — | Marca queimada persistente |
+
+### Reação Árvore — implementação completa
+
+A Árvore é a primeira cadeia jogável e serve de referência para as próximas reações.
+
+**Receita**
+
+| Âncora | Componente |
+| --- | --- |
+| Ignis | Sal (`salt`, Raw) |
+| Terra | Mercúrio (`mercury`, Raw) |
+| Aqua | Cálcio (`dew_crystal_weak`, Crystallized) |
+| Aer | Prata (`silver`, Raw) |
+
+**Sucesso:** a árvore cresce do chão da mesa em ordem raízes, tronco, galhos e folhas. O crescimento dura 2,8 s, tem som sintetizado de seiva/folhas, partículas de folhas e balanço suave da copa depois de pronta. A árvore permanece na cena como resultado.
+
+**Posições erradas (`WrongPlacement`):** a mesma árvore cresce, solta fumaça na base por 2 s e então começa a pegar fogo de baixo para cima. O fogo tem três emissores (base, tronco e copa) com atraso progressivo, luz pulsante, brasas e som em loop. Um aviso em texto mundial mostra “FOGO! Apague com o balde d'água.”.
+
+**Correção:** o balde precisa estar cheio. Ao encostar no volume de trigger da árvore, o balde joga a água (partículas de respingo + som), apaga o fogo e esvazia. A árvore fica carbonizada, solta vapor, derruba folhas e mostra “Fogo apagado. A árvore ficou carbonizada.” por alguns segundos. O fogo global antigo de `WrongPlacement` não é mais aceso quando a receita tem efeito próprio, então apagar a árvore resolve a falha inteira.
+
+**Detalhes técnicos**
+
+- `TreeReactionEffect` recebe arrays de partes, tempos normalizados de início/fim e overshoot por parte; cada parte cresce a partir do próprio pivô, sem encolher o conjunto inteiro.
+- `FireHazard` expõe `Ignited` e `Extinguished`, toca som de fogo em loop e aceita extinção por contato.
+- `WaterBucket` detecta `FireHazard` por `OnTriggerEnter` e `OnCollisionEnter`, só apaga fogo aceso, esvazia depois do uso e instancia `WaterSplash`.
+- O `Reaction_Arvore.asset` guarda o `successEffectPrefab` e o `failureProfile.failureEffectPrefab` apontando para `Reaction_Tree`, com `cleanupType = WaterBucket`.
+- `ReactionEffectsBuilder` constrói os materiais de casca/folhas/carbonizado, o prefab da árvore, o respingo, o áudio e a receita. `SalaArtFixesIntegration` liga o `WaterSplash` ao balde da cena.
 
 ### Componentes de resultado
 
@@ -79,10 +107,12 @@ Para montar a sala inteira, use **Fulliron > Prototype > Montar Sala de Alquimia
 O menu **Fulliron > Prototype > Construir Efeitos das Reações** é idempotente e:
 
 1. Cria/atualiza os materiais em `Assets/FullironAlchemist/Materials/Reactions/`.
-2. Constrói os 11 prefabs em `Assets/FullironAlchemist/Prefabs/Reactions/`.
+2. Constrói os 12 prefabs em `Assets/FullironAlchemist/Prefabs/Reactions/`.
 3. Cria/atualiza os componentes de resultado, os 10 vitrificados e o 4º outcome dos perfis de Calcinatio.
 4. Cria/atualiza as seis receitas em `Assets/FullironAlchemist/Data/Reactions/`.
 5. Adiciona componentes e receitas ao banco.
+
+Depois de construir os efeitos, rode **Fulliron > Prototype > Corrigir Arte e Interações da Sala** para ligar o `WaterSplash` ao `WaterBucket` da cena (o construtor completo já faz isso).
 
 Se outro construtor reconstruir o `AlchemyDatabase`, rode este menu novamente para readicionar as receitas e os componentes de resultado.
 
@@ -97,6 +127,8 @@ Se outro construtor reconstruir o `AlchemyDatabase`, rode este menu novamente pa
   - Adaga: `TableCleanup`
   - Bola de fogo: `WaterBucket`
 - Os prefabs com `ReactionEffect` foram instanciados e tiveram `PlaySuccess`/`PlayFailure` chamados em modo de edição sem exceções. Os prefabs de fogo, marca queimada e bloco de metal são visuais/físicos e não têm controlador de efeito.
+- Teste de lógica: **87 passaram, 0 falharam**, incluindo Árvore com sucesso, Árvore com âncoras trocadas (`WrongPlacement`), `cleanupType = WaterBucket` e os dois prefabs de efeito preenchidos.
+- Teste em Play Mode da Árvore: `PlayFailure` cresceu a árvore, o `FireHazard` acendeu após o atraso, o aviso apareceu, o balde cheio foi colocado no trigger, a água apagou o fogo, o balde esvaziou, o material trocou para `M_Reaction_Charred` e o texto de extinção apareceu. `PlaySuccess` não acendeu fogo.
 - O console da Unity não apresentou erros de compilação nem de execução do builder.
 
 ## Pendências e observações

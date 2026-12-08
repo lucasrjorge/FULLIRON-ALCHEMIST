@@ -131,6 +131,17 @@ namespace Fulliron.Alchemy.Editor
                     new[] { AlchemicalElement.Ignis, AlchemicalElement.Terra, AlchemicalElement.Aqua, AlchemicalElement.Aer },
                     new[] { salt, mercury, calcium, silver });
                 Check("Árvore sucesso", tree.success && tree.recipe == arvore, ref passed, ref failed);
+                Check("Árvore tem efeito de sucesso", arvore.successEffectPrefab != null, ref passed, ref failed);
+                Check("Árvore tem efeito de posição errada", arvore.failureProfile != null &&
+                    arvore.failureProfile.failureEffectPrefab != null, ref passed, ref failed);
+
+                var treeWrong = Resolve(database, "ouro",
+                    new[] { AlchemicalElement.Ignis, AlchemicalElement.Terra, AlchemicalElement.Aqua, AlchemicalElement.Aer },
+                    new[] { mercury, salt, calcium, silver });
+                Check("Árvore posição errada", !treeWrong.success &&
+                    treeWrong.defect == DefectType.WrongPlacement, ref passed, ref failed);
+                Check("Árvore posição errada usa o balde", treeWrong.failure != null &&
+                    treeWrong.failure.cleanupType == CleanupType.WaterBucket, ref passed, ref failed);
             }
 
             if (teste != null)

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: dew_crystal_stable
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: dew_crystal_stable
-  displayName: Orvalho Cristalizado
+  displayName: "Cristal de Orvalho Est\xE1vel"
   description: "Cristal est\xE1vel de Orvalho."
   primary: 0
   defaultState: 10

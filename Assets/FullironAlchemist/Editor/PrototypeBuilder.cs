@@ -499,10 +499,8 @@ namespace Fulliron.Alchemy.Editor
             GenerateVariants(tin, variantComponents, variantProfiles);
             GenerateVariants(lead, variantComponents, variantProfiles);
 
-            var dewCrystal = FindById(variantComponents, "dew_crystal_stable");
-            var silverFiltered = FindById(variantComponents, "silver_dissolved");
-            RenameComponent(dewCrystal, "Orvalho Cristalizado");
-            RenameComponent(silverFiltered, "Prata Filtrada");
+            var dewCrystal = FindById(variantComponents, "dew_crystal_weak");
+            RenameComponent(dewCrystal, "Cálcio");
 
             var all = new List<AlchemicalComponent>
             {
@@ -545,7 +543,7 @@ namespace Fulliron.Alchemy.Editor
                 sulfurCrystalWeak, sulfurCrystalStable, sulfurCrystalUnstable);
 
             var ouroReaction = CreateOuroReaction(sulfurCalcined, salt, dew, gold);
-            var treeReaction = CreateTreeReaction(salt, mercury, dewCrystal, silverFiltered, arvore);
+            var treeReaction = CreateTreeReaction(salt, mercury, dewCrystal, silver, arvore);
             var dissolutioTestReaction = CreateDissolutioTestReaction(sulfurDissolved, salt, dew, iron, gold);
 
             database.components.Clear();
@@ -1053,7 +1051,7 @@ namespace Fulliron.Alchemy.Editor
             AlchemicalComponent salt,
             AlchemicalComponent mercury,
             AlchemicalComponent dewCrystal,
-            AlchemicalComponent silverFiltered,
+            AlchemicalComponent silverComponent,
             AlchemicalComponent tree)
         {
             const string path = DataFolder + "/Reactions/Reaction_Arvore.asset";
@@ -1067,7 +1065,7 @@ namespace Fulliron.Alchemy.Editor
             recipe.id = "arvore";
             recipe.displayName = "Reação Árvore";
             recipe.symbolId = "ouro";
-            recipe.resultDescription = "Sal em Ignis, Mercúrio em Terra, Orvalho Cristalizado em Aqua e Prata Filtrada em Aer formam a Árvore.";
+            recipe.resultDescription = "Sal em Ignis, Mercúrio em Terra, Cálcio em Aqua e Prata em Aer formam a Árvore.";
             recipe.requirements = new List<ReactionRequirement>
             {
                 new ReactionRequirement
@@ -1094,16 +1092,32 @@ namespace Fulliron.Alchemy.Editor
                 new ReactionRequirement
                 {
                     anchorElement = AlchemicalElement.Aer,
-                    exactComponent = silverFiltered,
+                    exactComponent = silverComponent,
                     requireState = true,
-                    requiredState = ComponentState.Dissolved
+                    requiredState = ComponentState.Raw
                 }
             };
             recipe.result = tree;
             recipe.resultState = ComponentState.Raw;
+            recipe.resultComponentId = "tree";
             recipe.consumeComponents = true;
-            recipe.failureProfile = new FailureProfile();
-            recipe.priority = 0;
+            recipe.priority = 20;
+
+            var treePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/FullironAlchemist/Prefabs/Reactions/Reaction_Tree.prefab");
+            recipe.successEffectPrefab = treePrefab;
+            recipe.failureProfile = new FailureProfile
+            {
+                defectType = DefectType.WrongPlacement,
+                cleanupType = CleanupType.WaterBucket,
+                anomalyType = AnomalyType.None,
+                failureEffectPrefab = treePrefab,
+                playerEffect = PlayerEffectFlags.None,
+                playerEffectDuration = 0f,
+                recordInGrimoire = true,
+                failureMessage = "A árvore cresceu nas âncoras erradas e começou a pegar fogo. Apague com o balde d'água."
+            };
+
             EditorUtility.SetDirty(recipe);
             return recipe;
         }

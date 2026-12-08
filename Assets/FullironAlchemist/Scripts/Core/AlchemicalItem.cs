@@ -45,6 +45,8 @@ namespace Fulliron.Alchemy
                 history = new ProcessHistory();
             if (GetComponent<PhysicalOnRelease>() == null)
                 gameObject.AddComponent<PhysicalOnRelease>();
+            if (GetComponent<ComponentStateVfx>() == null)
+                gameObject.AddComponent<ComponentStateVfx>();
             if (applyInitialOnAwake && initialComponent != null)
                 SetData(initialComponent, initialState);
         }

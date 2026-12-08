@@ -48,6 +48,9 @@ namespace Fulliron.EditorTools
                 Step("Efeitos das reações", 0.72f);
                 ReactionEffectsBuilder.BuildAll();
 
+                Step("VFX dos componentes", 0.78f);
+                ComponentVfxIntegration.EnsurePulseAsset();
+
                 Step("Arte, levers e animações", 0.86f);
                 SalaArtFixesIntegration.ApplyAll();
 

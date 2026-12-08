@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Fulliron.Alchemy;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -64,6 +65,7 @@ namespace Fulliron.EditorTools
 
             BuildScorchPrefab();
             BuildLabFirePrefab();
+            BuildWaterSplashPrefab();
             BuildTreePrefab();
             BuildPotassiumPrefab();
             BuildHurricanePrefab();
@@ -92,8 +94,10 @@ namespace Fulliron.EditorTools
 
             Toon("M_Reaction_Bark", "#6B4A2B");
             Toon("M_Reaction_BarkDark", "#4A301C");
+            Toon("M_Reaction_BarkLight", "#825C36");
             Toon("M_Reaction_Leaf", "#3E8A3A");
             Toon("M_Reaction_LeafLight", "#78C64A");
+            Toon("M_Reaction_LeafDeep", "#2D6B2B");
             Toon("M_Reaction_Stone", "#8A8A82");
             Toon("M_Reaction_StoneDark", "#5E5E58");
             Toon("M_Reaction_Face", "#17120E");
@@ -103,6 +107,7 @@ namespace Fulliron.EditorTools
             Toon("M_Reaction_Hurricane", "#8FE8FF", 0.8f, "#8FE8FF");
             Toon("M_Reaction_Fire", "#FF7A1A", 3.0f, "#FF6A12");
             Toon("M_Reaction_Scorch", "#1E1410");
+            Toon("M_Reaction_Charred", "#2A1D15");
             Toon("M_Reaction_Radiation", "#5FFF7A", 4.0f, "#5FFF7A");
             Toon("M_Reaction_Wind", "#C8F4FF", 0.5f, "#8FE8FF");
 
@@ -114,6 +119,8 @@ namespace Fulliron.EditorTools
             Particle("M_FX_Green", "#5FFF7A", "#5FFF7A");
             Particle("M_FX_Spark", "#FFE08A", "#FFE08A");
             Particle("M_FX_Smoke", "#5A5450", "#000000");
+            Particle("M_FX_Steam", "#D8D8D8", "#3A3A3A");
+            Particle("M_FX_Water", "#BFE8F5", "#8FD8FF");
             Particle("M_FX_Teleport", "#C08AFF", "#C08AFF");
         }
 
@@ -231,100 +238,310 @@ namespace Fulliron.EditorTools
             var trigger = root.AddComponent<BoxCollider>();
             trigger.center = new Vector3(0f, 0.45f, 0f);
             trigger.size = new Vector3(0.85f, 0.9f, 0.85f);
+            trigger.isTrigger = true;
+
+            var audio = Audio(root.transform, "FireAudio");
+            audio.loop = true;
+            audio.volume = 0.4f;
 
             var serialized = new SerializedObject(fire);
             serialized.FindProperty("fireRoot").objectReferenceValue = fireRoot;
             serialized.FindProperty("fireLight").objectReferenceValue = glow;
             serialized.FindProperty("fireParticles").objectReferenceValue = flames;
+            serialized.FindProperty("fireAudio").objectReferenceValue = audio;
             serialized.FindProperty("autoExtinguishAfter").floatValue = 0f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             SavePrefab(root, "Failure_LabFire");
         }
 
+        static void BuildWaterSplashPrefab()
+        {
+            var root = new GameObject("WaterSplash");
+
+            var drops = Particles(root.transform, "Drops", materials["M_FX_Water"],
+                false, 55, 0.7f, 0.07f, 2.8f, 0.18f, new Color(0.72f, 0.9f, 1f, 0.95f));
+            drops.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+
+            var main = drops.main;
+            main.gravityModifier = 1.6f;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+
+            var shape = drops.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 38f;
+            shape.radius = 0.12f;
+
+            var mist = Particles(root.transform, "Mist", materials["M_FX_Steam"],
+                false, 14, 0.9f, 0.18f, 0.5f, 0.22f, new Color(0.82f, 0.92f, 0.95f, 0.45f));
+            mist.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+
+            SavePrefab(root, "WaterSplash");
+        }
+
         static void BuildTreePrefab()
         {
             var root = new GameObject("Reaction_Tree");
-            var roots = new GameObject("Roots");
-            roots.transform.SetParent(root.transform, false);
-            for (int i = 0; i < 6; i++)
-            {
-                float angle = Mathf.Lerp(0f, Mathf.PI * 2f, i / 6f);
-                Vector3 start = new Vector3(0f, 0.08f, 0f);
-                Vector3 end = new Vector3(Mathf.Cos(angle) * 0.45f, 0.01f, Mathf.Sin(angle) * 0.45f);
-                Limb(roots.transform, $"Root_{i}", start, end, 0.045f, materials["M_Reaction_BarkDark"]);
-            }
+            var visual = new GameObject("Visual");
+            visual.transform.SetParent(root.transform, false);
+            var sway = new GameObject("Sway");
+            sway.transform.SetParent(visual.transform, false);
 
-            var trunk = new GameObject("Trunk");
-            trunk.transform.SetParent(root.transform, false);
-            Limb(trunk.transform, "TrunkBase", new Vector3(0f, 0f, 0f), new Vector3(0f, 1.1f, 0f), 0.14f,
-                materials["M_Reaction_Bark"]);
-            Limb(trunk.transform, "TrunkTop", new Vector3(0f, 0.85f, 0f), new Vector3(0f, 1.75f, 0f), 0.095f,
-                materials["M_Reaction_Bark"]);
-            for (int i = 0; i < 6; i++)
-            {
-                float angle = Mathf.Lerp(0f, Mathf.PI * 2f, i / 6f);
-                Vector3 start = new Vector3(0f, Mathf.Lerp(0.55f, 0.9f, i / 6f), 0f);
-                Vector3 end = new Vector3(Mathf.Cos(angle) * 0.55f, 1.35f + 0.18f * (i % 2), Mathf.Sin(angle) * 0.55f);
-                Limb(trunk.transform, $"Branch_{i}", start, end, 0.055f, materials["M_Reaction_Bark"]);
-            }
+            var parts = new List<Transform>();
+            var starts = new List<float>();
+            var ends = new List<float>();
+            var overshoots = new List<float>();
 
-            var canopy = new GameObject("Canopy");
-            canopy.transform.SetParent(root.transform, false);
-            Vector3[] clusters =
+            Vector3[] trunk =
             {
-                new Vector3(0f, 1.85f, 0f),
-                new Vector3(0.48f, 1.55f, 0.1f),
-                new Vector3(-0.45f, 1.6f, -0.12f),
-                new Vector3(0.18f, 1.45f, -0.45f),
-                new Vector3(-0.15f, 1.5f, 0.42f),
-                new Vector3(0.3f, 1.9f, 0.35f),
-                new Vector3(-0.35f, 1.9f, 0.3f)
+                new Vector3(0.00f, 0.00f, 0.00f),
+                new Vector3(0.03f, 0.55f, 0.01f),
+                new Vector3(-0.02f, 1.05f, 0.04f),
+                new Vector3(0.03f, 1.48f, 0.01f),
+                new Vector3(0.00f, 1.82f, 0.03f)
             };
-            for (int i = 0; i < clusters.Length; i++)
+            float[] trunkRadii = { 0.17f, 0.145f, 0.12f, 0.09f };
+
+            for (int i = 0; i < 7; i++)
             {
-                var leaf = Primitive(PrimitiveType.Sphere, $"LeafCluster_{i}", canopy.transform,
-                    clusters[i], Vector3.one * (0.38f + 0.05f * (i % 3)),
-                    i % 2 == 0 ? materials["M_Reaction_Leaf"] : materials["M_Reaction_LeafLight"], false);
-                leaf.transform.localRotation = Quaternion.Euler(0f, i * 37f, i * 11f);
+                float angle = i * Mathf.PI * 2f / 7f + 0.15f;
+                float reach = 0.52f + 0.08f * (i % 3);
+                Vector3 start = new Vector3(0f, 0.11f, 0f);
+                Vector3 end = new Vector3(Mathf.Cos(angle) * reach, 0.005f, Mathf.Sin(angle) * reach);
+                AddGrowthLimb(visual.transform, $"Root_{i}", start, end, 0.045f,
+                    materials["M_Reaction_BarkDark"], parts, starts, ends, overshoots,
+                    0.00f + i * 0.008f, 0.14f + i * 0.008f);
             }
 
-            var growVfx = Particles(canopy.transform, "GrowLeaves", materials["M_FX_Leaf"],
-                false, 30, 2.2f, 0.08f, 0.05f, 0.35f, new Color(0.4f, 0.85f, 0.3f, 1f));
-            growVfx.transform.localPosition = new Vector3(0f, 1.65f, 0f);
+            for (int i = 0; i < 5; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 5f + 0.65f;
+                Vector3 start = new Vector3(Mathf.Cos(angle) * 0.08f, 0.07f, Mathf.Sin(angle) * 0.08f);
+                Vector3 end = new Vector3(Mathf.Cos(angle) * 0.34f, 0.005f, Mathf.Sin(angle) * 0.34f);
+                AddGrowthLimb(visual.transform, $"RootSurface_{i}", start, end, 0.03f,
+                    materials["M_Reaction_BarkDark"], parts, starts, ends, overshoots,
+                    0.04f + i * 0.01f, 0.17f + i * 0.01f);
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                AddGrowthLimb(visual.transform, $"Trunk_{i}", trunk[i], trunk[i + 1], trunkRadii[i],
+                    materials["M_Reaction_Bark"], parts, starts, ends, overshoots,
+                    0.03f + i * 0.09f, 0.22f + i * 0.10f);
+            }
+
+            int branchCount = 8;
+            for (int i = 0; i < branchCount; i++)
+            {
+                float t = i / (float)(branchCount - 1);
+                float angle = i * Mathf.PI * 2f / branchCount + 0.32f;
+                float y = Mathf.Lerp(0.95f, 1.68f, t);
+                Vector3 basePoint = new Vector3(
+                    Mathf.Lerp(trunk[1].x, trunk[3].x, t), y,
+                    Mathf.Lerp(trunk[1].z, trunk[3].z, t));
+                float length = Mathf.Lerp(0.92f, 0.55f, t);
+                float rise = Mathf.Lerp(0.42f, 0.78f, t);
+                Vector3 end = basePoint + new Vector3(Mathf.Cos(angle) * length, rise, Mathf.Sin(angle) * length);
+
+                float branchStart = 0.40f + i * 0.018f;
+                float branchEnd = 0.67f + i * 0.016f;
+                AddGrowthLimb(sway.transform, $"Branch_{i}", basePoint, end, Mathf.Lerp(0.072f, 0.045f, t),
+                    i % 2 == 0 ? materials["M_Reaction_Bark"] : materials["M_Reaction_BarkLight"],
+                    parts, starts, ends, overshoots, branchStart, branchEnd);
+
+                float twigAngle = angle + (i % 2 == 0 ? 0.62f : -0.62f);
+                Vector3 junction = Vector3.Lerp(basePoint, end, 0.62f);
+                Vector3 twigEnd = junction + new Vector3(Mathf.Cos(twigAngle) * 0.36f, 0.34f,
+                    Mathf.Sin(twigAngle) * 0.36f);
+                AddGrowthLimb(sway.transform, $"Twig_{i}", junction, twigEnd, 0.035f,
+                    materials["M_Reaction_BarkLight"], parts, starts, ends, overshoots,
+                    branchEnd - 0.04f, Mathf.Min(0.92f, branchEnd + 0.14f));
+
+                AddLeafCluster(sway.transform, $"Leaf_Branch_{i}", end + Vector3.up * 0.03f,
+                    0.40f - 0.06f * t, i, parts, starts, ends, overshoots,
+                    branchEnd + 0.01f, Mathf.Min(1f, branchEnd + 0.17f), 0.22f);
+                AddLeafCluster(sway.transform, $"Leaf_Twig_{i}", twigEnd,
+                    0.30f - 0.04f * t, i + 3, parts, starts, ends, overshoots,
+                    Mathf.Min(0.93f, branchEnd + 0.11f), 1f, 0.20f);
+            }
+
+            AddGrowthLimb(sway.transform, "Leader", trunk[4], new Vector3(0.02f, 2.36f, 0.06f), 0.055f,
+                materials["M_Reaction_Bark"], parts, starts, ends, overshoots, 0.48f, 0.70f);
+
+            AddLeafCluster(sway.transform, "Leaf_Crown", new Vector3(0f, 2.38f, 0.03f), 0.52f, 12,
+                parts, starts, ends, overshoots, 0.72f, 1f, 0.24f);
+            AddLeafCluster(sway.transform, "Leaf_CrownL", new Vector3(-0.34f, 2.18f, 0.1f), 0.36f, 13,
+                parts, starts, ends, overshoots, 0.76f, 1f, 0.20f);
+            AddLeafCluster(sway.transform, "Leaf_CrownR", new Vector3(0.36f, 2.12f, -0.08f), 0.34f, 14,
+                parts, starts, ends, overshoots, 0.79f, 1f, 0.20f);
+            AddLeafCluster(sway.transform, "Leaf_CrownB", new Vector3(0.02f, 2.04f, -0.38f), 0.32f, 15,
+                parts, starts, ends, overshoots, 0.82f, 1f, 0.18f);
+
+            for (int i = 0; i < 4; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 4f + 0.9f;
+                Vector3 position = new Vector3(Mathf.Cos(angle) * 0.55f, 1.95f - i * 0.06f,
+                    Mathf.Sin(angle) * 0.55f);
+                AddLeafCluster(sway.transform, $"Leaf_Fill_{i}", position, 0.29f, i + 20,
+                    parts, starts, ends, overshoots, 0.82f + i * 0.02f, 1f, 0.16f);
+            }
+
+            var growVfx = Particles(root.transform, "GrowLeaves", materials["M_FX_Leaf"],
+                false, 34, 2.2f, 0.07f, 0.28f, 0.75f, new Color(0.4f, 0.85f, 0.3f, 1f));
+            growVfx.transform.localPosition = new Vector3(0f, 1.55f, 0f);
+
+            var warningSmoke = Particles(root.transform, "WarningSmoke", materials["M_FX_Smoke"],
+                true, 18, 1.7f, 0.2f, 0.24f, 0.32f, new Color(0.34f, 0.29f, 0.25f, 0.7f));
+            warningSmoke.transform.localPosition = new Vector3(0f, 0.24f, 0f);
 
             var fireRoot = new GameObject("Fire");
             fireRoot.transform.SetParent(root.transform, false);
-            var flames = Particles(fireRoot.transform, "Flames", materials["M_FX_Fire"],
-                true, 50, 1.6f, 0.38f, 0.9f, 0.6f, new Color(1f, 0.38f, 0.08f, 1f));
-            flames.transform.localPosition = new Vector3(0f, 1.2f, 0f);
-            var fireLight = Light(fireRoot.transform, "FireLight", new Color(1f, 0.42f, 0.12f), 3f, 4f);
-            fireLight.transform.localPosition = new Vector3(0f, 1.3f, 0f);
+            var baseFlames = FireEmitter(fireRoot.transform, "Flames_Base",
+                new Vector3(0f, 0.26f, 0f), 42, 0.95f, 0.32f, 0.58f, 0.55f, 0f);
+            var trunkFlames = FireEmitter(fireRoot.transform, "Flames_Trunk",
+                new Vector3(0f, 1.05f, 0f), 46, 1.05f, 0.36f, 0.66f, 0.72f, 0.34f);
+            var crownFlames = FireEmitter(fireRoot.transform, "Flames_Crown",
+                new Vector3(0f, 1.82f, 0f), 38, 0.9f, 0.4f, 0.72f, 0.95f, 0.82f);
+            var embers = Particles(fireRoot.transform, "Embers", materials["M_FX_Spark"],
+                true, 20, 1.9f, 0.055f, 1.15f, 0.6f, new Color(1f, 0.62f, 0.18f, 1f));
+            embers.transform.localPosition = new Vector3(0f, 1.15f, 0f);
+            var emberMain = embers.main;
+            emberMain.gravityModifier = -0.08f;
+            emberMain.startDelay = new ParticleSystem.MinMaxCurve(0.4f);
+
+            var fireLight = Light(fireRoot.transform, "FireLight", new Color(1f, 0.42f, 0.12f), 4f, 5.5f);
+            fireLight.transform.localPosition = new Vector3(0f, 1.18f, 0f);
+
+            var extinguishSteam = Particles(root.transform, "ExtinguishSteam", materials["M_FX_Steam"],
+                false, 38, 1.8f, 0.32f, 0.5f, 0.85f, new Color(0.8f, 0.8f, 0.76f, 0.6f));
+            extinguishSteam.transform.localPosition = new Vector3(0f, 1.08f, 0f);
+            var steamMain = extinguishSteam.main;
+            steamMain.gravityModifier = -0.04f;
+
+            var leafFall = Particles(root.transform, "LeafFall", materials["M_FX_Leaf"],
+                false, 26, 2.1f, 0.06f, 0.22f, 1.15f, new Color(0.52f, 0.58f, 0.24f, 1f));
+            leafFall.transform.localPosition = new Vector3(0f, 1.82f, 0f);
+            var leafMain = leafFall.main;
+            leafMain.gravityModifier = 1.15f;
 
             var trigger = root.AddComponent<BoxCollider>();
-            trigger.center = new Vector3(0f, 1.1f, 0f);
-            trigger.size = new Vector3(1.6f, 2.4f, 1.6f);
+            trigger.center = new Vector3(0f, 1.2f, 0f);
+            trigger.size = new Vector3(2.1f, 2.9f, 2.1f);
+            trigger.isTrigger = true;
+
+            var fireAudio = Audio(root.transform, "FireAudio");
+            fireAudio.loop = true;
+            fireAudio.volume = 0.38f;
 
             var fire = root.AddComponent<FireHazard>();
             var fireSerialized = new SerializedObject(fire);
             fireSerialized.FindProperty("fireRoot").objectReferenceValue = fireRoot;
             fireSerialized.FindProperty("fireLight").objectReferenceValue = fireLight;
-            fireSerialized.FindProperty("fireParticles").objectReferenceValue = flames;
+            fireSerialized.FindProperty("fireParticles").objectReferenceValue = baseFlames;
+            fireSerialized.FindProperty("fireAudio").objectReferenceValue = fireAudio;
+            fireSerialized.FindProperty("autoExtinguishAfter").floatValue = 0f;
             fireSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var warning = CreateWarningLabel(root.transform);
+            var warningText = warning.GetComponent<TMP_Text>();
 
             var effect = root.AddComponent<TreeReactionEffect>();
             var serialized = new SerializedObject(effect);
-            serialized.FindProperty("roots").objectReferenceValue = roots.transform;
-            serialized.FindProperty("trunk").objectReferenceValue = trunk.transform;
-            serialized.FindProperty("canopy").objectReferenceValue = canopy.transform;
-            serialized.FindProperty("fire").objectReferenceValue = fire;
-            serialized.FindProperty("growVfx").objectReferenceValue = growVfx;
+            serialized.FindProperty("visualRoot").objectReferenceValue = visual.transform;
+            serialized.FindProperty("swayRoot").objectReferenceValue = sway.transform;
+            SetTransformArray(serialized.FindProperty("growthParts"), parts);
+            SetFloatArray(serialized.FindProperty("growthStarts"), starts);
+            SetFloatArray(serialized.FindProperty("growthEnds"), ends);
+            SetFloatArray(serialized.FindProperty("growthOvershoot"), overshoots);
             serialized.FindProperty("growDuration").floatValue = 2.8f;
-            serialized.FindProperty("failureDelay").floatValue = 2f;
+            serialized.FindProperty("growVfx").objectReferenceValue = growVfx;
             serialized.FindProperty("audioSource").objectReferenceValue = Audio(root.transform, "GrowthAudio");
+            serialized.FindProperty("fire").objectReferenceValue = fire;
+            serialized.FindProperty("failureDelay").floatValue = 2f;
+            serialized.FindProperty("warningSmoke").objectReferenceValue = warningSmoke;
+            serialized.FindProperty("fireLight").objectReferenceValue = fireLight;
+            serialized.FindProperty("fireLightIntensity").floatValue = 4f;
+            serialized.FindProperty("fireLightFlicker").floatValue = 1.4f;
+            serialized.FindProperty("warningLabel").objectReferenceValue = warning;
+            serialized.FindProperty("warningText").objectReferenceValue = warningText;
+            serialized.FindProperty("extinguishSteam").objectReferenceValue = extinguishSteam;
+            serialized.FindProperty("leafFall").objectReferenceValue = leafFall;
+            serialized.FindProperty("charredMaterial").objectReferenceValue = materials["M_Reaction_Charred"];
+            serialized.FindProperty("messageDuration").floatValue = 2.5f;
+            serialized.FindProperty("swayDegrees").floatValue = 0.7f;
+            serialized.FindProperty("swaySpeed").floatValue = 0.65f;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
+            fireRoot.SetActive(false);
+
             SavePrefab(root, "Reaction_Tree");
+        }
+
+        static void AddGrowthLimb(Transform parent, string name, Vector3 start, Vector3 end, float radius,
+            Material material, List<Transform> parts, List<float> starts, List<float> ends,
+            List<float> overshoots, float startTime, float endTime)
+        {
+            Vector3 direction = end - start;
+            float length = direction.magnitude;
+            if (length < 0.001f)
+                return;
+
+            var pivot = new GameObject(name);
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = start;
+            pivot.transform.localRotation = Quaternion.FromToRotation(Vector3.up, direction.normalized);
+
+            Primitive(PrimitiveType.Cylinder, name + "_Mesh", pivot.transform,
+                new Vector3(0f, length * 0.5f, 0f), new Vector3(radius, length * 0.5f, radius),
+                material, false);
+
+            parts.Add(pivot.transform);
+            starts.Add(startTime);
+            ends.Add(endTime);
+            overshoots.Add(0f);
+        }
+
+        static void AddLeafCluster(Transform parent, string name, Vector3 position, float radius, int seed,
+            List<Transform> parts, List<float> starts, List<float> ends, List<float> overshoots,
+            float startTime, float endTime, float overshoot)
+        {
+            var pivot = new GameObject(name);
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = position;
+            pivot.transform.localRotation = Quaternion.Euler(seed * 11f, seed * 37f, seed * 7f);
+
+            var material = seed % 3 == 0
+                ? materials["M_Reaction_LeafDeep"]
+                : seed % 3 == 1 ? materials["M_Reaction_Leaf"] : materials["M_Reaction_LeafLight"];
+
+            Primitive(PrimitiveType.Sphere, name + "_Blob", pivot.transform, Vector3.zero,
+                new Vector3(radius, radius * 0.82f, radius), material, false);
+
+            if (radius >= 0.38f)
+            {
+                Vector3 offset = new Vector3(
+                    Mathf.Sin(seed * 1.7f) * radius * 0.34f,
+                    radius * 0.18f,
+                    Mathf.Cos(seed * 2.3f) * radius * 0.34f);
+                Primitive(PrimitiveType.Sphere, name + "_BlobSmall", pivot.transform, offset,
+                    new Vector3(radius, radius * 0.82f, radius) * 0.66f, material, false);
+            }
+
+            parts.Add(pivot.transform);
+            starts.Add(startTime);
+            ends.Add(endTime);
+            overshoots.Add(overshoot);
+        }
+
+        static ParticleSystem FireEmitter(Transform parent, string name, Vector3 position, int rate,
+            float lifetime, float size, float speed, float radius, float delay)
+        {
+            var flames = Particles(parent, name, materials["M_FX_Fire"], true, rate, lifetime, size, speed,
+                radius, new Color(1f, 0.38f, 0.08f, 1f));
+            flames.transform.localPosition = position;
+            var main = flames.main;
+            main.startDelay = new ParticleSystem.MinMaxCurve(delay);
+            return flames;
         }
 
         static void BuildPotassiumPrefab()
@@ -744,7 +961,7 @@ namespace Fulliron.EditorTools
                 },
                 index, "tree", prefabs["Reaction_Tree"], prefabs["Reaction_Tree"],
                 CleanupType.WaterBucket, PlayerEffectFlags.None, 0f,
-                "A árvore cresceu nas âncoras erradas e começou a pegar fogo. Apague com o balde.");
+                "A árvore cresceu nas âncoras erradas e começou a pegar fogo. Apague com o balde d'água.");
 
             var potassio = CreateOrUpdateRecipe(
                 "Reaction_Potassio", "potassio", "Criar Potássio", "ouro",
@@ -1092,18 +1309,6 @@ namespace Fulliron.EditorTools
             return go;
         }
 
-        static void Limb(Transform parent, string name, Vector3 start, Vector3 end, float radius, Material material)
-        {
-            Vector3 direction = end - start;
-            float length = direction.magnitude;
-            if (length < 0.001f)
-                return;
-
-            var limb = Primitive(PrimitiveType.Cylinder, name, parent,
-                (start + end) * 0.5f, new Vector3(radius, length * 0.5f, radius), material, false);
-            limb.transform.localRotation = Quaternion.FromToRotation(Vector3.up, direction.normalized);
-        }
-
         static ParticleSystem Particles(Transform parent, string name, Material material,
             bool loop, int rate, float lifetime, float size, float speed, float radius, Color color)
         {
@@ -1130,6 +1335,49 @@ namespace Fulliron.EditorTools
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.material = material;
             return particles;
+        }
+
+        static GameObject CreateWarningLabel(Transform parent)
+        {
+            var go = new GameObject("WarningLabel", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 2.95f, 0f);
+            go.transform.localScale = Vector3.one * 0.006f;
+
+            var text = go.AddComponent<TextMeshPro>();
+            text.font = TMP_Settings.defaultFontAsset;
+            text.fontSize = 26f;
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.rectTransform.sizeDelta = new Vector2(320f, 96f);
+            text.color = new Color(1f, 0.62f, 0.16f);
+            text.outlineWidth = 0.18f;
+            text.outlineColor = new Color(0.06f, 0.03f, 0.02f);
+            text.text = string.Empty;
+            text.ForceMeshUpdate();
+
+            var renderer = go.GetComponent<MeshRenderer>();
+            if (renderer != null)
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            go.AddComponent<WorldBillboard>();
+            go.SetActive(false);
+            return go;
+        }
+
+        static void SetTransformArray(SerializedProperty property, List<Transform> values)
+        {
+            property.arraySize = values.Count;
+            for (int i = 0; i < values.Count; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+
+        static void SetFloatArray(SerializedProperty property, List<float> values)
+        {
+            property.arraySize = values.Count;
+            for (int i = 0; i < values.Count; i++)
+                property.GetArrayElementAtIndex(i).floatValue = values[i];
         }
 
         static Light Light(Transform parent, string name, Color color, float intensity, float range)

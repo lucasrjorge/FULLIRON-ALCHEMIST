@@ -84,7 +84,20 @@ Não há extração de gás: o único produto da Sublimatio é o cristal. O bot�
 - `StationVfx.Water` é o jato da Dissolutio.
 - `StationVfx.Sparkle` marca o nascimento dos cristais.
 - `StationVfx.Orb` é o componente viajando pelo tubo da Dissolutio.
+- `StationVfx.Fire` é o fogo preso ao componente durante a Calcinatio.
+- `StationVfx.DebrisBurst` solta fragmentos de malha que pulam/saem do componente; `VfxDebris` controla o arco, o pouso e o tempo em que ficam para trás.
 - `ResidueTravel` usa o `Rigidbody` do item (quando existe) como cinemático durante o trajeto e devolve o controle ao final.
+
+## Pulsos e feedback de estado
+
+- Todo `AlchemicalItem` recebe `ComponentStateVfx` em runtime. Quando o componente ou o estado muda, ele toca o VFX Graph `Assets/FullironAlchemist/Resources/VFX/Comp_StatePulse.vfx`, um pulso dourado, e para o efeito depois de 0,6 s.
+- O asset é uma cópia do template `03_Simple_Burst` do Visual Effect Graph com o gradiente trocado para dourado. O menu **Fulliron > Prototype > Construir VFX dos Componentes** cria/valida o asset; a montagem completa da sala também garante o asset.
+- O pacote `com.unity.visualeffectgraph` 17.3.0 foi adicionado ao `Packages/manifest.json`.
+- Se o asset for importado antes de o pacote/scripts terminarem de compilar, o Console pode avisar que um script do grafo está faltando; rode **Fulliron > Prototype > Construir VFX dos Componentes** (ou a montagem completa) para forçar o reimport do `.vfx`.
+- Calcinatio: o componente pega fogo (`StationVfx.Fire`) enquanto aquece e solta fragmentos que pulam para fora; o animador também emite um pulso dourado a cada mudança de estágio (cru → calcinado → supercalcinado → cinza).
+- Sublimatio: o visual do componente encolhe gradualmente com a exposição (até 16% do tamanho original) e emite um pulso a cada mudança de estado de vapor.
+- Dissolutio: fragmentos saem do componente/orbe conforme a manivela avança, caem na bancada e ficam para trás antes de desaparecer.
+- Os fragmentos são visuais (sem collider) e usam um arco controlado para não interferir na física dos componentes reais.
 
 ## Estado atual
 

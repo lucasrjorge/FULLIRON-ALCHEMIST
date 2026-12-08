@@ -27,6 +27,10 @@ namespace Fulliron.Alchemy
 
         float buttonTimer;
         ParticleSystem embers;
+        ParticleSystem itemFire;
+        AlchemicalItem fireItem;
+        float debrisTimer;
+        int lastStage = -1;
         bool cached;
 
         void Awake()
@@ -151,6 +155,94 @@ namespace Fulliron.Alchemy
                 if (heat <= 0.05f && embers.isPlaying)
                     embers.Stop();
             }
+
+            UpdateItemFire(item, heating, heat);
+            if (heating)
+            {
+                debrisTimer -= Time.deltaTime;
+                if (debrisTimer <= 0f)
+                {
+                    SpawnItemDebris(item);
+                    debrisTimer = 0.55f;
+                }
+            }
+
+            int stage = item != null ? station.CurrentStage : -1;
+            if (stage != lastStage)
+            {
+                if (lastStage >= 0 && stage > lastStage && item != null)
+                    item.GetComponent<ComponentStateVfx>()?.PlayPulse();
+                lastStage = stage;
+            }
+        }
+
+        void UpdateItemFire(AlchemicalItem item, bool burning, float heat)
+        {
+            if (!burning || item == null)
+            {
+                if (itemFire != null)
+                {
+                    Destroy(itemFire.gameObject);
+                    itemFire = null;
+                }
+                fireItem = null;
+                return;
+            }
+
+            if (fireItem != item || itemFire == null)
+            {
+                if (itemFire != null)
+                    Destroy(itemFire.gameObject);
+
+                var bounds = GetItemBounds(item);
+                itemFire = StationVfx.Fire(item.transform, bounds.center);
+                fireItem = item;
+            }
+
+            if (itemFire != null)
+            {
+                var emission = itemFire.emission;
+                emission.rateOverTime = Mathf.Lerp(7f, 28f, heat);
+                var light = itemFire.GetComponent<Light>();
+                if (light != null)
+                    light.intensity = Mathf.Lerp(0.25f, 1.1f, heat);
+            }
+        }
+
+        void SpawnItemDebris(AlchemicalItem item)
+        {
+            if (item == null)
+                return;
+
+            var bounds = GetItemBounds(item);
+            var tint = item.Component != null
+                ? Color.Lerp(item.Component.Tint, new Color(1f, 0.55f, 0.18f), 0.35f)
+                : new Color(1f, 0.55f, 0.2f);
+            var surface = new Vector3(bounds.center.x, bounds.min.y + 0.005f, bounds.center.z);
+            StationVfx.DebrisBurst(bounds.center, surface, tint, 2, 0.85f, 4f);
+        }
+
+        Bounds GetItemBounds(AlchemicalItem item)
+        {
+            bool hasBounds = false;
+            var bounds = new Bounds(item.transform.position, Vector3.one * 0.1f);
+            foreach (var renderer in item.GetComponentsInChildren<Renderer>(true))
+            {
+                if (renderer == null || renderer.GetComponent<ParticleSystemRenderer>() != null
+                    || renderer.transform.name == "Label")
+                    continue;
+
+                if (!hasBounds)
+                {
+                    bounds = renderer.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+            return bounds;
         }
 
         [ContextMenu("Preview/Parado")]
