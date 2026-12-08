@@ -43,7 +43,7 @@ namespace Fulliron.Alchemy
 
         [Header("Página")]
         [SerializeField, Min(0.08f)] float pageWidth = 0.25f;
-        [SerializeField, Min(0.08f)] float pageHeight = 0.33f;
+        [SerializeField, Min(0.08f)] float pageHeight = 0.34f;
         [SerializeField, Min(0.5f)] float gazeSeconds = 3f;
         [SerializeField, Min(1f)] float gazeMaxDistance = 4f;
         [SerializeField, Min(0.005f)] float touchRadius = 0.05f;
@@ -189,8 +189,18 @@ namespace Fulliron.Alchemy
                 for (int i = 0; i < database.reactionRecipes.Count; i++)
                 {
                     var recipe = database.reactionRecipes[i];
-                    if (recipe != null)
+                    if (recipe != null && recipe.id != "arvore")
                         recipes.Add(recipe);
+                }
+
+                for (int i = 0; i < database.reactionRecipes.Count; i++)
+                {
+                    var recipe = database.reactionRecipes[i];
+                    if (recipe != null && recipe.id == "arvore")
+                    {
+                        recipes.Insert(0, recipe);
+                        break;
+                    }
                 }
             }
 
