@@ -46,7 +46,7 @@ Assets/FullironAlchemist/Prefabs/VR/
 ## Integração na cena
 
 - O menu **Fulliron > Prototype > Integrar Mãos** (`Editor/HandsIntegration.cs`) refaz materiais, prefabs e encaixe de forma idempotente.
-- `Assets/Scenes/SalaDeAlquimia.unity` recebeu `Hand_L` sob `Left Controller` e `Hand_R` sob `Right Controller`, com rotação local `(180, 0, 0)`, que deixa os dedos para frente e o dorso para cima.
+- `Assets/Scenes/SalaDeAlquimia.unity` recebeu `Hand_L` sob `Left Controller` e `Hand_R` sob `Right Controller`, com rotação local `(270, 0, 0)`, que deixa os dedos para frente (+Z) e o dorso para cima.
 - A escala da raiz do prefab (100) vem do FBX e não deve ser sobrescrita ao instanciar; um override para 1 deixava as mãos minúsculas.
 - Os objetos `Left Controller Visual` e `Right Controller Visual` (modelo UniversalController) ficam **desativados**; os interactors, raios e teleporte continuam ativos.
 - Os prefabs usam os materiais toon; o vidro e a linha do teleporte não mudam.

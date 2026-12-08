@@ -184,7 +184,7 @@ namespace Fulliron.EditorTools
             hand.name = handName;
             hand.transform.SetParent(controller.transform, false);
             hand.transform.localPosition = Vector3.zero;
-            hand.transform.localRotation = Quaternion.Euler(180f, 0f, 0f);
+            hand.transform.localRotation = Quaternion.Euler(270f, 0f, 0f);
 
             var visual = controller.transform.Find(visualName);
             if (visual != null)
