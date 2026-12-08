@@ -26,7 +26,7 @@ Assets/FullironAlchemist/Prefabs/VR/
 
 | Item | Valor |
 | --- | --- |
-| Triângulos (par completo) | 2.020 |
+| Triângulos (par completo) | 2.380 |
 | Orçamento | 3.000 |
 | Comprimento com punho | ~0,24 m |
 | Largura com polegar | ~0,14 m |
@@ -35,7 +35,8 @@ Assets/FullironAlchemist/Prefabs/VR/
 - Luva de couro marrom com punho reforçado e costura escura.
 - Sigilos dourados com emissão: espiral de 2,4 voltas na palma, círculo rúnico no dorso, riscos em cada falange, anéis nos nós, rebites e faixa retangular no punho.
 - Polegar com dois segmentos e curvatura própria; os quatro dedos têm três falanges com curvatura progressiva.
-- Malha única por mão, sem rig. A pose é fixa (mão relaxada), adequada a controle com pegada.
+- Cada mão é um hierarchy: `Palma` + 4 dedos com 3 falanges e polegar com 2, cada falange com pivô no nó.
+- `HandPoseDriver` fecha os dedos conforme o **grip** do controle (0–1), com suavização; `HandSigilGlow` pulsa a emissão dos sigilos e intensifica com o grip.
 - Detalhes: nós dos dedos salientes, pontas afiladas, almofada tenar, placa no dorso e punho com costura e faixa dourada.
 
 ![Dorso da mão](Images/Hands/hands_back.png)
@@ -45,7 +46,7 @@ Assets/FullironAlchemist/Prefabs/VR/
 
 ## Integração na cena
 
-- O menu **Fulliron > Prototype > Integrar Mãos** (`Editor/HandsIntegration.cs`) refaz materiais, prefabs e encaixe de forma idempotente.
+- O menu **Fulliron > Prototype > Integrar Mãos** (`Editor/HandsIntegration.cs`) refaz materiais, prefabs, rig e encaixe de forma idempotente. Ele adiciona `HandPoseDriver` e `HandSigilGlow` e liga as falanges por nome (`Indicador_1..3`, `Medio_1..3`, `Anelar_1..3`, `Minimo_1..3`, `Polegar_1..2`).
 - `Assets/Scenes/SalaDeAlquimia.unity` recebeu `Hand_L` sob `Left Controller` e `Hand_R` sob `Right Controller`, com rotação local `(270, 0, 0)`, que deixa os dedos para frente (+Z) e o dorso para cima.
 - A escala da raiz do prefab (100) vem do FBX e não deve ser sobrescrita ao instanciar; um override para 1 deixava as mãos minúsculas.
 - Os objetos `Left Controller Visual` e `Right Controller Visual` (modelo UniversalController) ficam **desativados**; os interactors, raios e teleporte continuam ativos.
@@ -61,8 +62,14 @@ Assets/FullironAlchemist/Prefabs/VR/
 
 O script recria `Hands.blend` e exporta `Assets/FullironAlchemist/Art/Hands/Models/Hands.fbx` com as mesmas convenções das estações (1 unidade = 1 m, `axis_forward=-Z`, `axis_up=Y`).
 
+## Animação e brilho
+
+- `HandPoseDriver` usa `InputDevices` (`CommonUsages.grip`) da mão esquerda/direita e gira cada falange em torno do eixo local X. Os ângulos máximos vão de 26° no polegar a 72° nas falanges médias.
+- `SetPreview(valor)` permite testar a pose no editor sem controle.
+- `HandSigilGlow` guarda a força de emissão base de cada material `M_Hand_Sigilo` e aplica um pulso senoidal, somando um reforço quando o grip está apertado.
+
 ## Pendências
 
-- Não há animação de dedos; a pegada é fixa. Para mãos que abrem e fecham, separar falanges em ossos e animar por `grip`/`trigger`.
-- O brilho dos sigilos pode receber um pulso suave no `ToonLit` quando o jogador está desenhando ou segurando um componente.
-- O modelo usa 2.020 triângulos; ainda sobra orçamento para unhas, costuras e uma segunda camada de sigilos.
+- O polegar fecha no mesmo eixo dos dedos; para o movimento de oposição real, animar também em Z.
+- O modelo usa 2.380 triângulos; ainda sobra orçamento para unhas, costuras e uma segunda camada de sigilos.
+- Testar a pose no Quest com o grip real e calibrar os ângulos máximos.

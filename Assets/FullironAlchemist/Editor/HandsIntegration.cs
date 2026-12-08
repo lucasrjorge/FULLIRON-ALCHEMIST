@@ -1,7 +1,9 @@
 using System.Linq;
+using Fulliron.Alchemy;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.XR;
 
 namespace Fulliron.EditorTools
 {
@@ -127,23 +129,56 @@ namespace Fulliron.EditorTools
                 return null;
             }
 
-            foreach (var child in instance.GetComponentsInChildren<Transform>(true).ToArray())
+            var siblings = instance.transform.Cast<Transform>().ToArray();
+            foreach (var child in siblings)
             {
-                if (child == instance.transform || child == keep || child.IsChildOf(keep))
+                if (child == keep)
                     continue;
-                if (child.parent == instance.transform)
-                    Object.DestroyImmediate(child.gameObject);
+                Object.DestroyImmediate(child.gameObject);
             }
 
             keep.SetParent(null, true);
             keep.name = handName;
             ApplyMaterials(keep.gameObject, materials);
+            ConfigureRig(keep.gameObject, handName);
 
             string prefabPath = $"{PrefabFolder}/{handName}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(keep.gameObject, prefabPath);
             Object.DestroyImmediate(keep.gameObject);
             Object.DestroyImmediate(instance);
             return prefab;
+        }
+
+        static void ConfigureRig(GameObject root, string handName)
+        {
+            var node = handName == "Hand_L" ? XRNode.LeftHand : XRNode.RightHand;
+
+            var pose = root.AddComponent<HandPoseDriver>();
+            pose.Configure(node);
+            AddJoints(pose, root.transform, "Indicador", 52f, 68f, 44f);
+            AddJoints(pose, root.transform, "Medio", 58f, 72f, 48f);
+            AddJoints(pose, root.transform, "Anelar", 64f, 72f, 48f);
+            AddJoints(pose, root.transform, "Minimo", 68f, 70f, 44f);
+            AddJoints(pose, root.transform, "Polegar", 26f, 32f);
+
+            var glow = root.AddComponent<HandSigilGlow>();
+            glow.Configure(node);
+        }
+
+        static void AddJoints(HandPoseDriver pose, Transform root, string prefix, params float[] angles)
+        {
+            for (int i = 0; i < angles.Length; i++)
+            {
+                string name = prefix + "_" + (i + 1);
+                var joint = root.GetComponentsInChildren<Transform>(true)
+                    .FirstOrDefault(t => t.name == name || t.name.StartsWith(name + "."));
+                if (joint == null)
+                {
+                    Debug.LogWarning($"[Fulliron] Falange {name} não encontrada nas mãos.");
+                    continue;
+                }
+                pose.AddJoint(joint, angles[i]);
+            }
         }
 
         static void ApplyMaterials(GameObject root, Material[] materials)
