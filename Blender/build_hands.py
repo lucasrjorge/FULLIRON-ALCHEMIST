@@ -162,19 +162,38 @@ def build_hand(side):
     leather, gold, dark = 0, 1, 2
 
     add_prism(bm, (0.0, 0.010, 0.0), (0.0, KNUCKLE_Y, 0.0),
-              (0.074, PALM_THICK * 0.92), (0.088, PALM_THICK), leather)
-    add_box(bm, Matrix.Translation(Vector((0.0, KNUCKLE_Y + 0.004, 0.0))),
-            (0.090, 0.018, PALM_THICK * 1.08), leather)
+              (0.070, PALM_THICK * 0.92), (0.090, PALM_THICK), leather)
+    add_box(bm, Matrix.Translation(Vector((0.0, KNUCKLE_Y + 0.006, 0.0))),
+            (0.092, 0.020, PALM_THICK * 1.06), leather)
+    add_box(bm, Matrix.Translation(Vector((side * 0.030, -0.052, 0.006))),
+            (0.036, 0.070, PALM_THICK * 0.70), leather)
 
-    add_box(bm, Matrix.Translation(Vector((0.0, 0.020, 0.0))),
-            (0.078, 0.048, PALM_THICK * 1.25), dark)
+    add_box(bm, Matrix.Translation(Vector((0.0, 0.018, 0.0))),
+            (0.076, 0.050, PALM_THICK * 1.22), dark)
     add_box(bm, Matrix.Translation(Vector((0.0, 0.049, 0.0))),
-            (0.084, 0.014, PALM_THICK * 1.55), leather)
-    add_ring(bm, Vector((0.0, 0.042, 0.0)), Vector((0.0, 1.0, 0.0)),
-             0.0425, 0.005, gold, 12)
+            (0.084, 0.016, PALM_THICK * 1.55), leather)
+    add_box(bm, Matrix.Translation(Vector((0.0, 0.040, 0.0185))), (0.086, 0.010, 0.004), gold)
+    add_box(bm, Matrix.Translation(Vector((0.0, 0.040, -0.0185))), (0.086, 0.010, 0.004), gold)
+    add_box(bm, Matrix.Translation(Vector((0.0415, 0.040, 0.0))), (0.004, 0.010, 0.041), gold)
+    add_box(bm, Matrix.Translation(Vector((-0.0415, 0.040, 0.0))), (0.004, 0.010, 0.041), gold)
+    for rivet_x in (-0.028, 0.0, 0.028):
+        add_box(bm, Matrix.Translation(Vector((rivet_x, 0.049, PALM_THICK * 0.78))),
+                (0.008, 0.014, 0.004), gold)
+
+    add_box(bm, Matrix.Translation(Vector((0.0, -0.052, PALM_THICK * 0.5 + 0.0035))),
+            (0.064, 0.078, 0.005), leather)
+    rune_circle = []
+    for i in range(25):
+        angle = 2.0 * math.pi * i / 24.0
+        rune_circle.append(Vector((math.cos(angle) * 0.019, -0.060 + math.sin(angle) * 0.016,
+                                   PALM_THICK * 0.5 + 0.007)))
+    add_ribbon(bm, rune_circle, 0.0024, gold, Vector((0.0, 0.0, 1.0)))
 
     for name, base_x, length, width, first_curl in FINGERS:
-        position = Vector((side * base_x, KNUCKLE_Y - 0.004, 0.0))
+        knuckle = Vector((side * base_x, KNUCKLE_Y + 0.004, 0.0))
+        add_box(bm, Matrix.Translation(knuckle), (width * 1.08, 0.018, PALM_THICK * 1.02), leather)
+
+        position = Vector((side * base_x, KNUCKLE_Y - 0.006, 0.0))
         direction = Vector((0.0, -1.0, 0.0))
         for index, share in enumerate(PHALANX):
             curl = math.radians(first_curl * 0.45 if index == 0 else PHALANX_CURL[index])
@@ -190,7 +209,10 @@ def build_hand(side):
             add_box(bm, strip, (0.0045, length_segment * 0.55, 0.0025), gold)
             add_ring(bm, position, direction, width_segment * 0.60, 0.0035, gold, 8)
             position = position + direction * length_segment
-        add_ring(bm, position, direction, width * 0.26, 0.006, gold, 8)
+
+        tip_matrix = segment_matrix(position, direction, 0.012)
+        add_tapered_box(bm, tip_matrix, (width * 0.62, PALM_THICK * 0.42),
+                        (width * 0.48, PALM_THICK * 0.34), 0.012, leather)
 
     thumb_root = Vector((side * 0.038, -0.042, -0.006))
     thumb_dir = Vector((side * 0.60, -0.62, -0.30)).normalized()
@@ -209,10 +231,14 @@ def build_hand(side):
         add_box(bm, strip, (0.0040, length_segment * 0.5, 0.0022), gold)
         thumb_root = thumb_root + thumb_dir * length_segment
 
+    thumb_tip = segment_matrix(thumb_root, thumb_dir, 0.010)
+    add_tapered_box(bm, thumb_tip, (0.014, PALM_THICK * 0.5),
+                    (0.010, PALM_THICK * 0.4), 0.010, leather)
+
     spiral_center = Vector((0.0, -0.058, -PALM_THICK * 0.5 - 0.0012))
     spiral_points = []
-    turns = 2.3
-    steps = 52
+    turns = 2.4
+    steps = 56
     for i in range(steps + 1):
         t = i / steps
         angle = t * turns * 2.0 * math.pi

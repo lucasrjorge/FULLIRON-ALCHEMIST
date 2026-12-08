@@ -26,21 +26,28 @@ Assets/FullironAlchemist/Prefabs/VR/
 
 | Item | Valor |
 | --- | --- |
-| Triângulos (par completo) | 1.652 |
+| Triângulos (par completo) | 2.020 |
 | Orçamento | 3.000 |
 | Comprimento com punho | ~0,24 m |
 | Largura com polegar | ~0,14 m |
 | Materiais | 3 (couro, couro escuro, sigilo dourado) |
 
 - Luva de couro marrom com punho reforçado e costura escura.
-- Sigilos dourados com emissão: espiral de 2,3 voltas na palma, riscos em cada falange, anéis nos nós dos dedos e glifos no dorso.
+- Sigilos dourados com emissão: espiral de 2,4 voltas na palma, círculo rúnico no dorso, riscos em cada falange, anéis nos nós, rebites e faixa retangular no punho.
 - Polegar com dois segmentos e curvatura própria; os quatro dedos têm três falanges com curvatura progressiva.
 - Malha única por mão, sem rig. A pose é fixa (mão relaxada), adequada a controle com pegada.
+- Detalhes: nós dos dedos salientes, pontas afiladas, almofada tenar, placa no dorso e punho com costura e faixa dourada.
+
+![Dorso da mão](Images/Hands/hands_back.png)
+
+![Palma com a espiral](Images/Hands/hands_palm.png)
 - A espiral e os glifos usam `M_Hand_Sigilo` (emissão ~0,85 para não estourar em branco no toon).
 
 ## Integração na cena
 
+- O menu **Fulliron > Prototype > Integrar Mãos** (`Editor/HandsIntegration.cs`) refaz materiais, prefabs e encaixe de forma idempotente.
 - `Assets/Scenes/SalaDeAlquimia.unity` recebeu `Hand_L` sob `Left Controller` e `Hand_R` sob `Right Controller`, com rotação local `(180, 0, 0)`, que deixa os dedos para frente e o dorso para cima.
+- A escala da raiz do prefab (100) vem do FBX e não deve ser sobrescrita ao instanciar; um override para 1 deixava as mãos minúsculas.
 - Os objetos `Left Controller Visual` e `Right Controller Visual` (modelo UniversalController) ficam **desativados**; os interactors, raios e teleporte continuam ativos.
 - Os prefabs usam os materiais toon; o vidro e a linha do teleporte não mudam.
 - Para voltar aos controles, reative os dois objetos `* Controller Visual` e desative as mãos.
@@ -58,4 +65,4 @@ O script recria `Hands.blend` e exporta `Assets/FullironAlchemist/Art/Hands/Mode
 
 - Não há animação de dedos; a pegada é fixa. Para mãos que abrem e fecham, separar falanges em ossos e animar por `grip`/`trigger`.
 - O brilho dos sigilos pode receber um pulso suave no `ToonLit` quando o jogador está desenhando ou segurando um componente.
-- O modelo usa 1.652 triângulos; sobra orçamento para detalhes extras (unhas, costuras, segunda camada de sigilos).
+- O modelo usa 2.020 triângulos; ainda sobra orçamento para unhas, costuras e uma segunda camada de sigilos.
