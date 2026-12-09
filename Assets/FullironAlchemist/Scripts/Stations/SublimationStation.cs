@@ -63,8 +63,18 @@ namespace Fulliron.Alchemy
             if (grimoire == null)
                 grimoire = GrimoireManager.Instance;
 
-            if (heaterToggle != null)
-                heaterToggle.Toggled += OnHeaterToggled;
+            if (vaporRenderer != null)
+            {
+                vaporRenderer.gameObject.SetActive(false);
+                vaporRenderer = null;
+            }
+
+            if (vaporLight != null)
+            {
+                vaporLight.enabled = false;
+                vaporLight = null;
+            }
+
             if (coolingLever != null)
                 coolingLever.Toggled += OnCoolingToggled;
         }
@@ -77,52 +87,60 @@ namespace Fulliron.Alchemy
 
         void OnDestroy()
         {
-            if (heaterToggle != null)
-                heaterToggle.Toggled -= OnHeaterToggled;
             if (coolingLever != null)
                 coolingLever.Toggled -= OnCoolingToggled;
         }
 
         void Update()
         {
-            var item = itemZone != null
+            var zoneItem = itemZone != null
                 ? itemZone.CurrentItem
                 : itemSocket != null ? itemSocket.CurrentItem : null;
 
-            if (item == null || item.Component == null)
+            if (zoneItem != null && zoneItem.Component != null)
             {
-                if (tracked != null && !crystallized && exposure > 0f)
-                    Crystallize();
-
-                if (resetOnRemove)
+                if (tracked != zoneItem)
+                {
+                    tracked = zoneItem;
+                    exposure = 0f;
+                    crystallized = false;
+                }
+            }
+            else if (tracked != null)
+            {
+                bool processing = (heaterToggle != null && heaterToggle.IsOn)
+                                  || exposure > 0f
+                                  || crystallized;
+                if (!processing || ShouldAbandonTracked(tracked))
                 {
                     tracked = null;
                     exposure = 0f;
                     crystallized = false;
                 }
+            }
 
+            if (tracked == null || tracked.Component == null)
+            {
                 UpdateVisuals(null);
                 return;
             }
 
-            if (tracked != item)
-            {
-                tracked = item;
-                exposure = 0f;
-                crystallized = false;
-            }
-
-            bool heating = heaterToggle != null && heaterToggle.IsOn;
+            bool heating = heaterToggle != null && heaterToggle.IsOn && !crystallized;
             if (heating)
                 exposure = Mathf.Clamp01(exposure + Time.deltaTime / heatDuration);
 
             UpdateVisuals(CurrentOutcome);
         }
 
-        void OnHeaterToggled(bool on)
+        bool ShouldAbandonTracked(AlchemicalItem item)
         {
-            if (!on)
-                Crystallize();
+            if (item == null || !item.gameObject.activeInHierarchy)
+                return true;
+
+            if (!resetOnRemove)
+                return false;
+
+            return Vector3.Distance(item.transform.position, transform.position) > 2.5f;
         }
 
         public void Crystallize()
@@ -181,6 +199,8 @@ namespace Fulliron.Alchemy
             tracked = null;
             exposure = 0f;
             crystallized = false;
+            heaterToggle?.SetState(false);
+            coolingLever?.SetState(false);
 
             if (itemZone != null)
                 itemZone.Release();
@@ -199,8 +219,15 @@ namespace Fulliron.Alchemy
             exposure = 0f;
             crystallized = false;
             heaterToggle?.SetState(false);
+            coolingLever?.SetState(false);
             alert?.SetLevel(0f);
             UpdateVisuals(null);
+        }
+
+        public void SetCrystalSpawn(Vector3 position)
+        {
+            if (crystalSpawn != null)
+                crystalSpawn.position = position;
         }
 
         void UpdateVisuals(ProcessingOutcome outcome)
@@ -244,8 +271,19 @@ namespace Fulliron.Alchemy
                 return;
             }
 
-            string state = outcome != null ? outcome.vaporState.ToString() : "aquecendo";
+            string state = outcome != null ? VaporStageName(outcome.vaporState) : "Aquecendo";
             statusText.text = $"{state}\nAquecimento {exposure * 100f:0}%";
+        }
+
+        static string VaporStageName(ComponentState state)
+        {
+            switch (state)
+            {
+                case ComponentState.GasWeak: return "Vapor fraco";
+                case ComponentState.GasUnstable: return "Vapor instável";
+                case ComponentState.GasStable: return "Vapor estável";
+                default: return state.ToString();
+            }
         }
 
         static Color VaporColor(ComponentState state)

@@ -66,15 +66,13 @@ Para uma cena já montada, o menu **Fulliron > Prototype > Corrigir Arte e Inter
 ## Sublimatio
 
 1. O componente é apoiado ou dropado na **plataforma de carga** à frente da câmara redonda, na altura da mesa; a zona de trigger detecta o item. O brilho laranja da janela foi removido para não parecer um encaixe.
-2. As alavancas de arte são físicas: base estática, haste móvel com `StationLever` e `XRGrabInteractable`. Elas partem em repouso (0°) e ligam com um empurrão de 10° para frente; não é preciso percorrer o curso inteiro. A vermelha liga o aquecimento; a azul abre a câmara de resfriamento. O animador não força a rotação das alavancas, para não brigar com a mão do jogador.
-3. A janela frontal fecha e o tampo superior abre no aquecimento.
-3. O brilho da câmara cresce com a exposição; a fumaça sai do componente e muda de cor conforme `vaporState` (`GasWeak`, `GasStable`, `GasUnstable`).
-4. O componente encolhe até dissolver; o vapor sobe pelo tubo.
-5. Ao cristalizar, o tampo fecha, a janela abre e o compartimento inferior abre.
-6. O gás percorre o maquinário em partículas; os cristais crescem na câmara/prato.
-7. A porta direita da câmara quadrada abre; o cristal físico é gerado após o crescimento e o componente de entrada é consumido.
+2. As alavancas de arte são físicas: base estática, haste móvel com `StationLever` e `XRGrabInteractable`. Elas partem em repouso (0°) e ligam com um empurrão de 10° para frente; não é preciso percorrer o curso inteiro. A vermelha liga o aquecimento; a azul inicia a cristalização.
+3. Com a vermelha ligada, o componente **entra na câmara de aquecimento** (atrás da janela redonda), continua visível, começa a **encolher gradualmente** e emite fumaça. A cor da fumaça acompanha o `vaporState` (`GasWeak`, `GasStable`, `GasUnstable`), e o pulso dourado marca cada mudança de estágio.
+4. Ao devolver a vermelha ao repouso, o componente **para de encolher** e a fumaça cessa; ele permanece na câmara, sem cristalizar.
+5. Com a azul acionada, o componente viaja pelo maquinário até a **câmara de resfriamento** como um gás pequeno e visível. O gás percorre o caminho em partículas, os cristais crescem na câmara/prato e o cristal físico é gerado após o crescimento.
+6. A porta direita da câmara quadrada abre; o componente de entrada é consumido no fim da cristalização.
 
-Não há extração de gás: o único produto da Sublimatio é o cristal. O botão de extrair da mecânica antiga fica desligado. A alavanca vermelha controla o aquecimento; a azul inicia a cristalização (resfriamento). Desligar o aquecimento também conclui a Sublimatio.
+Não há extração de gás: o único produto da Sublimatio é o cristal. O botão de extrair da mecânica antiga fica desligado. A alavanca vermelha controla o aquecimento; a azul inicia a cristalização (resfriamento). Desligar o aquecimento **pausa** o encolhimento; a cristalização só começa pela alavanca azul.
 
 ## VFX e física
 
@@ -109,5 +107,5 @@ Não há extração de gás: o único produto da Sublimatio é o cristal. O bot�
 - O resíduo permanece no prato da Terra (o `Rigidbody` fica cinemático ao fim do trajeto).
 - Os itens das estantes usam os modelos novos, ficam cinemáticos até serem pegos e são posicionados nos anéis frontais.
 - A vitrine/pistola/martelo de arte estão ativos; o suporte do martelo é estático, a caixa procedural antiga foi removida e o vidro frontal quebra com o impacto na zona frontal.
-- A alavanca vermelha é o aquecimento; a azul inicia a cristalização. Desligar o aquecimento também conclui a Sublimatio (regra atual do jogo).
+- A alavanca vermelha é o aquecimento; a azul inicia a cristalização. Desligar o aquecimento pausa o encolhimento e mantém o componente na câmara de aquecimento.
 - O balde e a folha superior dos papiros voltaram a ser interativos: o balde móvel fica em `Balde_Grab` e o botão da estrutura o enche sob o bico; a folha `Papiro_Superior` recebe `CorrectionPapyrus`.

@@ -11,10 +11,18 @@ namespace Fulliron.Alchemy
         [SerializeField] Transform[] flowPath;
 
         Transform window;
+        Transform windowPane;
         Transform topLid;
         Transform bottomDoor;
         Transform rightDoor;
         Transform crystals;
+
+        Vector3 heatingPoint;
+        Vector3 coolingPoint;
+        Vector3 loadingPoint;
+        AlchemicalItem placedItem;
+        bool hasEnteredHeating;
+        bool hasAnchors;
 
         Quaternion windowRest;
         Quaternion topRest;
@@ -50,10 +58,23 @@ namespace Fulliron.Alchemy
                 return;
 
             window = FindPart("Pivot_Janela_Sublimatio");
+            windowPane = FindPart("Sublimation_Janela");
             topLid = FindPart("Pivot_Tampa_Sublimatio");
             bottomDoor = FindPart("Pivot_Porta_Sublimatio");
             rightDoor = FindPart("Pivot_Porta_Direita_Sublimatio");
             crystals = FindPart("Cristais_Base");
+
+            if (windowPane != null && crystals != null)
+            {
+                var front = HorizontalFront(artRoot);
+                heatingPoint = windowPane.position - front * 0.025f;
+                coolingPoint = crystals.position + Vector3.up * 0.18f;
+                hasAnchors = true;
+            }
+            else if (Application.isPlaying)
+            {
+                Debug.LogWarning("[Fulliron] Sublimatio: janela ou Cristais_Base não encontrados; movimento do componente desativado.", this);
+            }
 
             if (window != null) windowRest = window.localRotation;
             if (topLid != null) topRest = topLid.localRotation;
@@ -68,6 +89,9 @@ namespace Fulliron.Alchemy
         {
             if (crystals != null)
                 crystals.localScale = crystalRestScale * 0.01f;
+
+            if (station != null && crystals != null)
+                station.SetCrystalSpawn(crystals.position + Vector3.up * 0.03f);
         }
 
         void OnEnable()
@@ -103,6 +127,7 @@ namespace Fulliron.Alchemy
             heating = station.IsHeating;
             exposure = station.Exposure01;
             bool nowCrystallized = station.IsCrystallized;
+            UpdateItemPlacement(item, heating, nowCrystallized);
             var vaporState = station.CurrentVaporState;
             if (vaporState != lastVaporState)
             {
@@ -144,6 +169,8 @@ namespace Fulliron.Alchemy
         {
             if (item == null)
             {
+                if (scaledItem != null && itemVisual != null)
+                    itemVisual.localScale = itemRestScale;
                 scaledItem = null;
                 itemVisual = null;
                 return;
@@ -161,9 +188,55 @@ namespace Fulliron.Alchemy
             if (itemVisual == null)
                 return;
 
-            float factor = crystallized ? 0.05f : Mathf.Lerp(1f, 0.16f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(exposure)));
+            float factor = crystallized
+                ? 0.08f
+                : Mathf.Lerp(1f, 0.24f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(exposure)));
             itemVisual.localScale = Vector3.Lerp(itemVisual.localScale,
                 itemRestScale * factor, 1.8f * Time.deltaTime);
+        }
+
+        void UpdateItemPlacement(AlchemicalItem item, bool heatingState, bool crystallizedState)
+        {
+            if (item == null || !hasAnchors)
+            {
+                placedItem = null;
+                hasEnteredHeating = false;
+                return;
+            }
+
+            if (placedItem != item)
+            {
+                placedItem = item;
+                loadingPoint = item.transform.position;
+                hasEnteredHeating = false;
+            }
+
+            var grab = item.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+            if (grab != null && grab.isSelected)
+                return;
+
+            if (heatingState)
+                hasEnteredHeating = true;
+
+            var target = crystallizedState
+                ? coolingPoint
+                : hasEnteredHeating ? heatingPoint : loadingPoint;
+
+            if (crystallizedState || hasEnteredHeating)
+            {
+                var body = item.GetComponent<Rigidbody>();
+                if (body != null)
+                {
+                    body.isKinematic = true;
+                    body.useGravity = false;
+                    body.linearVelocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                }
+            }
+
+            float speed = crystallizedState ? 0.9f : 1.1f;
+            item.transform.position = Vector3.MoveTowards(item.transform.position, target,
+                speed * Time.deltaTime);
         }
 
         void UpdateSmoke(AlchemicalItem item)
@@ -186,7 +259,7 @@ namespace Fulliron.Alchemy
 
             Color color = station != null ? station.CurrentVaporColor : new Color(0.65f, 0.82f, 1f);
 
-            float rate = heating && !crystallized ? 14f + exposure * 30f : 0f;
+            float rate = crystallized ? 8f : heating ? 14f + exposure * 30f : 0f;
             if (smoke != null)
             {
                 var emission = smoke.emission;

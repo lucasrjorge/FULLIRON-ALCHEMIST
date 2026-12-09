@@ -158,22 +158,49 @@ namespace Fulliron.Alchemy.Editor
                 + surfaceRoot.transform.right * -sideX + front * 0.34f,
                 materials, "LIMPAR");
 
+            var dockRoot = new GameObject("Mecanica_EstileteDock");
+            dockRoot.transform.SetParent(parent, true);
+            var dockCenter = new Vector3(surfaceCenter.x, buttonsY + 0.0125f, surfaceCenter.z)
+                             + surfaceRoot.transform.right * -sideX - front * 0.30f;
+            dockRoot.transform.SetPositionAndRotation(dockCenter, Quaternion.LookRotation(front));
+            CreateBox(dockRoot.transform, "Base", Vector3.zero,
+                new Vector3(0.40f, 0.03f, 0.16f), materials.Brass, true);
+            CreateBox(dockRoot.transform, "Rim_Frente", new Vector3(0f, 0.02f, 0.07f),
+                new Vector3(0.40f, 0.04f, 0.02f), materials.Brass, true);
+            CreateBox(dockRoot.transform, "Rim_Tras", new Vector3(0f, 0.02f, -0.07f),
+                new Vector3(0.40f, 0.04f, 0.02f), materials.Brass, true);
+            CreateBox(dockRoot.transform, "Rim_Esquerda", new Vector3(0.19f, 0.02f, 0f),
+                new Vector3(0.02f, 0.04f, 0.16f), materials.Brass, true);
+            CreateBox(dockRoot.transform, "Rim_Direita", new Vector3(-0.19f, 0.02f, 0f),
+                new Vector3(0.02f, 0.04f, 0.16f), materials.Brass, true);
+            CreateHoverLabel(dockRoot.transform, "HoverLabel", "ESTILETE",
+                new Vector3(0f, 0.20f, 0f), 0.022f, 22f, new Vector2(12f, 4f), materials.Hover);
+
+            var stylusHome = new GameObject("Estilete_Home").transform;
+            stylusHome.SetParent(dockRoot.transform, false);
+            stylusHome.localPosition = new Vector3(0f, 0.05f, 0f);
+            stylusHome.localRotation = Quaternion.Euler(0f, 0f, 90f);
+
             var stylusRoot = new GameObject("Mecanica_Estilete");
             stylusRoot.transform.SetParent(parent, true);
-            var stylusCenter = new Vector3(surfaceCenter.x, buttonsY + 0.05f, surfaceCenter.z)
-                               + surfaceRoot.transform.right * sideX - front * 0.34f;
-            stylusRoot.transform.SetPositionAndRotation(stylusCenter,
-                Quaternion.LookRotation(front) * Quaternion.Euler(0f, 0f, 90f));
+            stylusRoot.transform.SetPositionAndRotation(stylusHome.position, stylusHome.rotation);
             var stylusBody = stylusRoot.AddComponent<Rigidbody>();
-            stylusBody.useGravity = false;
+            stylusBody.useGravity = true;
             var stylusCollider = stylusRoot.AddComponent<BoxCollider>();
-            stylusCollider.size = new Vector3(0.05f, 0.3f, 0.05f);
+            stylusCollider.size = new Vector3(0.07f, 0.34f, 0.07f);
             var stylusGrab = stylusRoot.AddComponent<XRGrabInteractable>();
-            CreateCylinder(stylusRoot.transform, "Body", Vector3.zero, 0.015f, 0.28f, materials.WoodLight, false);
+            CreateCylinder(stylusRoot.transform, "Body", Vector3.zero, 0.022f, 0.32f, materials.Brass, false);
             var tip = new GameObject("Tip");
             tip.transform.SetParent(stylusRoot.transform, false);
-            tip.transform.localPosition = new Vector3(0f, -0.14f, 0f);
-            CreateSphere(tip.transform, "Nib", Vector3.zero, 0.04f, materials.Symbol, false);
+            tip.transform.localPosition = new Vector3(0f, -0.16f, 0f);
+            CreateSphere(tip.transform, "Nib", Vector3.zero, 0.05f, materials.Symbol, false);
+
+            var stylusDock = stylusRoot.AddComponent<StylusDock>();
+            var dockSerialized = new SerializedObject(stylusDock);
+            dockSerialized.FindProperty("home").objectReferenceValue = stylusHome;
+            dockSerialized.FindProperty("grab").objectReferenceValue = stylusGrab;
+            dockSerialized.FindProperty("body").objectReferenceValue = stylusBody;
+            dockSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             surfaceSerialized = new SerializedObject(surface);
             surfaceSerialized.FindProperty("stylusTip").objectReferenceValue = tip.transform;
@@ -679,25 +706,16 @@ namespace Fulliron.Alchemy.Editor
 
             var heaterToggle = SalaArtFixesIntegration.ConfigureArtLever(red, false);
             var coolingLever = SalaArtFixesIntegration.ConfigureArtLever(blue, false);
-            var crystalPosition = blue != null
-                ? blue.position - right * 0.12f - Vector3.up * 0.35f
-                : bounds.center + right * 0.8f + Vector3.up * 0.9f;
+            var crystals = FindChildRecursive(station.transform, "Cristais_Base");
+            var crystalPosition = crystals != null
+                ? crystals.position + Vector3.up * 0.03f
+                : bounds.center + front * 0.4f + Vector3.up * 0.9f;
             var crystalSpawn = new GameObject("Mecanica_CrystalSpawn").transform;
             crystalSpawn.SetParent(parent, true);
             crystalSpawn.position = crystalPosition;
 
-            var vaporPosition = platformCenter + Vector3.up * 0.20f;
-            var vapor = CreateSphere(parent, "Mecanica_Vapor", vaporPosition + Vector3.up * 0.25f, 0.35f, materials.Glass, false);
-            var vaporRenderer = vapor.GetComponent<MeshRenderer>();
-            var vaporLightObject = new GameObject("Mecanica_VaporLight");
-            vaporLightObject.transform.SetParent(parent, true);
-            vaporLightObject.transform.position = vaporPosition + Vector3.up * 0.35f;
-            var vaporLight = vaporLightObject.AddComponent<Light>();
-            vaporLight.type = LightType.Point;
-            vaporLight.range = 3f;
-            vaporLight.intensity = 0.5f;
-            vaporLight.shadows = LightShadows.None;
-            vaporLight.enabled = false;
+            Renderer vaporRenderer = null;
+            Light vaporLight = null;
 
             var status = CreateWorldText(parent, "SublimationStatus", "",
                 bounds.center + Vector3.up * (bounds.extents.y + 0.1f) + front * 0.2f,
