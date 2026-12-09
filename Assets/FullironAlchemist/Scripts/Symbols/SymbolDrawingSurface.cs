@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace Fulliron.Alchemy
 {
@@ -18,8 +20,8 @@ namespace Fulliron.Alchemy
 
         [Header("Área de desenho")]
         [SerializeField] Vector2 surfaceSize = new Vector2(0.7f, 0.7f);
-        [SerializeField, Min(0.001f)] float surfaceHeightTolerance = 0.05f;
-        [SerializeField, Min(0f)] float surfacePenetration = 0.01f;
+        [SerializeField, Min(0.001f)] float surfaceHeightTolerance = 0.35f;
+        [SerializeField, Min(0f)] float surfacePenetration = 0.02f;
         [SerializeField, Min(0.0005f)] float strokeOffset = 0.002f;
         [SerializeField, Min(0.0005f)] float minPointDistance = 0.004f;
         [SerializeField, Min(2)] int maxPointsPerStroke = 512;
@@ -34,6 +36,7 @@ namespace Fulliron.Alchemy
         StrokeCapture currentStroke;
         LineRenderer currentLine;
         Texture2D captureTexture;
+        bool triggerHeld;
 
         public SymbolCapture Capture => capture;
         public bool HasDrawing => !capture.IsEmpty;
@@ -42,25 +45,62 @@ namespace Fulliron.Alchemy
         {
             if (clearButton != null)
                 clearButton.OnPressed.AddListener(ClearDrawing);
+            if (stylusGrab != null)
+            {
+                stylusGrab.activated.AddListener(OnStylusActivated);
+                stylusGrab.deactivated.AddListener(OnStylusDeactivated);
+            }
         }
 
         void OnDestroy()
         {
             if (clearButton != null)
                 clearButton.OnPressed.RemoveListener(ClearDrawing);
+            if (stylusGrab != null)
+            {
+                stylusGrab.activated.RemoveListener(OnStylusActivated);
+                stylusGrab.deactivated.RemoveListener(OnStylusDeactivated);
+            }
+        }
+
+        void OnStylusActivated(ActivateEventArgs args)
+        {
+            triggerHeld = true;
+        }
+
+        void OnStylusDeactivated(DeactivateEventArgs args)
+        {
+            triggerHeld = false;
         }
 
         void Update()
         {
-            bool drawing = stylusGrab != null
-                && stylusGrab.isSelected
-                && stylusTip != null
+            bool drawing = stylusTip != null
+                && IsStylusHeld()
+                && IsTriggerPressed()
                 && IsInside(stylusTip.position);
 
             if (drawing)
                 TickDrawing(stylusTip.position);
             else if (currentStroke != null)
                 EndStroke();
+        }
+
+        bool IsStylusHeld()
+        {
+            return stylusGrab != null && stylusGrab.isSelected;
+        }
+
+        bool IsTriggerPressed()
+        {
+            if (stylusGrab == null || !stylusGrab.isSelected)
+                return false;
+
+            var interactor = stylusGrab.firstInteractorSelecting as XRBaseInputInteractor;
+            if (interactor != null && interactor.activateInput != null)
+                return interactor.activateInput.ReadIsPerformed();
+
+            return triggerHeld;
         }
 
         void TickDrawing(Vector3 worldPosition)

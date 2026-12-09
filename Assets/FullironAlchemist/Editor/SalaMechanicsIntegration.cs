@@ -144,6 +144,8 @@ namespace Fulliron.Alchemy.Editor
 
             var surfaceSerialized = new SerializedObject(surface);
             surfaceSerialized.FindProperty("surfaceSize").vector2Value = surfaceSize;
+            surfaceSerialized.FindProperty("surfaceHeightTolerance").floatValue = 0.35f;
+            surfaceSerialized.FindProperty("surfacePenetration").floatValue = 0.02f;
             surfaceSerialized.FindProperty("strokeMaterial").objectReferenceValue = materials.Symbol;
             surfaceSerialized.ApplyModifiedPropertiesWithoutUndo();
 
@@ -160,8 +162,8 @@ namespace Fulliron.Alchemy.Editor
 
             var dockRoot = new GameObject("Mecanica_EstileteDock");
             dockRoot.transform.SetParent(parent, true);
-            var dockCenter = new Vector3(surfaceCenter.x, buttonsY + 0.0125f, surfaceCenter.z)
-                             + surfaceRoot.transform.right * -sideX - front * 0.30f;
+            var dockCenter = new Vector3(surfaceCenter.x, buttonsY - 0.09f, surfaceCenter.z)
+                             + surfaceRoot.transform.right * -sideX + front * 0.535f;
             dockRoot.transform.SetPositionAndRotation(dockCenter, Quaternion.LookRotation(front));
             CreateBox(dockRoot.transform, "Base", Vector3.zero,
                 new Vector3(0.40f, 0.03f, 0.16f), materials.Brass, true);
