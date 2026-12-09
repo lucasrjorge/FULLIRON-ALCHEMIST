@@ -36,10 +36,44 @@ namespace Fulliron.Alchemy
         ParticleSystem waterStream;
         float debrisTimer;
         float lastDebrisProgress;
+        DissolutionStation subscribedStation;
 
         void Awake()
         {
+            ResolveReferences();
             CacheParts();
+        }
+
+        void ResolveReferences()
+        {
+            if (station == null)
+                station = Object.FindAnyObjectByType<DissolutionStation>();
+
+            if (artRoot == null)
+            {
+                var art = GameObject.Find("DissolutioStation");
+                if (art != null)
+                {
+                    artRoot = art.transform;
+                    cached = false;
+                }
+            }
+
+            if (crank == null)
+            {
+                var crankObject = GameObject.Find("Mecanica_CrankHandle");
+                if (crankObject != null)
+                    crank = crankObject.GetComponent<CrankWheel>();
+            }
+
+            if (subscribedStation != station)
+            {
+                if (subscribedStation != null)
+                    subscribedStation.ResidueSpawned -= OnResidueSpawned;
+                subscribedStation = station;
+                if (subscribedStation != null)
+                    subscribedStation.ResidueSpawned += OnResidueSpawned;
+            }
         }
 
         void CacheParts()
@@ -84,15 +118,15 @@ namespace Fulliron.Alchemy
 
         void OnEnable()
         {
+            ResolveReferences();
             CacheParts();
-            if (station != null)
-                station.ResidueSpawned += OnResidueSpawned;
         }
 
         void OnDisable()
         {
-            if (station != null)
-                station.ResidueSpawned -= OnResidueSpawned;
+            if (subscribedStation != null)
+                subscribedStation.ResidueSpawned -= OnResidueSpawned;
+            subscribedStation = null;
             RestoreItem();
             DestroyBubble();
         }
@@ -117,6 +151,12 @@ namespace Fulliron.Alchemy
         void Update()
         {
             if (station == null)
+                ResolveReferences();
+            if (station == null)
+                return;
+            if (!cached)
+                CacheParts();
+            if (!cached)
                 return;
 
             var item = station.TrackedItem;

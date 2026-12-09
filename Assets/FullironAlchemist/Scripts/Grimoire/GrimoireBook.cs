@@ -10,6 +10,7 @@ namespace Fulliron.Alchemy
         enum PageKind
         {
             Summary,
+            Manual,
             Recipe,
             Catalog
         }
@@ -19,7 +20,10 @@ namespace Fulliron.Alchemy
             public PageKind kind;
             public ReactionRecipe recipe;
             public int catalogStart;
+            public GrimoireManualTopic manualTopic;
         }
+
+        const int ManualPageCount = 5;
 
         [Header("Referências")]
         [SerializeField] GrimoireManager manager;
@@ -34,6 +38,8 @@ namespace Fulliron.Alchemy
         [SerializeField] GrimoirePageGrab previousPageGrab;
         [SerializeField] Transform leftHand;
         [SerializeField] Transform rightHand;
+        [SerializeField] Transform leftFingertip;
+        [SerializeField] Transform rightFingertip;
 
         [Header("Materiais")]
         [SerializeField] Material iconMaterial;
@@ -45,7 +51,6 @@ namespace Fulliron.Alchemy
         [SerializeField, Min(0.08f)] float pageHeight = 0.34f;
         [SerializeField, Min(0.5f)] float gazeSeconds = 3f;
         [SerializeField, Min(1f)] float gazeMaxDistance = 4f;
-        [SerializeField, Min(0.005f)] float touchRadius = 0.05f;
         [SerializeField, Min(0f)] float fingerOffset = 0.07f;
         [SerializeField] Color inkColor = new Color(0.07f, 0.04f, 0.015f);
         [SerializeField] Color mutedInkColor = new Color(0.20f, 0.13f, 0.07f);
@@ -96,7 +101,10 @@ namespace Fulliron.Alchemy
         public bool IsPageTurning => turning;
         public int CurrentPage => currentPage;
         public int PageCount => pages.Count;
-        public int CatalogStart => 1 + recipes.Count;
+        public int ManualStart => 1;
+        public int ManualPages => ManualPageCount;
+        public int RecipeStart => 1 + ManualPageCount;
+        public int CatalogStart => RecipeStart + recipes.Count;
         public IReadOnlyList<ReactionRecipe> Recipes => recipes;
         public IReadOnlyList<GrimoireCatalogEntry> Catalog => catalog;
 
@@ -180,9 +188,8 @@ namespace Fulliron.Alchemy
 
         void RebuildPages()
         {
-            pages.Clear();
-            recipes.Clear();
-            catalog = manager != null ? manager.GetCatalogEntries() : new List<GrimoireCatalogEntry>();
+            var newRecipes = new List<ReactionRecipe>();
+            var newCatalog = manager != null ? manager.GetCatalogEntries() : new List<GrimoireCatalogEntry>();
 
             if (database != null && database.reactionRecipes != null)
             {
@@ -190,7 +197,7 @@ namespace Fulliron.Alchemy
                 {
                     var recipe = database.reactionRecipes[i];
                     if (recipe != null && recipe.id != "arvore")
-                        recipes.Add(recipe);
+                        newRecipes.Add(recipe);
                 }
 
                 for (int i = 0; i < database.reactionRecipes.Count; i++)
@@ -198,20 +205,34 @@ namespace Fulliron.Alchemy
                     var recipe = database.reactionRecipes[i];
                     if (recipe != null && recipe.id == "arvore")
                     {
-                        recipes.Insert(0, recipe);
+                        newRecipes.Insert(0, recipe);
                         break;
                     }
                 }
             }
 
-            pages.Add(new PageEntry { kind = PageKind.Summary });
+            var newPages = new List<PageEntry>
+            {
+                new PageEntry { kind = PageKind.Summary },
+                new PageEntry { kind = PageKind.Manual, manualTopic = GrimoireManualTopic.Intro },
+                new PageEntry { kind = PageKind.Manual, manualTopic = GrimoireManualTopic.Calcinatio },
+                new PageEntry { kind = PageKind.Manual, manualTopic = GrimoireManualTopic.Dissolutio },
+                new PageEntry { kind = PageKind.Manual, manualTopic = GrimoireManualTopic.Sublimatio },
+                new PageEntry { kind = PageKind.Manual, manualTopic = GrimoireManualTopic.SymbolTable }
+            };
 
-            for (int i = 0; i < recipes.Count; i++)
-                pages.Add(new PageEntry { kind = PageKind.Recipe, recipe = recipes[i] });
+            for (int i = 0; i < newRecipes.Count; i++)
+                newPages.Add(new PageEntry { kind = PageKind.Recipe, recipe = newRecipes[i] });
 
-            int catalogPages = Mathf.Max(1, Mathf.CeilToInt(catalog.Count / 2f));
+            int catalogPages = Mathf.Max(1, Mathf.CeilToInt(newCatalog.Count / 2f));
             for (int i = 0; i < catalogPages; i++)
-                pages.Add(new PageEntry { kind = PageKind.Catalog, catalogStart = i * 2 });
+                newPages.Add(new PageEntry { kind = PageKind.Catalog, catalogStart = i * 2 });
+
+            pages.Clear();
+            pages.AddRange(newPages);
+            recipes.Clear();
+            recipes.AddRange(newRecipes);
+            catalog = newCatalog;
         }
 
         void BuildPage(int index)
@@ -235,6 +256,9 @@ namespace Fulliron.Alchemy
             {
                 case PageKind.Summary:
                     GrimoirePageFactory.BuildSummary(this, pageContentRoot);
+                    break;
+                case PageKind.Manual:
+                    GrimoirePageFactory.BuildManual(this, pageContentRoot, page.manualTopic);
                     break;
                 case PageKind.Recipe:
                     GrimoirePageFactory.BuildRecipe(this, pageContentRoot, page.recipe);
@@ -311,25 +335,25 @@ namespace Fulliron.Alchemy
 
             if (direction > 0)
             {
-                float start = pagePivot.localEulerAngles.y;
+                float start = pagePivot.localEulerAngles.z;
                 if (start > 180f)
                     start -= 360f;
-                yield return RotatePivot(start, -165f, flipDuration);
+                yield return RotatePivot(start, 179f, flipDuration);
 
                 pagePivot.gameObject.SetActive(false);
                 pagePivot.localRotation = Quaternion.identity;
                 BuildPage(target);
                 pagePivot.gameObject.SetActive(true);
-                pagePivot.localRotation = Quaternion.Euler(0f, 16f, 0f);
+                pagePivot.localRotation = Quaternion.Euler(0f, 0f, 16f);
                 yield return RotatePivot(16f, 0f, 0.14f);
             }
             else
             {
                 pagePivot.gameObject.SetActive(false);
-                pagePivot.localRotation = Quaternion.Euler(0f, -165f, 0f);
+                pagePivot.localRotation = Quaternion.Euler(0f, 0f, 179f);
                 BuildPage(target);
                 pagePivot.gameObject.SetActive(true);
-                yield return RotatePivot(-165f, 0f, flipDuration);
+                yield return RotatePivot(179f, 0f, flipDuration);
             }
 
             pagePivot.localRotation = Quaternion.identity;
@@ -344,11 +368,11 @@ namespace Fulliron.Alchemy
                 elapsed += Time.deltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
                 float smooth = Mathf.SmoothStep(0f, 1f, t);
-                pagePivot.localRotation = Quaternion.Euler(0f, Mathf.Lerp(from, to, smooth), 0f);
+                pagePivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(from, to, smooth));
                 yield return null;
             }
 
-            pagePivot.localRotation = Quaternion.Euler(0f, to, 0f);
+            pagePivot.localRotation = Quaternion.Euler(0f, 0f, to);
         }
 
         public void SetPagePull(bool previous, float pull)
@@ -357,7 +381,7 @@ namespace Fulliron.Alchemy
                 return;
 
             if (!previous)
-                pagePivot.localRotation = Quaternion.Euler(0f, -38f * Mathf.Clamp01(pull), 0f);
+                pagePivot.localRotation = Quaternion.Euler(0f, 0f, 38f * Mathf.Clamp01(pull));
         }
 
         public void ReleasePagePull(bool previous, bool commit)
@@ -447,10 +471,18 @@ namespace Fulliron.Alchemy
 
         public bool IsHandNear(Vector3 point, float radius)
         {
-            return IsHandNear(leftHand, point, radius) || IsHandNear(rightHand, point, radius);
+            return IsPointNear(leftFingertip, point, radius)
+                || IsPointNear(rightFingertip, point, radius)
+                || IsHandRootNear(leftHand, point, radius)
+                || IsHandRootNear(rightHand, point, radius);
         }
 
-        bool IsHandNear(Transform hand, Vector3 point, float radius)
+        static bool IsPointNear(Transform t, Vector3 point, float radius)
+        {
+            return t != null && (t.position - point).sqrMagnitude <= radius * radius;
+        }
+
+        bool IsHandRootNear(Transform hand, Vector3 point, float radius)
         {
             if (hand == null)
                 return false;
@@ -543,7 +575,7 @@ namespace Fulliron.Alchemy
         public int RecipePageIndex(ReactionRecipe recipe)
         {
             int index = recipes.IndexOf(recipe);
-            return index >= 0 ? index + 1 : 0;
+            return index >= 0 ? RecipeStart + index : 0;
         }
 
         public Vector2 AnchorPosition(AlchemicalElement element)

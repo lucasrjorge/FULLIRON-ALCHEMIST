@@ -197,7 +197,8 @@ O Grimório é um **livro físico único** no laboratório. Ele tem `Rigidbody` 
 - A página esquerda é a **capa interna** com o título, instruções de uso e o atalho **SUMÁRIO**. A página direita é a página atual.
 - **Virar página:** o jogador pega a fita da borda com a mão livre e puxa; ou olha por **3 segundos** para o selo no canto inferior direito. Enquanto olha, um círculo de progresso é desenhado na mira.
 - O selo do canto inferior esquerdo volta uma página. O selo de sumário fica na capa interna.
-- A **primeira página** é o sumário: lista as reações e o catálogo de componentes. Cada item pode ser aberto **clicando fisicamente** com a outra mão ou **olhando por 3 segundos**.
+- A **primeira página** é o sumário: lista o **Manual das Bancadas**, as reações e o catálogo de componentes. Cada item pode ser aberto **clicando fisicamente** com a outra mão ou **olhando por 3 segundos**.
+- O **Manual das Bancadas** é uma seção fixa logo depois do sumário: uma introdução + uma página por estação (**Calcinatio**, **Dissolutio**, **Sublimatio** e **Mesa do Símbolo**), com passos escritos e um esquema visual numerado de onde apoiar, o que operar e onde ler o resultado.
 - As páginas seguintes são as receitas, uma por reação, na ordem da primeira cadeia (Árvore primeiro). Cada página mostra:
   - o **resultado final**, com nome, descrição e um selo de aparência;
   - o **símbolo da reação**, desenhado a partir das âncoras;

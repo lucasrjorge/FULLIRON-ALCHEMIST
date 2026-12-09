@@ -20,7 +20,7 @@ MonoBehaviour:
   requirements:
   - anchorElement: 2
     exactComponent: {fileID: 11400000, guid: 47b4ecfe775799244823bb3b2453edfe, type: 2}
-    requiredComponentId: 
+    requiredComponentId: salt
     ignoreComponent: 0
     requireState: 1
     requiredState: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
     requiredMaxStage: -1
   - anchorElement: 3
     exactComponent: {fileID: 11400000, guid: b3e1d97790782d042b294297dcc88c31, type: 2}
-    requiredComponentId: 
+    requiredComponentId: mercury
     ignoreComponent: 0
     requireState: 1
     requiredState: 0
@@ -42,7 +42,7 @@ MonoBehaviour:
     requiredMaxStage: -1
   - anchorElement: 1
     exactComponent: {fileID: 11400000, guid: 50b962fb98a042341aec3c6747605463, type: 2}
-    requiredComponentId: 
+    requiredComponentId: dew_crystal_weak
     ignoreComponent: 0
     requireState: 1
     requiredState: 10
@@ -53,7 +53,7 @@ MonoBehaviour:
     requiredMaxStage: -1
   - anchorElement: 4
     exactComponent: {fileID: 11400000, guid: 0922f68f4e831134bba16b12a0d435ee, type: 2}
-    requiredComponentId: 
+    requiredComponentId: silver
     ignoreComponent: 0
     requireState: 1
     requiredState: 0

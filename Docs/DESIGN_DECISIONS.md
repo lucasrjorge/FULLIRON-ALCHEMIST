@@ -384,7 +384,8 @@ Regras:
 
 - O Grimório deixa de ser painel fixo e passa a ser um **livro físico** com `Rigidbody`/`XRGrabInteractable`, apoiado num suporte de leitura e arremessável.
 - A navegação tem duas entradas equivalentes: **puxar a fita da página com a outra mão** ou **olhar 3 s** para o selo inferior. O círculo de progresso aparece na mira.
-- O **sumário** é a primeira página; reações e catálogo podem ser abertos por clique físico ou olhar de 3 s.
+- O **sumário** é a primeira página; Manual das Bancadas, reações e catálogo podem ser abertos por clique físico ou olhar de 3 s.
+- O **Manual das Bancadas** ocupa as páginas seguintes do sumário e é fixo desde o início: introdução + uma página por estação, com passos escritos e esquema visual numerado (plataforma, controle da estação e medidor/câmara).
 - Cada página de receita mostra sempre o **resultado final** (objetivo), o símbolo e os quatro componentes.
 - Componentes conhecidos ficam claros; desconhecidos ficam escurecidos. Tocar num ícone escurecido mostra lore + dica de processo.
 - Quando o jogador **descobre um componente** que faz parte da receita, ele é revelado nas páginas das reações que o usam.

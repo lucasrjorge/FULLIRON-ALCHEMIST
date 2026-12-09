@@ -384,11 +384,12 @@ public static ReactionResult Resolve(
 
 `GrimoireBook`:
 
-- Controla a sequência de páginas: sumário, uma página por reação (Árvore primeiro) e páginas de catálogo (2 componentes por página).
+- Controla a sequência de páginas: sumário, **Manual das Bancadas** (intro + Calcinatio/Dissolutio/Sublimatio/Mesa do Símbolo), uma página por reação (Árvore primeiro) e páginas de catálogo (2 componentes por página).
+- `BuildManual` monta os passos escritos e um esquema visual com placas/medalhões, chamadas numeradas e legenda.
 - `GrimoirePageFactory` monta o conteúdo world-space: text TMP, medalhões de componente, selo de resultado, diagrama do símbolo, alvos de olhar e alvos de toque.
 - `pagePivot` anima a virada; `GrimoirePageGrab` puxa a fita da página; `GrimoireGazeTarget` cobre os selos e os itens do sumário.
 - `GrimoireGazeReticle` desenha o anel e o arco de progresso na mira durante os 3 s.
-- `GrimoireTouchReveal` usa as mãos (`Hand_L`/`Hand_R` + deslocamento do dedo) para mostrar lore + dica num `GrimoireHintPanel` billboard.
+- `GrimoireTouchReveal` usa a ponta do dedo indicador (`Indicador_3` de `Hand_L`/`Hand_R`; fallback para a raiz da mão + deslocamento) para mostrar lore + dica num `GrimoireHintPanel` billboard.
 
 `GrimoireBoard` permanece apenas como painel legado da cena hexagonal `Laboratorium.unity`; a cena principal usa o livro físico.
 

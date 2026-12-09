@@ -39,7 +39,7 @@ namespace Fulliron.Alchemy
             tmp.text = string.Empty;
             tmp.color = textColor;
             tmp.alignment = TextAlignmentOptions.Center;
-            tmp.enableWordWrapping = true;
+            tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode = TextOverflowModes.Ellipsis;
             tmp.rectTransform.sizeDelta = new Vector2(0.175f, 0.072f);
             tmp.ForceMeshUpdate();

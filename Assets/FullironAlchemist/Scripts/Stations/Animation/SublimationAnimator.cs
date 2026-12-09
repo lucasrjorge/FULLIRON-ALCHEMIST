@@ -46,9 +46,11 @@ namespace Fulliron.Alchemy
         Vector3 itemRestScale;
         bool cached;
         ComponentState lastVaporState = ComponentState.Raw;
+        SublimationStation subscribedStation;
 
         void Awake()
         {
+            ResolveReferences();
             CacheParts();
         }
 
@@ -96,16 +98,48 @@ namespace Fulliron.Alchemy
 
         void OnEnable()
         {
+            ResolveReferences();
             CacheParts();
-            if (station != null)
-                station.CrystalSpawned += OnCrystalSpawned;
+            SubscribeStation();
         }
 
         void OnDisable()
         {
-            if (station != null)
-                station.CrystalSpawned -= OnCrystalSpawned;
+            if (subscribedStation != null)
+                subscribedStation.CrystalSpawned -= OnCrystalSpawned;
+            subscribedStation = null;
             StopSmoke();
+        }
+
+        void ResolveReferences()
+        {
+            if (station == null)
+                station = Object.FindAnyObjectByType<SublimationStation>();
+
+            if (artRoot == null)
+            {
+                var art = GameObject.Find("SublimationTable");
+                if (art != null)
+                {
+                    artRoot = art.transform;
+                    cached = false;
+                }
+            }
+
+            SubscribeStation();
+        }
+
+        void SubscribeStation()
+        {
+            if (subscribedStation == station)
+                return;
+
+            if (subscribedStation != null)
+                subscribedStation.CrystalSpawned -= OnCrystalSpawned;
+
+            subscribedStation = station;
+            if (subscribedStation != null)
+                subscribedStation.CrystalSpawned += OnCrystalSpawned;
         }
 
         void OnCrystalSpawned(AlchemicalItem item)
@@ -119,6 +153,12 @@ namespace Fulliron.Alchemy
         void Update()
         {
             if (station == null)
+                ResolveReferences();
+            if (station == null)
+                return;
+            if (!cached)
+                CacheParts();
+            if (!cached)
                 return;
 
             var item = station.TrackedItem;

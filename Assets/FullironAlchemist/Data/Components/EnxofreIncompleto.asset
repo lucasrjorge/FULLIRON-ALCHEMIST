@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnxofreIncompleto
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: sulfur_incomplete
-  displayName: Enxofre Incompleto
+  displayName: "Sil\xEDcio"
   description: Enxofre que passou por uma Dissolutio incompleta.
   primary: 0
   defaultState: 1

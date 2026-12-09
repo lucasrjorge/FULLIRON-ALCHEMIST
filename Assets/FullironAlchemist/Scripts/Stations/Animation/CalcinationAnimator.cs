@@ -32,10 +32,61 @@ namespace Fulliron.Alchemy
         float debrisTimer;
         int lastStage = -1;
         bool cached;
+        CalcinationStation subscribedStation;
+        SimpleButton subscribedSeal;
 
         void Awake()
         {
+            ResolveReferences();
             CacheParts();
+        }
+
+        void ResolveReferences()
+        {
+            if (station == null)
+                station = Object.FindAnyObjectByType<CalcinationStation>();
+
+            if (artRoot == null)
+            {
+                var art = GameObject.Find("CalcinationStation");
+                if (art != null)
+                {
+                    artRoot = art.transform;
+                    cached = false;
+                }
+            }
+
+            if (pump == null)
+            {
+                var pumpObject = GameObject.Find("Mecanica_PumpHandle");
+                if (pumpObject != null)
+                    pump = pumpObject.GetComponent<PumpHandle>();
+            }
+
+            if (sealButton == null)
+            {
+                var sealObject = GameObject.Find("SealButton");
+                if (sealObject != null)
+                    sealButton = sealObject.GetComponent<SimpleButton>();
+            }
+
+            if (subscribedStation != station)
+            {
+                if (subscribedStation != null)
+                    subscribedStation.ResidueSpawned -= OnResidueSpawned;
+                subscribedStation = station;
+                if (subscribedStation != null)
+                    subscribedStation.ResidueSpawned += OnResidueSpawned;
+            }
+
+            if (subscribedSeal != sealButton)
+            {
+                if (subscribedSeal != null)
+                    subscribedSeal.OnPressed.RemoveListener(OnSealPressed);
+                subscribedSeal = sealButton;
+                if (subscribedSeal != null)
+                    subscribedSeal.OnPressed.AddListener(OnSealPressed);
+            }
         }
 
         void CacheParts()
@@ -81,19 +132,18 @@ namespace Fulliron.Alchemy
 
         void OnEnable()
         {
+            ResolveReferences();
             CacheParts();
-            if (sealButton != null)
-                sealButton.OnPressed.AddListener(OnSealPressed);
-            if (station != null)
-                station.ResidueSpawned += OnResidueSpawned;
         }
 
         void OnDisable()
         {
-            if (sealButton != null)
-                sealButton.OnPressed.RemoveListener(OnSealPressed);
-            if (station != null)
-                station.ResidueSpawned -= OnResidueSpawned;
+            if (subscribedSeal != null)
+                subscribedSeal.OnPressed.RemoveListener(OnSealPressed);
+            subscribedSeal = null;
+            if (subscribedStation != null)
+                subscribedStation.ResidueSpawned -= OnResidueSpawned;
+            subscribedStation = null;
         }
 
         void OnSealPressed()
@@ -113,6 +163,12 @@ namespace Fulliron.Alchemy
         void Update()
         {
             if (station == null)
+                ResolveReferences();
+            if (station == null)
+                return;
+            if (!cached)
+                CacheParts();
+            if (!cached)
                 return;
 
             var item = station.TrackedItem;

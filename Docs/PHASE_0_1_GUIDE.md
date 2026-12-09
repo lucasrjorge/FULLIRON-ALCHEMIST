@@ -69,6 +69,7 @@ Se os componentes estiverem errados, a reação não acontece e a falha é regis
 - Passe o cursor sobre um item para descobrir o componente.
 - O Grimório é um **livro físico** na área direita da mesa: pegue-o pela lombada/borda, apoie em outro lugar ou arremesse.
 - A primeira página é o **sumário**; cada item abre por clique físico ou olhar de 3 s.
+- O **Manual das Bancadas** vem logo depois do sumário: introdução + uma página por estação (Calcinatio, Dissolutio, Sublimatio e Mesa do Símbolo), com passos escritos e esquema visual numerado.
 - Nas páginas de receita, o resultado fica sempre visível; componentes conhecidos ficam claros e desconhecidos escurecidos. Passe o dedo sobre um ícone escurecido para ver lore + dica de processo.
 - Vire a página puxando a fita da borda com a mão livre ou olhando 3 s para o selo inferior; o círculo de progresso aparece na mira.
 - Selar uma Calcinatio ou concluir a reação preenche as descobertas e as posições no diagrama do símbolo.

@@ -288,9 +288,10 @@ Regras:
   - o jogador puxa a **fita da borda da página** com a mão livre para virar; o pivô da página acompanha o puxão e completa a virada acima de 10 cm;
   - ou mantém o olhar por **3 s** no selo do canto inferior direito; um círculo de progresso aparece na mira;
   - o selo inferior esquerdo volta uma página; a capa interna abre o sumário.
-- **Sumário (primeira página):** lista reações e catálogo. Cada item aceita clique físico (`XRSimpleInteractable`) ou olhar de 3 s.
+- **Sumário (primeira página):** lista o Manual das Bancadas, as reações e o catálogo. Cada item aceita clique físico (`XRSimpleInteractable`) ou olhar de 3 s.
+- **Manual das Bancadas (seção fixa):** introdução + uma página por estação (Calcinatio, Dissolutio, Sublimatio e Mesa do Símbolo). Cada página tem os passos escritos e um esquema visual com chamadas numeradas para plataforma, alavanca/manivela/fole e medidor/câmara de resfriamento. As instruções são de uso, não descobertas.
 - **Páginas de receita:** resultado (nome, descrição/lore e selo de aparência), símbolo desenhado a partir das âncoras e os quatro componentes. Componentes conhecidos ficam claros; desconhecidos ficam escurecidos com “?”.
-- **Toque em ícone desconhecido:** a mão livre (ponta a ~7 cm do controlador) mostra um painel com a lore do componente e uma **dica do processo** (processo, entrada e estado de saída), sem revelar a receita inteira.
+- **Toque em ícone desconhecido:** a ponta do dedo indicador da mão livre (`Indicador_3`) encosta no ícone e mostra um painel com a lore do componente e uma **dica do processo** (processo, entrada e estado de saída), sem revelar a receita inteira.
 - Páginas de receita existem desde o início no estado **incompleto**:
   - resultado final sempre visível;
   - componentes revelados à medida que são descobertos;

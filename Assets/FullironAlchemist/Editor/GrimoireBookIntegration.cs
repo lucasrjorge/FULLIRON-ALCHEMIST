@@ -283,6 +283,8 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("previousPageGrab").objectReferenceValue = previousGrab;
             serialized.FindProperty("leftHand").objectReferenceValue = FindHand("Left Controller", "Hand_L");
             serialized.FindProperty("rightHand").objectReferenceValue = FindHand("Right Controller", "Hand_R");
+            serialized.FindProperty("leftFingertip").objectReferenceValue = FindFingertip("Left Controller", "Hand_L");
+            serialized.FindProperty("rightFingertip").objectReferenceValue = FindFingertip("Right Controller", "Hand_R");
             serialized.FindProperty("iconMaterial").objectReferenceValue =
                 GetOrCreateSymbolMaterial(GrimoireIconMaterialPath, Color.white);
             serialized.FindProperty("goldMaterial").objectReferenceValue = materials.Symbol;
@@ -303,6 +305,33 @@ namespace Fulliron.Alchemy.Editor
 
             var handObject = GameObject.Find(handName);
             return handObject != null ? handObject.transform : null;
+        }
+
+        static Transform FindFingertip(string controllerName, string handName)
+        {
+            var controller = GameObject.Find(controllerName);
+            if (controller == null)
+                return null;
+
+            var hand = FindChildRecursive(controller.transform, handName);
+            return FindChildByPrefix(hand != null ? hand : controller.transform, "Indicador_3");
+        }
+
+        static Transform FindChildByPrefix(Transform root, string prefix)
+        {
+            if (root == null)
+                return null;
+            if (root.name == prefix || root.name.StartsWith(prefix + "."))
+                return root;
+
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var result = FindChildByPrefix(root.GetChild(i), prefix);
+                if (result != null)
+                    return result;
+            }
+
+            return null;
         }
 
         static TextMeshPro CreatePageText(Transform parent, string name, string text, Vector3 localPosition,
