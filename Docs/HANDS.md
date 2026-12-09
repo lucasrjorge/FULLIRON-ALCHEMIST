@@ -47,7 +47,7 @@ Assets/FullironAlchemist/Prefabs/VR/
 ## Integração na cena
 
 - O menu **Fulliron > Prototype > Integrar Mãos** (`Editor/HandsIntegration.cs`) refaz materiais, prefabs, rig e encaixe de forma idempotente. Ele adiciona `HandPoseDriver` e `HandSigilGlow` e liga as falanges por nome (`Indicador_1..3`, `Medio_1..3`, `Anelar_1..3`, `Minimo_1..3`, `Polegar_1..2`).
-- `Assets/Scenes/SalaDeAlquimia.unity` recebeu `Hand_L` sob `Left Controller` e `Hand_R` sob `Right Controller`, com rotação local `(270, 0, 0)`, que deixa os dedos para frente (+Z) e o dorso para cima.
+- `Assets/Scenes/SalaDeAlquimia.unity` recebeu `Hand_L` sob `Left Controller` e `Hand_R` sob `Right Controller`, com rotação local `Rz(∓90) · Rx(270)`: os dedos continuam para frente (+Z) e as palmas ficam **de lado** — a direita olha para −X e a esquerda para +X (uma de frente para a outra), como o apoio natural de um controle, em vez de palma para baixo.
 - A escala da raiz do prefab (100) vem do FBX e não deve ser sobrescrita ao instanciar; um override para 1 deixava as mãos minúsculas.
 - Os objetos `Left Controller Visual` e `Right Controller Visual` (modelo UniversalController) ficam **desativados**; os interactors, raios e teleporte continuam ativos.
 - Os prefabs usam os materiais toon; o vidro e a linha do teleporte não mudam.
@@ -64,7 +64,7 @@ O script recria `Hands.blend` e exporta `Assets/FullironAlchemist/Art/Hands/Mode
 
 ## Grip dos objetos
 
-- Cada controlador tem um `Palm Attach` (filho direto, `localPosition (0, -0,022, 0,046)`, rotação identidade) ligado ao `attachTransform` do `NearFarInteractor`.
+- Cada controlador tem um `Palm Attach` (filho direto) ligado ao `attachTransform` do `NearFarInteractor`. Com a mão de lado, o apoio fica em `localPosition (±0,022, 0, 046)` e rotação `Rz(±90)`, acompanhando a palma.
 - `HandGripAligner` (no controlador) prepara no `Awake` um `AutoGrip` para cada `XRGrabInteractable` da cena: usa os **colliders não-trigger** para achar o centro e os eixos, alinha o maior eixo do objeto com os dedos (+Z do attach) e o menor eixo com o dorso (+Y).
 - O ponto de pega fica no topo do objeto (centro + meio eixo menor), então ele pende **abaixo da palma**, na horizontal, em vez de atravessar a mão.
 - Objetos criados em tempo de execução recebem o grip no primeiro grab; o `LateUpdate` cria o `AutoGrip` e reposiciona o objeto na hora.

@@ -222,8 +222,9 @@ namespace Fulliron.EditorTools
                 attach.SetParent(controller.transform, false);
             }
 
-            attach.localPosition = new Vector3(0f, -0.022f, 0.046f);
-            attach.localRotation = Quaternion.identity;
+            bool isLeft = controllerName.StartsWith("Left");
+            attach.localPosition = new Vector3(isLeft ? 0.022f : -0.022f, 0f, 0.046f);
+            attach.localRotation = Quaternion.Euler(0f, 0f, isLeft ? 90f : -90f);
             attach.localScale = Vector3.one;
             interactor.attachTransform = attach;
 
@@ -254,7 +255,8 @@ namespace Fulliron.EditorTools
             hand.name = handName;
             hand.transform.SetParent(controller.transform, false);
             hand.transform.localPosition = Vector3.zero;
-            hand.transform.localRotation = Quaternion.Euler(270f, 0f, 0f);
+            float roll = handName == "Hand_L" ? 90f : -90f;
+            hand.transform.localRotation = Quaternion.Euler(0f, 0f, roll) * Quaternion.Euler(270f, 0f, 0f);
 
             var visual = controller.transform.Find(visualName);
             if (visual != null)
