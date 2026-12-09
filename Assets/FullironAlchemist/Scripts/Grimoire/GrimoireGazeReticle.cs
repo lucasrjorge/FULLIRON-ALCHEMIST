@@ -69,8 +69,8 @@ namespace Fulliron.Alchemy
             if (!gameObject.activeSelf)
                 gameObject.SetActive(true);
 
-            float radius = Mathf.Clamp(distance * 0.03f, 0.014f, 0.03f);
-            float width = radius * 0.11f;
+            float radius = Mathf.Clamp(distance * 0.06f, 0.022f, 0.05f);
+            float width = radius * 0.10f;
             ring.widthMultiplier = width;
             progress.widthMultiplier = width;
 

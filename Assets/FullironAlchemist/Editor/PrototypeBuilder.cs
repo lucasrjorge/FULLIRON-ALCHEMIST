@@ -482,7 +482,7 @@ namespace Fulliron.Alchemy.Editor
 
             var arvore = GetOrCreateComponent(
                 "Arvore", "tree", "Árvore",
-                "Resultado da reação Árvore.",
+                "Uma árvore de casca escura e folhas verde-esmeralda, símbolo de vida que brota da combinação certa.",
                 false, ComponentState.Raw, EffectTag.None, Hex("#3F7A2E"),
                 null);
 

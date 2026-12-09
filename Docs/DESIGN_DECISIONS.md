@@ -380,10 +380,15 @@ Regras:
 - O parêntese após o componente é a **âncora/elemento**: `Componente (Elemento)` = o componente vai na âncora daquele elemento.
 - Componente sem parêntese usa a âncora restante. Na reação Árvore: Sal (Ignis), Mercúrio (Terra), Cálcio (Aqua) e Prata (Aer).
 
-### 8.6 Grimório: revelação
+### 8.6 Grimório: livro físico, navegação e revelação
 
-- Cada página de receita mostra sempre o **resultado final** (objetivo).
+- O Grimório deixa de ser painel fixo e passa a ser um **livro físico** com `Rigidbody`/`XRGrabInteractable`, apoiado num suporte de leitura e arremessável.
+- A navegação tem duas entradas equivalentes: **puxar a fita da página com a outra mão** ou **olhar 3 s** para o selo inferior. O círculo de progresso aparece na mira.
+- O **sumário** é a primeira página; reações e catálogo podem ser abertos por clique físico ou olhar de 3 s.
+- Cada página de receita mostra sempre o **resultado final** (objetivo), o símbolo e os quatro componentes.
+- Componentes conhecidos ficam claros; desconhecidos ficam escurecidos. Tocar num ícone escurecido mostra lore + dica de processo.
 - Quando o jogador **descobre um componente** que faz parte da receita, ele é revelado nas páginas das reações que o usam.
 - A **posição (âncora/elemento)** de um componente é revelada só quando o jogador **executa a reação** e acerta aquela âncora.
 - Atualizações de posição acontecem **apenas na execução da reação**; não em tempo real durante o posicionamento.
+- As últimas páginas formam o **catálogo dos componentes conhecidos**, com lore e como confeccionar.
 - Receita completa = resultado + todos os componentes + todas as posições descobertos.

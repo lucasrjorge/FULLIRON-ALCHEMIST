@@ -18,6 +18,9 @@ namespace Fulliron.Alchemy
 
         [Header("Área de desenho")]
         [SerializeField] Vector2 surfaceSize = new Vector2(0.7f, 0.7f);
+        [SerializeField, Min(0.001f)] float surfaceHeightTolerance = 0.05f;
+        [SerializeField, Min(0f)] float surfacePenetration = 0.01f;
+        [SerializeField, Min(0.0005f)] float strokeOffset = 0.002f;
         [SerializeField, Min(0.0005f)] float minPointDistance = 0.004f;
         [SerializeField, Min(2)] int maxPointsPerStroke = 512;
 
@@ -74,7 +77,7 @@ namespace Fulliron.Alchemy
             }
 
             currentStroke.points.Add(point);
-            currentWorldPoints.Add(worldPosition + Vector3.up * 0.003f);
+            currentWorldPoints.Add(ProjectToSurface(worldPosition));
 
             if (currentLine != null)
             {
@@ -144,7 +147,16 @@ namespace Fulliron.Alchemy
         {
             Vector3 local = transform.InverseTransformPoint(worldPosition);
             return Mathf.Abs(local.x) <= surfaceSize.x * 0.5f
-                && Mathf.Abs(local.z) <= surfaceSize.y * 0.5f;
+                && Mathf.Abs(local.z) <= surfaceSize.y * 0.5f
+                && local.y >= -surfacePenetration
+                && local.y <= surfaceHeightTolerance;
+        }
+
+        Vector3 ProjectToSurface(Vector3 worldPosition)
+        {
+            Vector3 local = transform.InverseTransformPoint(worldPosition);
+            local.y = strokeOffset;
+            return transform.TransformPoint(local);
         }
 
         Vector2 ToNormalized(Vector3 worldPosition)

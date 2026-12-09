@@ -85,10 +85,14 @@ Assets/FullironAlchemist/
       SymbolTable.cs
     Grimoire/
       GrimoireManager.cs
-      GrimoireBoard.cs
-      GrimoireDatabase.cs
-      GrimoireState.cs
-      GrimoirePersistence.cs
+      GrimoireBook.cs
+      GrimoirePageFactory.cs
+      GrimoireGazeTarget.cs
+      GrimoireGazeReticle.cs
+      GrimoirePageGrab.cs
+      GrimoireTouchReveal.cs
+      GrimoireHintPanel.cs
+      GrimoireBoard.cs (legado da sala hexagonal)
     Hazards/
       FireHazard.cs
       WaterBucket.cs
@@ -370,18 +374,23 @@ public static ReactionResult Resolve(
 
 `GrimoireManager`:
 
-- Carrega/salva `GrimoireState`.
-- Expõe `DiscoverReaction`, `DiscoverComponent`, `RevealPlacement`, `RecordFailure`.
-- `DiscoverComponent` propaga a revelação para todas as páginas de receita que usam aquele componente.
+- Carrega/salva o estado em `PlayerPrefs`/JSON (`fulliron.grimoire.v2`).
+- Expõe `DiscoverRecipe`, `DiscoverComponent`, `RevealPlacement`, `RecordFailure`.
+- `DiscoverComponent` guarda nome, descrição e construção do componente.
 - `RevealPlacement` só é chamado na execução da reação, por âncora acertada.
-- Atualiza `GrimoireBoard` e persiste via `PlayerPrefs`/JSON.
-- Chave sugerida: `fulliron.grimoire.v1`.
+- `GetCatalogEntries()` devolve os componentes conhecidos (assets, runtime e saves antigos) ordenados, com lore e construção.
+- `GetComponentHint()` devolve a lore + dica de processo para o ícone escurecido.
+- Dispara `Changed`; o livro se reconstrói quando o estado muda.
 
-`GrimoireBoard`:
+`GrimoireBook`:
 
-- Painel world-space com 2–3 textos TMP: reações, componentes e detalhes.
-- Sem UI Canvas complexa nesta fase.
-- Atualiza ao receber eventos do manager.
+- Controla a sequência de páginas: sumário, uma página por reação (Árvore primeiro) e páginas de catálogo (2 componentes por página).
+- `GrimoirePageFactory` monta o conteúdo world-space: text TMP, medalhões de componente, selo de resultado, diagrama do símbolo, alvos de olhar e alvos de toque.
+- `pagePivot` anima a virada; `GrimoirePageGrab` puxa a fita da página; `GrimoireGazeTarget` cobre os selos e os itens do sumário.
+- `GrimoireGazeReticle` desenha o anel e o arco de progresso na mira durante os 3 s.
+- `GrimoireTouchReveal` usa as mãos (`Hand_L`/`Hand_R` + deslocamento do dedo) para mostrar lore + dica num `GrimoireHintPanel` billboard.
+
+`GrimoireBoard` permanece apenas como painel legado da cena hexagonal `Laboratorium.unity`; a cena principal usa o livro físico.
 
 ### 5.7 Debug e falhas
 

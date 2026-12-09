@@ -42,7 +42,7 @@ Existe hoje em `Assets/FullironAlchemist/`:
 | Stations | `CalcinationStation` | `DissolutionStation`, `SublimationStation`, `ResidueSpawner`, `StationAlert`, base `AlchemyStation` |
 | Symbols | — | Todo o subsistema (captura, templates, validador, gesto) |
 | Reactions | `ReactionRequest`, `ReactionRequirement`, `ReactionRecipe`, `ReactionResolver`, `ReactionResult`, `FailureProfile`, `SymbolTable` | Classificador de `DefectType`, aplicação de consequências, revelação por âncora |
-| Grimoire | `GrimoireManager`, `GrimoireBoard` | Revelação de posição por execução, páginas de componente, notas de falha |
+| Grimoire | `GrimoireManager`, `GrimoireBook`, `GrimoirePageFactory` | Livro físico, sumário, páginas de receita/catálogo, revelação por execução e dica por toque |
 | Hazards | — | Fogo+balde, gravidade+papiro (desenho rápido), golem+vitrine/martelo+varinha, limpeza de posição |
 | Editor | `PrototypeBuilder`, `AssetProbe` | Builder do laboratório completo e dados do jogo |
 | Data | Componentes/perfis/receitas demo | 10 primários, matriz de processos, receita Árvore |
@@ -117,7 +117,7 @@ Hazards
   FireHazard, WaterBucket, GravityInversion, CorrectionPapyrus
   GolemController, WandWeapon, TableCleanup
 Grimoire
-  GrimoireManager, GrimoireBoard, GrimoireState (serializável)
+  GrimoireManager, GrimoireBook, GrimoirePageFactory, estado serializável
 Debug
   LabReset, AlchemyDebugHud, PrototypeLog, PlayerEffectController
 ```
@@ -246,7 +246,7 @@ Regras:
 - Posição/âncora revelada só na **execução** e por âncora acertada (sem revelação em tempo real).
 - Página de componente mostra processo+faixa quando descoberto.
 - Persistência em `PlayerPrefs`/JSON, chave versionada (`fulliron.grimoire.v2`).
-- `GrimoireBoard` exibe resultado, componentes revelados, posições reveladas e notas.
+- `GrimoireBook` monta as páginas: sumário, receita (resultado, símbolo, componentes e posições reveladas), catálogo e dicas por toque.
 
 ### 5.8 Locomoção e conforto
 
@@ -317,7 +317,7 @@ Cada fase é compilável e testável isoladamente. Não avançar sem o gate.
 
 ### Fase 9 — Grimório e persistência
 
-**Entregar:** revelação por componente/execução, páginas de componente, notas de falha, save v2, `GrimoireBoard`.
+**Entregar:** revelação por componente/execução, páginas de receita/catálogo, dicas por toque, notas de falha, save v2, `GrimoireBook` físico.
 
 **Gate:** resultado sempre visível; componente revela nas receitas; posição só na execução/âncora certa; persiste entre sessões.
 

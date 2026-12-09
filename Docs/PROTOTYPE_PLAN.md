@@ -199,7 +199,7 @@ O protótipo não precisa de arte final, áudio definitivo, puzzles definitivos,
 
 **Agente entrega:**
 
-- `GrimoireManager`, `GrimoireBoard`, `GrimoirePersistence`.
+- `GrimoireManager`, `GrimoireBook`, `GrimoirePageFactory`, persistência.
 - `RoomDistortion`, `PlayerEffectController`, `LabReset`.
 - Perfis de falha por receita.
 

@@ -6,7 +6,7 @@ namespace Fulliron.Alchemy
 {
     static class GrimoirePageFactory
     {
-        static readonly Quaternion PageTextRotation = Quaternion.LookRotation(Vector3.up, Vector3.forward);
+        static readonly Quaternion PageTextRotation = Quaternion.LookRotation(Vector3.down, Vector3.forward);
         static readonly AlchemicalElement[] Elements =
         {
             AlchemicalElement.Aqua,
@@ -20,36 +20,42 @@ namespace Fulliron.Alchemy
             float width = book.PageWidth;
             float height = book.PageHeight;
 
-            CreateText(root, "Titulo", "GRIMÓRIO", new Vector3(0f, 0.004f, height * 0.5f - 0.035f),
-                width - 0.035f, 0.040f, book.TitleFontSize * 1.05f, book.InkColor, TextAlignmentOptions.Center);
-            CreateText(root, "Subtitulo", "Sumário", new Vector3(0f, 0.004f, height * 0.5f - 0.068f),
-                width - 0.035f, 0.022f, book.BodyFontSize * 0.95f, book.GoldColor, TextAlignmentOptions.Center);
-            CreateText(root, "SecaoReacoes", "REAÇÕES", new Vector3(-width * 0.5f + 0.025f, 0.004f, height * 0.5f - 0.096f),
+            CreateText(root, "Titulo", "Sumário", new Vector3(0f, 0.004f, height * 0.5f - 0.032f),
+                width - 0.035f, 0.038f, book.TitleFontSize * 0.95f, book.InkColor, TextAlignmentOptions.Center);
+            CreateText(root, "SecaoReacoes", "REAÇÕES", new Vector3(-width * 0.5f + 0.022f, 0.004f, height * 0.5f - 0.068f),
                 width - 0.05f, 0.018f, book.SmallFontSize, book.MutedInkColor, TextAlignmentOptions.Left);
 
-            float rowStart = height * 0.5f - 0.118f;
-            float rowStep = 0.0205f;
+            float rowStart = height * 0.5f - 0.090f;
+            float rowStep = Mathf.Min(0.026f,
+                (rowStart + height * 0.5f - 0.050f) / Mathf.Max(1, book.Recipes.Count));
             for (int i = 0; i < book.Recipes.Count; i++)
             {
                 var recipe = book.Recipes[i];
                 float z = rowStart - i * rowStep;
-                var result = book.ResultComponent(recipe);
-                string resultName = result != null ? result.DisplayName : "???";
-                string label = "• " + recipe.displayName + "  ›  " + resultName;
 
-                CreateText(root, "Reacao_" + i, label, new Vector3(-width * 0.5f + 0.025f, 0.004f, z),
-                    width - 0.05f, 0.019f, book.SmallFontSize, book.InkColor, TextAlignmentOptions.Left);
+                CreateText(root, "Reacao_" + i, "• " + recipe.displayName,
+                    new Vector3(-width * 0.5f + 0.022f, 0.004f, z),
+                    width - 0.095f, 0.022f, book.SmallFontSize * 1.10f, book.InkColor,
+                    TextAlignmentOptions.Left, TextOverflowModes.Ellipsis);
+                CreateText(root, "Seta_" + i, "›",
+                    new Vector3(width * 0.5f - 0.030f, 0.004f, z),
+                    0.025f, 0.022f, book.SmallFontSize * 1.15f, book.GoldColor,
+                    TextAlignmentOptions.Center);
                 CreateGazeTarget(book, root, "IrReacao_" + i,
-                    new Vector3(0f, 0f, z), new Vector2(width - 0.035f, 0.020f),
+                    new Vector3(0f, 0f, z), new Vector2(width - 0.030f, 0.024f),
                     GrimoireGazeAction.GoToPage, book.RecipePageIndex(recipe));
             }
 
-            float catalogZ = rowStart - book.Recipes.Count * rowStep - 0.006f;
-            CreateText(root, "Catalogo", "• Catálogo de Componentes  ›",
-                new Vector3(-width * 0.5f + 0.025f, 0.004f, catalogZ),
-                width - 0.05f, 0.019f, book.SmallFontSize, book.GoldColor, TextAlignmentOptions.Left);
+            float catalogZ = Mathf.Min(rowStart - book.Recipes.Count * rowStep - 0.004f,
+                -height * 0.5f + 0.040f);
+            CreateText(root, "Catalogo", "• Catálogo de Componentes",
+                new Vector3(-width * 0.5f + 0.022f, 0.004f, catalogZ),
+                width - 0.095f, 0.022f, book.SmallFontSize * 1.10f, book.GoldColor,
+                TextAlignmentOptions.Left, TextOverflowModes.Ellipsis);
+            CreateText(root, "SetaCatalogo", "›", new Vector3(width * 0.5f - 0.030f, 0.004f, catalogZ),
+                0.025f, 0.022f, book.SmallFontSize * 1.15f, book.GoldColor, TextAlignmentOptions.Center);
             CreateGazeTarget(book, root, "IrCatalogo", new Vector3(0f, 0f, catalogZ),
-                new Vector2(width - 0.035f, 0.020f), GrimoireGazeAction.GoToPage, book.CatalogStart);
+                new Vector2(width - 0.030f, 0.024f), GrimoireGazeAction.GoToPage, book.CatalogStart);
 
             CreatePageNumber(book, root, 1);
         }
@@ -103,7 +109,7 @@ namespace Fulliron.Alchemy
                 new Vector3(-width * 0.5f + 0.022f, 0.004f, -0.092f),
                 width - 0.04f, 0.014f, book.SmallFontSize, book.MutedInkColor, TextAlignmentOptions.Left);
 
-            float itemZ = -0.120f;
+            float itemZ = -0.108f;
             float itemStep = 0.0575f;
             for (int i = 0; i < Elements.Length; i++)
             {
@@ -131,8 +137,8 @@ namespace Fulliron.Alchemy
 
                 string elementLabel = revealed ? GrimoireBook.ElementLabel(element) : "?";
                 CreateText(root, "Rotulo_" + element, elementLabel + "\n" + name,
-                    new Vector3(x, 0.004f, itemZ - 0.025f), 0.052f, 0.028f,
-                    book.SmallFontSize * 0.78f, known ? book.InkColor : book.MutedInkColor,
+                    new Vector3(x, 0.004f, itemZ - 0.021f), 0.052f, 0.026f,
+                    book.SmallFontSize * 0.90f, known ? book.InkColor : book.MutedInkColor,
                     TextAlignmentOptions.Center, TextOverflowModes.Ellipsis);
             }
 
@@ -184,7 +190,7 @@ namespace Fulliron.Alchemy
                     : entry.Description;
                 CreateText(root, "Lore_" + index, lore,
                     new Vector3(-width * 0.5f + 0.022f, 0.004f, z - 0.026f),
-                    width - 0.05f, 0.048f, book.CatalogFontSize * 0.82f, book.InkColor,
+                    width - 0.05f, 0.048f, book.CatalogFontSize, book.InkColor,
                     TextAlignmentOptions.TopLeft, TextOverflowModes.Ellipsis);
 
                 string construction = string.IsNullOrWhiteSpace(entry.Construction)
@@ -192,24 +198,24 @@ namespace Fulliron.Alchemy
                     : entry.Construction;
                 CreateText(root, "Construcao_" + index, construction,
                     new Vector3(-width * 0.5f + 0.022f, 0.004f, z - 0.066f),
-                    width - 0.05f, 0.030f, book.SmallFontSize * 0.86f, book.GoldColor,
+                    width - 0.05f, 0.030f, book.SmallFontSize, book.GoldColor,
                     TextAlignmentOptions.TopLeft, TextOverflowModes.Ellipsis);
             }
 
             if (book.Catalog.Count > start + 2)
             {
-                CreateLine(root, "Separador", new Vector3(-width * 0.5f + 0.022f, 0.004f, -0.005f),
-                    new Vector3(width * 0.5f - 0.022f, 0.004f, -0.005f), book.GoldMaterial, 0.0006f);
+                CreateLine(root, "Separador", new Vector3(-width * 0.5f + 0.022f, 0.004f, -0.029f),
+                    new Vector3(width * 0.5f - 0.022f, 0.004f, -0.029f), book.GoldMaterial, 0.0006f);
             }
 
             CreatePageNumber(book, root, book.CurrentPage + 1);
         }
 
-        public static void BuildNavigation(GrimoireBook book, Transform root, int pageNumber)
+        public static void BuildNavigation(GrimoireBook book, Transform root)
         {
             float width = book.PageWidth;
             float height = book.PageHeight;
-            float z = -height * 0.5f + 0.024f;
+            float z = -height * 0.5f + 0.012f;
 
             CreateNavIcon(book, root, "PaginaAnterior", new Vector3(-width * 0.5f + 0.028f, 0.004f, z),
                 "<", GrimoireGazeAction.PreviousPage);
@@ -222,20 +228,21 @@ namespace Fulliron.Alchemy
             float height = book.PageHeight;
             CreateText(root, "NumeroPagina", pageNumber + " / " + book.PageCount,
                 new Vector3(0f, 0.004f, -height * 0.5f + 0.014f),
-                book.PageWidth - 0.10f, 0.012f, book.SmallFontSize * 0.68f,
+                book.PageWidth - 0.10f, 0.014f, book.SmallFontSize * 0.86f,
                 book.MutedInkColor, TextAlignmentOptions.Center);
         }
 
         static void CreateNavIcon(GrimoireBook book, Transform root, string name, Vector3 position,
             string glyph, GrimoireGazeAction action)
         {
-            CreateMedallion(root, name, position, book.GoldColor, 0.0125f, book, true);
+            CreateMedallion(root, name, position, new Color(0.12f, 0.08f, 0.03f), 0.0105f, book, true);
             CreateText(root, name + "_Glifo", glyph,
-                new Vector3(position.x, 0.008f, position.z), 0.030f, 0.022f,
-                book.SmallFontSize * 1.25f, book.InkColor, TextAlignmentOptions.Center);
+                new Vector3(position.x, 0.009f, position.z), 0.030f, 0.024f,
+                book.SmallFontSize * 1.45f, new Color(0.98f, 0.88f, 0.64f),
+                TextAlignmentOptions.Center);
 
             CreateGazeTarget(book, root, name + "_Alvo",
-                new Vector3(position.x, 0f, position.z), new Vector2(0.042f, 0.042f),
+                new Vector3(position.x, 0f, position.z), new Vector2(0.036f, 0.028f),
                 action, 0);
         }
 
@@ -382,6 +389,9 @@ namespace Fulliron.Alchemy
             float width, float height, float fontSize, Color color, TextAlignmentOptions alignment,
             TextOverflowModes overflow = TextOverflowModes.Overflow)
         {
+            if (alignment == TextAlignmentOptions.Left || alignment == TextAlignmentOptions.TopLeft)
+                localPosition.x += width * 0.5f;
+
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPosition;

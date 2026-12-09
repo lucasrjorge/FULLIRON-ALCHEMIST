@@ -51,7 +51,7 @@ O laboratório do protótipo é um bloqueio (blockout) com primitivas, materiais
 | Mesa da Gaseificação | Sublimatio: aquecedor, câmara de gás, ventoinha, câmara de resfriamento e saídas. |
 | Estante 1 | Ingredientes-base com botão de reposição por fileira. |
 | Estante 2 | Outras fileiras de ingredientes-base e espaço de apoio para componentes processados. Reposição apenas das fileiras-base. |
-| Púlpito do Grimório | Livro/painel world-space com páginas incompletas e descobertas. |
+| Grimório físico | Livro com física e pega XR; páginas de sumário, receita e catálogo; descobertas progressivas. |
 | Área de limpeza | Ferramentas físicas e destino para resíduos/anomalias. |
 | Fonte de água | Encher o balde d'água para apagar incêndios (falha `Overprocessed`). |
 | Parede de Correção | Papiro de Correção: pegar, fazer um desenho rápido e usar (falha `Underprocessed`). |
@@ -192,13 +192,21 @@ Resultado: árvore. É a primeira cadeia concreta do jogo completo e usa os 10 p
 
 ## Grimório
 
-- O Grimório começa com páginas de **uso básico das ferramentas/estações** e o **objetivo final de cada reação**.
-- O Grimório já contém **todas as páginas de receitas**, mas incompletas: cada página mostra sempre o **resultado final**.
-- **Componentes** que o jogador descobre são revelados nas páginas das reações que os usam.
-- **Posições (âncoras/elementos)** de um componente só são reveladas ao **executar a reação** e acertar aquela âncora; não há revelação em tempo real durante o posicionamento.
+O Grimório é um **livro físico único** no laboratório. Ele tem `Rigidbody` e `XRGrabInteractable` (nas alças da lombada e das bordas), então pode ser pego, carregado com uma mão, apoiado em outro lugar e arremessado. Ele começa aberto sobre um pequeno apoio de leitura na prateleira direita da Mesa do Símbolo.
+
+- A página esquerda é a **capa interna** com o título, instruções de uso e o atalho **SUMÁRIO**. A página direita é a página atual.
+- **Virar página:** o jogador pega a fita da borda com a mão livre e puxa; ou olha por **3 segundos** para o selo no canto inferior direito. Enquanto olha, um círculo de progresso é desenhado na mira.
+- O selo do canto inferior esquerdo volta uma página. O selo de sumário fica na capa interna.
+- A **primeira página** é o sumário: lista as reações e o catálogo de componentes. Cada item pode ser aberto **clicando fisicamente** com a outra mão ou **olhando por 3 segundos**.
+- As páginas seguintes são as receitas, uma por reação, na ordem da primeira cadeia (Árvore primeiro). Cada página mostra:
+  - o **resultado final**, com nome, descrição e um selo de aparência;
+  - o **símbolo da reação**, desenhado a partir das âncoras;
+  - os **quatro componentes** da reação, com a posição na âncora quando revelada.
+- Componentes **já descobertos** ficam claros e coloridos. Componentes **ainda desconhecidos** ficam escurecidos com “?”. Passar o dedo sobre um ícone escurecido mostra a descrição/lore dele e uma **dica do processo** que ele precisa sofrer.
+- As **posições (âncoras/elementos)** de um componente só são reveladas ao **executar a reação** e acertar aquela âncora; não há revelação em tempo real durante o posicionamento.
 - Processos, ordem, tempo/temperatura e o símbolo são descobertos pelo jogador.
 - Receita completa = resultado + todos os componentes + todas as posições descobertos.
-- As últimas páginas são reservadas aos componentes: o que o jogador sabe confeccionar.
+- As **últimas páginas** são o **catálogo de componentes conhecidos**: nome, lore, selo de aparência e como confeccionar (processo, entrada, faixa/estado).
 - Falhas e resultados inesperados também são registrados como descobertas/notas.
 - Persistência entre sessões.
 

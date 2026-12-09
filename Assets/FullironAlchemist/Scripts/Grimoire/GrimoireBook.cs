@@ -30,7 +30,6 @@ namespace Fulliron.Alchemy
         [Header("Livro")]
         [SerializeField] Transform pagePivot;
         [SerializeField] Transform pageContentRoot;
-        [SerializeField] Transform leftPageRoot;
         [SerializeField] GrimoirePageGrab nextPageGrab;
         [SerializeField] GrimoirePageGrab previousPageGrab;
         [SerializeField] Transform leftHand;
@@ -48,15 +47,15 @@ namespace Fulliron.Alchemy
         [SerializeField, Min(1f)] float gazeMaxDistance = 4f;
         [SerializeField, Min(0.005f)] float touchRadius = 0.05f;
         [SerializeField, Min(0f)] float fingerOffset = 0.07f;
-        [SerializeField] Color inkColor = new Color(0.16f, 0.10f, 0.05f);
-        [SerializeField] Color mutedInkColor = new Color(0.34f, 0.26f, 0.17f);
-        [SerializeField] Color goldColor = new Color(0.72f, 0.50f, 0.16f);
+        [SerializeField] Color inkColor = new Color(0.07f, 0.04f, 0.015f);
+        [SerializeField] Color mutedInkColor = new Color(0.20f, 0.13f, 0.07f);
+        [SerializeField] Color goldColor = new Color(0.82f, 0.60f, 0.18f);
 
         [Header("Tipografia")]
         [SerializeField, Min(0.01f)] float titleFontSize = 0.105f;
-        [SerializeField, Min(0.01f)] float bodyFontSize = 0.058f;
-        [SerializeField, Min(0.01f)] float smallFontSize = 0.046f;
-        [SerializeField, Min(0.01f)] float catalogFontSize = 0.054f;
+        [SerializeField, Min(0.01f)] float bodyFontSize = 0.060f;
+        [SerializeField, Min(0.01f)] float smallFontSize = 0.050f;
+        [SerializeField, Min(0.01f)] float catalogFontSize = 0.058f;
 
         [Header("Animação")]
         [SerializeField, Min(0.05f)] float flipDuration = 0.38f;
@@ -73,6 +72,7 @@ namespace Fulliron.Alchemy
         GrimoireGazeTarget gazeTarget;
         float gazeHold;
         float nextGazeTime;
+        bool gazeArmed = true;
         bool turning;
         bool ready;
         int currentPage;
@@ -244,7 +244,7 @@ namespace Fulliron.Alchemy
                     break;
             }
 
-            GrimoirePageFactory.BuildNavigation(this, pageContentRoot, currentPage + 1);
+            GrimoirePageFactory.BuildNavigation(this, pageContentRoot);
         }
 
         public void TurnNext()
@@ -388,21 +388,29 @@ namespace Fulliron.Alchemy
             if (viewCamera == null)
                 return;
 
+            var ray = new Ray(viewCamera.transform.position, viewCamera.transform.forward);
+            bool hasHit = Physics.Raycast(ray, out var hit, gazeMaxDistance, ~0, QueryTriggerInteraction.Ignore);
+            var target = hasHit && hit.collider != null
+                ? hit.collider.GetComponentInParent<GrimoireGazeTarget>()
+                : null;
+            if (target != null && target.Book != this)
+                target = null;
+
+            if (!gazeArmed)
+            {
+                HideGaze();
+                if (target == null)
+                    gazeArmed = true;
+                return;
+            }
+
             if (Time.unscaledTime < nextGazeTime)
             {
                 HideGaze();
                 return;
             }
 
-            var ray = new Ray(viewCamera.transform.position, viewCamera.transform.forward);
-            if (!Physics.Raycast(ray, out var hit, gazeMaxDistance, ~0, QueryTriggerInteraction.Collide))
-            {
-                HideGaze();
-                return;
-            }
-
-            var target = hit.collider != null ? hit.collider.GetComponentInParent<GrimoireGazeTarget>() : null;
-            if (target == null || target.Book != this)
+            if (target == null)
             {
                 HideGaze();
                 return;
@@ -422,6 +430,7 @@ namespace Fulliron.Alchemy
             {
                 gazeHold = 0f;
                 nextGazeTime = Time.unscaledTime + 0.35f;
+                gazeArmed = false;
                 var activated = target;
                 HideGaze();
                 activated.Activate();
@@ -525,11 +534,10 @@ namespace Fulliron.Alchemy
                 return null;
 
             var component = ResultComponent(recipe);
-            bool complete = manager != null && manager.IsRecipeComplete(recipe);
-            if (complete && !string.IsNullOrWhiteSpace(recipe.resultDescription))
-                return recipe.resultDescription;
+            if (component != null && !string.IsNullOrWhiteSpace(component.Description))
+                return component.Description;
 
-            return component != null ? component.Description : null;
+            return recipe.resultDescription;
         }
 
         public int RecipePageIndex(ReactionRecipe recipe)

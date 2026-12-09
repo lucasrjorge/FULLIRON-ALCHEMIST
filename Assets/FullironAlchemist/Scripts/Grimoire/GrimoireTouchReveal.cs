@@ -22,12 +22,12 @@ namespace Fulliron.Alchemy
                 return;
 
             bool near = book.IsHandNear(transform.position, touchRadius);
-            if (near && !showing)
+            if (near)
             {
                 showing = true;
                 book.ShowHint(this, hint, transform.position);
             }
-            else if (!near && showing)
+            else if (showing)
             {
                 showing = false;
                 book.HideHint(this);

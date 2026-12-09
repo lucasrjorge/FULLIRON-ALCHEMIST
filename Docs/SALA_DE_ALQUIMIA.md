@@ -183,10 +183,10 @@ A cena foi auditada em profundidade (hierarquia, bounds e renders). Foram corrig
 
 - **Plano padrão `Plane` (8 × 8 m)** da cena base: duplicava o piso e a área de teleporte; removido.
 - **`PapirosCorrecao` e `CasePistolaVarinha` flutuando** 0,8 m e 0,9 m acima do chão; agora apoiam no piso e as placas acompanham a altura do móvel.
-- **`Mecanica_GrimoireBoard` flutuando** sobre a mesa: virou painel de páginas apoiado em dois suportes na prateleira direita, com textos legíveis.
+- **Grimório fixo sobre a mesa**: virou um **livro físico** (`Grimoire_Fisico`) com Rigidbody e pega XR, apoiado num suporte de leitura (`Grimoire_Suporte`) na prateleira/área direita. A página da direita vira por puxão da fita ou olhar de 3 s; a capa interna abre o sumário.
 - **Mesa do Símbolo** inclinada e mais baixa (ver `STATIONS.md`).
 - **Mãos** de luva substituindo o modelo dos controles (ver `HANDS.md`).
-- Textos TMP do painel passaram a usar `LiberationSans SDF` (o material da fonte Inter renderiza blocos sólidos nesta máquina) e recebem rotação de 180° em Y, como nas placas dos props.
+- Os textos do livro usam `Inter-Regular SDF` (fallback `LiberationSans SDF`) e ficam deitados na página com `Quaternion.LookRotation(Vector3.down, Vector3.forward)`, para leitura de cima.
 
 Bancadas redesenhadas:
 

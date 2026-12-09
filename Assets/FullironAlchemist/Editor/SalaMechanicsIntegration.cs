@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Fulliron.Alchemy;
-using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -135,7 +134,7 @@ namespace Fulliron.Alchemy.Editor
             var surfaceCenter = parchment != null
                 ? GetRendererBounds(parchment.gameObject).center + surfaceRotation * Vector3.up * 0.004f
                 : mesaBounds.center + Vector3.up * 0.88f;
-            var surfaceSize = new Vector2(2.2f, 0.9f);
+            var surfaceSize = new Vector2(1.0f, 0.62f);
             var surfaceUp = surfaceRotation * Vector3.up;
 
             var surfaceRoot = new GameObject("Mecanica_DrawingSurface");
@@ -149,15 +148,20 @@ namespace Fulliron.Alchemy.Editor
             surfaceSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var buttonsY = mesa.transform.position.y + 0.825f;
+            var grimoireArt = FindChildRecursive(mesa.transform, "Grimorio");
+            float sideX = grimoireArt != null
+                ? Mathf.Abs(Vector3.Dot(GetRendererBounds(grimoireArt.gameObject).center - surfaceCenter,
+                    surfaceRoot.transform.right))
+                : 0.8f;
             var clearButton = CreateButton(parent, "ClearDrawingButton",
                 new Vector3(surfaceCenter.x, buttonsY, surfaceCenter.z)
-                + surfaceRoot.transform.right * -1.48f + front * 0.34f,
+                + surfaceRoot.transform.right * -sideX + front * 0.34f,
                 materials, "LIMPAR");
 
             var stylusRoot = new GameObject("Mecanica_Estilete");
             stylusRoot.transform.SetParent(parent, true);
             var stylusCenter = new Vector3(surfaceCenter.x, buttonsY + 0.05f, surfaceCenter.z)
-                               + surfaceRoot.transform.right * 1.48f - front * 0.34f;
+                               + surfaceRoot.transform.right * sideX - front * 0.34f;
             stylusRoot.transform.SetPositionAndRotation(stylusCenter,
                 Quaternion.LookRotation(front) * Quaternion.Euler(0f, 0f, 90f));
             var stylusBody = stylusRoot.AddComponent<Rigidbody>();
@@ -177,12 +181,14 @@ namespace Fulliron.Alchemy.Editor
             surfaceSerialized.FindProperty("clearButton").objectReferenceValue = clearButton;
             surfaceSerialized.ApplyModifiedPropertiesWithoutUndo();
 
+            const float anchorHalfX = 0.36f;
+            const float anchorHalfZ = 0.22f;
             var anchors = new Vector2[]
             {
-                new Vector2(0.5f - 1.0f / surfaceSize.x, 0.5f - 0.425f / surfaceSize.y),
-                new Vector2(0.5f + 1.0f / surfaceSize.x, 0.5f - 0.425f / surfaceSize.y),
-                new Vector2(0.5f - 1.0f / surfaceSize.x, 0.5f + 0.425f / surfaceSize.y),
-                new Vector2(0.5f + 1.0f / surfaceSize.x, 0.5f + 0.425f / surfaceSize.y)
+                new Vector2(0.5f - anchorHalfX / surfaceSize.x, 0.5f - anchorHalfZ / surfaceSize.y),
+                new Vector2(0.5f + anchorHalfX / surfaceSize.x, 0.5f - anchorHalfZ / surfaceSize.y),
+                new Vector2(0.5f - anchorHalfX / surfaceSize.x, 0.5f + anchorHalfZ / surfaceSize.y),
+                new Vector2(0.5f + anchorHalfX / surfaceSize.x, 0.5f + anchorHalfZ / surfaceSize.y)
             };
             var elements = new[]
             {
@@ -199,10 +205,10 @@ namespace Fulliron.Alchemy.Editor
             var anchorZones = new PhysicalItemZone[4];
             var offsets = new[]
             {
-                new Vector3(-1.0f, 0f, -0.425f),
-                new Vector3(1.0f, 0f, -0.425f),
-                new Vector3(-1.0f, 0f, 0.425f),
-                new Vector3(1.0f, 0f, 0.38f)
+                new Vector3(-anchorHalfX, 0f, -anchorHalfZ),
+                new Vector3(anchorHalfX, 0f, -anchorHalfZ),
+                new Vector3(-anchorHalfX, 0f, anchorHalfZ),
+                new Vector3(anchorHalfX, 0f, anchorHalfZ)
             };
 
             var right = surfaceRoot.transform.right;
@@ -216,7 +222,7 @@ namespace Fulliron.Alchemy.Editor
 
             var castButton = CreateButton(parent, "CastButton",
                 new Vector3(surfaceCenter.x, buttonsY, surfaceCenter.z)
-                + right * 1.48f + front * 0.34f,
+                + surfaceRoot.transform.right * sideX + front * 0.34f,
                 materials, "CONJURAR");
 
             var resultSpawn = new GameObject("Mecanica_ResultSpawn").transform;
@@ -224,7 +230,7 @@ namespace Fulliron.Alchemy.Editor
             resultSpawn.position = surfaceCenter + front * 0.38f + Vector3.up * 0.28f;
 
             var status = CreateWorldText(parent, "SymbolStatus", "",
-                surfaceCenter - forward * 0.58f + Vector3.up * 0.52f,
+                surfaceCenter - forward * 0.42f + Vector3.up * 0.45f,
                 Quaternion.LookRotation(front), 0.02f, 24f, new Vector2(20f, 4f),
                 new Color(1f, 0.92f, 0.65f));
 
@@ -232,7 +238,7 @@ namespace Fulliron.Alchemy.Editor
             castZone.transform.SetParent(parent, true);
             castZone.transform.position = surfaceCenter + Vector3.up * 0.25f;
             var zoneCollider = castZone.AddComponent<BoxCollider>();
-            zoneCollider.size = new Vector3(surfaceSize.x + 1.2f, 1.7f, 1.5f);
+            zoneCollider.size = new Vector3(surfaceSize.x + 0.6f, 1.2f, 1.0f);
             zoneCollider.isTrigger = true;
             var gesture = castZone.AddComponent<CastGestureDetector>();
             var gestureSerialized = new SerializedObject(gesture);
@@ -265,93 +271,8 @@ namespace Fulliron.Alchemy.Editor
                 zoneArray.GetArrayElementAtIndex(i).objectReferenceValue = anchorZones[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            BuildSalaGrimoireBoard(parent, roomCenter, mesa, grimoire, materials);
+            BuildSalaGrimoireBook(parent, roomCenter, mesa, salaSymbol, grimoire, materials);
             return symbolTable;
-        }
-
-        static void BuildSalaGrimoireBoard(
-            Transform parent,
-            Vector3 roomCenter,
-            GameObject mesa,
-            GrimoireManager manager,
-            PrototypeMaterials materials)
-        {
-            var book = FindChildRecursive(mesa.transform, "Grimorio");
-            var bookPosition = book != null
-                ? GetRendererBounds(book.gameObject).center
-                : mesa.transform.position + Vector3.up * 1.2f;
-            var front = Horizontal(roomCenter - mesa.transform.position);
-
-            var boardRoot = new GameObject("Mecanica_GrimoireBoard");
-            boardRoot.transform.SetParent(parent, true);
-            boardRoot.transform.position = bookPosition - front * 0.40f + Vector3.up * 0.33f;
-            boardRoot.transform.rotation = Quaternion.LookRotation(front) * Quaternion.Euler(-9f, 0f, 0f);
-
-            var boardBottom = boardRoot.transform.position - boardRoot.transform.up * 0.20f;
-            var supportHeight = Mathf.Max(0.06f, boardBottom.y - bookPosition.y + 0.04f);
-            var supportsRoot = new GameObject("Supports");
-            supportsRoot.transform.SetParent(parent, true);
-            supportsRoot.transform.position = boardBottom;
-            supportsRoot.transform.rotation = Quaternion.LookRotation(front);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                CreateBox(supportsRoot.transform, "Support_" + (side > 0 ? "D" : "E"),
-                    new Vector3(side * 0.30f, -supportHeight * 0.5f, -0.03f),
-                    new Vector3(0.04f, supportHeight, 0.04f), materials.WoodDark, false);
-                CreateBox(supportsRoot.transform, "Foot_" + (side > 0 ? "D" : "E"),
-                    new Vector3(side * 0.30f, -supportHeight + 0.015f, 0f),
-                    new Vector3(0.12f, 0.03f, 0.16f), materials.WoodDark, false);
-            }
-            CreateBox(supportsRoot.transform, "Support_Back",
-                new Vector3(0f, -supportHeight * 0.5f, -0.05f),
-                new Vector3(0.66f, 0.03f, 0.03f), materials.WoodDark, false);
-
-            CreateBox(boardRoot.transform, "Panel", new Vector3(0f, 0f, -0.02f),
-                new Vector3(0.62f, 0.40f, 0.02f), materials.Pages, false);
-
-            var title = CreateBoardText(boardRoot.transform, "Title", "GRIMÓRIO",
-                new Vector3(0f, 0.135f, 0.12f), 0.30f, new Vector2(0.58f, 0.08f),
-                new Color(0.16f, 0.10f, 0.05f), TextAlignmentOptions.Center);
-            var reactions = CreateBoardText(boardRoot.transform, "Reactions", "Reações:",
-                new Vector3(-0.15f, -0.04f, 0.12f), 0.13f, new Vector2(0.27f, 0.20f),
-                new Color(0.20f, 0.13f, 0.06f), TextAlignmentOptions.TopLeft);
-            var components = CreateBoardText(boardRoot.transform, "Components", "Componentes:",
-                new Vector3(0.15f, -0.04f, 0.12f), 0.13f, new Vector2(0.27f, 0.20f),
-                new Color(0.20f, 0.13f, 0.06f), TextAlignmentOptions.TopLeft);
-
-            var board = boardRoot.AddComponent<GrimoireBoard>();
-            var serialized = new SerializedObject(board);
-            serialized.FindProperty("manager").objectReferenceValue = manager;
-            serialized.FindProperty("titleText").objectReferenceValue = title;
-            serialized.FindProperty("reactionsText").objectReferenceValue = reactions;
-            serialized.FindProperty("componentsText").objectReferenceValue = components;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        static TextMeshPro CreateBoardText(Transform parent, string name, string text,
-            Vector3 localPosition, float fontSize, Vector2 rectSize, Color color,
-            TextAlignmentOptions alignment)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPosition;
-            go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            go.transform.localScale = Vector3.one;
-
-            var tmp = go.AddComponent<TextMeshPro>();
-            tmp.font = TMP_Settings.defaultFontAsset;
-            tmp.fontSize = fontSize;
-            tmp.text = text;
-            tmp.color = color;
-            tmp.alignment = alignment;
-            tmp.overflowMode = TextOverflowModes.Overflow;
-            tmp.rectTransform.sizeDelta = rectSize;
-            tmp.ForceMeshUpdate();
-
-            var renderer = go.GetComponent<MeshRenderer>();
-            if (renderer != null && tmp.font != null)
-                renderer.sharedMaterial = tmp.font.material;
-            return tmp;
         }
 
         static void BuildSalaShelf(

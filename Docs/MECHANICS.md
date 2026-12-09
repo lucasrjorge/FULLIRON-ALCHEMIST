@@ -282,13 +282,15 @@ Regras:
 
 ## 8. Grimório
 
-- `GrimoireDatabase` contém todas as receitas e componentes.
-- O Grimório também contém instruções básicas de uso das ferramentas/estações; essas instruções não são receitas e não são “descobertas”.
-- `GrimoireState` guarda:
-  - receitas descobertas;
-  - componentes descobertos/confeccionáveis;
-  - posições (âncoras) reveladas por receita;
-  - tentativas falhas e notas.
+- O Grimório é um **objeto físico único**: um livro aberto com `Rigidbody` e `XRGrabInteractable` nas alças da lombada/bordas. Pode ser pego, carregado, apoiado e arremessado.
+- Ele começa apoiado num **suporte de leitura** na prateleira direita da Mesa do Símbolo, com a página esquerda (capa interna) e a direita (página atual).
+- **Navegação:**
+  - o jogador puxa a **fita da borda da página** com a mão livre para virar; o pivô da página acompanha o puxão e completa a virada acima de 10 cm;
+  - ou mantém o olhar por **3 s** no selo do canto inferior direito; um círculo de progresso aparece na mira;
+  - o selo inferior esquerdo volta uma página; a capa interna abre o sumário.
+- **Sumário (primeira página):** lista reações e catálogo. Cada item aceita clique físico (`XRSimpleInteractable`) ou olhar de 3 s.
+- **Páginas de receita:** resultado (nome, descrição/lore e selo de aparência), símbolo desenhado a partir das âncoras e os quatro componentes. Componentes conhecidos ficam claros; desconhecidos ficam escurecidos com “?”.
+- **Toque em ícone desconhecido:** a mão livre (ponta a ~7 cm do controlador) mostra um painel com a lore do componente e uma **dica do processo** (processo, entrada e estado de saída), sem revelar a receita inteira.
 - Páginas de receita existem desde o início no estado **incompleto**:
   - resultado final sempre visível;
   - componentes revelados à medida que são descobertos;
@@ -297,8 +299,8 @@ Regras:
 - As regras de revelação detalhadas estão em §7.5.
 - Sucesso completo revela resultado, todos os componentes e todas as posições.
 - Falha registra a tentativa, os componentes usados e o resultado adverso.
-- Páginas de componente mostram como confeccionar aquele componente (processo + faixa) quando descoberto.
-- Persistência do protótipo: JSON em `PlayerPrefs` com chave versionada.
+- **Catálogo (últimas páginas):** apenas componentes conhecidos, com nome, lore, selo de aparência e construção (processo + entrada + faixa/estado).
+- Persistência do protótipo: JSON em `PlayerPrefs` com chave versionada (`fulliron.grimoire.v2`), incluindo nomes, descrições e construções aprendidas.
 
 ## 9. Recursos e inventário físico
 

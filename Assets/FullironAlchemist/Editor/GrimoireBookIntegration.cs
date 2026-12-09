@@ -10,8 +10,10 @@ namespace Fulliron.Alchemy.Editor
 {
     public static partial class PrototypeBuilder
     {
-        const string GrimoireIconMaterialPath = "Assets/FullironAlchemist/Materials/M_GrimoireIcon.mat";
+        const string GrimoireIconMaterialPath = "Assets/FullironAlchemist/Materials/M_GrimoireIconUnlit.mat";
         const string SalaSymbolPath = "Assets/FullironAlchemist/Data/Symbols/Symbol_Ouro_Sala.asset";
+        const float GrimoireStandHeight = 0.17f;
+        const float GrimoireRootOffset = 0.064f;
 
         [MenuItem("Fulliron/Prototype/Reconstruir Grimório Físico", priority = 4)]
         public static void RebuildPhysicalGrimoire()
@@ -41,6 +43,9 @@ namespace Fulliron.Alchemy.Editor
             var existing = mechanics != null ? FindChildRecursive(mechanics.transform, "Grimoire_Fisico") : null;
             if (existing != null)
                 Object.DestroyImmediate(existing.gameObject);
+            var oldStand = mechanics != null ? FindChildRecursive(mechanics.transform, "Grimoire_Suporte") : null;
+            if (oldStand != null)
+                Object.DestroyImmediate(oldStand.gameObject);
 
             var symbol = AssetDatabase.LoadAssetAtPath<SymbolTemplate>(SalaSymbolPath);
             if (symbol == null)
@@ -91,7 +96,8 @@ namespace Fulliron.Alchemy.Editor
                 art.gameObject.SetActive(false);
 
             var front = Horizontal(roomCenter - mesa.transform.position);
-            var position = new Vector3(artBounds.center.x - 0.035f, artBounds.max.y + 0.064f, artBounds.center.z);
+            var position = new Vector3(artBounds.center.x - 0.035f,
+                artBounds.min.y + GrimoireStandHeight + GrimoireRootOffset, artBounds.center.z);
             var rotation = Quaternion.LookRotation(-front, Vector3.up);
 
             return BuildGrimoireBook(parent, "Grimoire_Fisico", position, rotation, symbol, manager, materials);
@@ -106,6 +112,19 @@ namespace Fulliron.Alchemy.Editor
             GrimoireManager manager,
             PrototypeMaterials materials)
         {
+            var standBaseY = position.y - GrimoireRootOffset - GrimoireStandHeight;
+            var stand = new GameObject("Grimoire_Suporte");
+            stand.transform.SetParent(parent, true);
+            stand.transform.SetPositionAndRotation(new Vector3(position.x, standBaseY, position.z), rotation);
+            CreateBox(stand.transform, "Base", new Vector3(0f, GrimoireStandHeight * 0.5f, 0f),
+                new Vector3(0.54f, GrimoireStandHeight, 0.38f), materials.WoodDark, true);
+            CreateBox(stand.transform, "Tampo", new Vector3(0f, GrimoireStandHeight - 0.010f, 0f),
+                new Vector3(0.57f, 0.020f, 0.45f), materials.WoodDark, true);
+            CreateBox(stand.transform, "Borda_Frente", new Vector3(0f, GrimoireStandHeight + 0.008f, -0.217f),
+                new Vector3(0.55f, 0.016f, 0.018f), materials.Brass, true);
+            CreateBox(stand.transform, "Borda_Tras", new Vector3(0f, GrimoireStandHeight + 0.008f, 0.217f),
+                new Vector3(0.55f, 0.016f, 0.018f), materials.Brass, true);
+
             var root = new GameObject(name);
             root.transform.SetParent(parent, true);
             root.transform.SetPositionAndRotation(position, rotation);
@@ -122,10 +141,34 @@ namespace Fulliron.Alchemy.Editor
             collider.center = new Vector3(0f, -0.031f, 0f);
             collider.size = new Vector3(0.57f, 0.06f, 0.39f);
 
+            var handles = new GameObject("Alcas");
+            handles.transform.SetParent(root.transform, false);
+            var spineHandle = handles.AddComponent<BoxCollider>();
+            spineHandle.center = new Vector3(0f, -0.020f, 0f);
+            spineHandle.size = new Vector3(0.070f, 0.060f, 0.380f);
+            var frontHandle = handles.AddComponent<BoxCollider>();
+            frontHandle.center = new Vector3(0f, -0.030f, -0.195f);
+            frontHandle.size = new Vector3(0.550f, 0.050f, 0.030f);
+            var backHandle = handles.AddComponent<BoxCollider>();
+            backHandle.center = new Vector3(0f, -0.030f, 0.195f);
+            backHandle.size = new Vector3(0.550f, 0.050f, 0.030f);
+
             var grab = root.AddComponent<XRGrabInteractable>();
             grab.throwOnDetach = true;
             grab.throwSmoothingDuration = 0.20f;
             grab.throwVelocityScale = 1.4f;
+            var attach = new GameObject("PontoDePegada");
+            attach.transform.SetParent(handles.transform, false);
+            attach.transform.localPosition = new Vector3(0f, -0.020f, 0f);
+            grab.attachTransform = attach.transform;
+
+            var grabSerialized = new SerializedObject(grab);
+            var grabColliders = grabSerialized.FindProperty("m_Colliders");
+            grabColliders.arraySize = 3;
+            grabColliders.GetArrayElementAtIndex(0).objectReferenceValue = spineHandle;
+            grabColliders.GetArrayElementAtIndex(1).objectReferenceValue = frontHandle;
+            grabColliders.GetArrayElementAtIndex(2).objectReferenceValue = backHandle;
+            grabSerialized.ApplyModifiedPropertiesWithoutUndo();
 
             var book = root.AddComponent<GrimoireBook>();
             var visual = new GameObject("Visual");
@@ -160,7 +203,7 @@ namespace Fulliron.Alchemy.Editor
 
             var pagePivot = new GameObject("Pagina_Direita_Pivot");
             pagePivot.transform.SetParent(visual.transform, false);
-            pagePivot.transform.localPosition = new Vector3(0f, 0.004f, 0f);
+            pagePivot.transform.localPosition = new Vector3(0f, 0.006f, 0f);
 
             CreateBox(pagePivot.transform, "Folha_Dir", new Vector3(pageWidth * 0.5f, 0f, 0f),
                 new Vector3(pageWidth, 0.002f, openDepth), materials.Pages, false);
@@ -171,11 +214,11 @@ namespace Fulliron.Alchemy.Editor
 
             CreatePageText(visual.transform, "TituloCapa", "GRIMÓRIO",
                 new Vector3(-pageWidth * 0.5f, 0.0065f, pageHeight * 0.5f - 0.048f),
-                pageWidth - 0.03f, 0.04f, 0.145f, materials, new Color(0.30f, 0.19f, 0.08f),
+                pageWidth - 0.03f, 0.04f, 0.145f, materials, new Color(0.12f, 0.07f, 0.025f),
                 TextAlignmentOptions.Center);
             CreatePageText(visual.transform, "SubtituloCapa", "Laboratório de Alquimia",
                 new Vector3(-pageWidth * 0.5f, 0.0065f, pageHeight * 0.5f - 0.078f),
-                pageWidth - 0.03f, 0.02f, 0.045f, materials, new Color(0.38f, 0.28f, 0.15f),
+                pageWidth - 0.03f, 0.02f, 0.045f, materials, new Color(0.18f, 0.11f, 0.045f),
                 TextAlignmentOptions.Center);
 
             CreateCylinder(visual.transform, "SeloCapa",
@@ -188,18 +231,18 @@ namespace Fulliron.Alchemy.Editor
             CreatePageText(visual.transform, "Instrucoes",
                 "Segure o livro com uma mão.\nVire a página com a outra\nou olhe por 3 s para um selo.",
                 new Vector3(-pageWidth * 0.5f, 0.0065f, -0.062f),
-                pageWidth - 0.03f, 0.055f, 0.040f, materials, new Color(0.34f, 0.26f, 0.17f),
+                pageWidth - 0.03f, 0.055f, 0.044f, materials, new Color(0.16f, 0.10f, 0.04f),
                 TextAlignmentOptions.Center);
             CreatePageText(visual.transform, "SumarioCapa", "SUMÁRIO",
                 new Vector3(-pageWidth * 0.5f, 0.0065f, -pageHeight * 0.5f + 0.032f),
-                pageWidth - 0.03f, 0.016f, 0.045f, materials, new Color(0.55f, 0.37f, 0.12f),
+                pageWidth - 0.03f, 0.016f, 0.045f, materials, new Color(0.42f, 0.25f, 0.05f),
                 TextAlignmentOptions.Center);
 
             var leftTarget = new GameObject("AlvoSumario");
             leftTarget.transform.SetParent(visual.transform, false);
-            leftTarget.transform.localPosition = new Vector3(-pageWidth * 0.5f, 0f, 0.060f);
+            leftTarget.transform.localPosition = new Vector3(-pageWidth * 0.5f, 0f, 0f);
             var leftCollider = leftTarget.AddComponent<BoxCollider>();
-            leftCollider.size = new Vector3(pageWidth - 0.03f, 0.004f, 0.120f);
+            leftCollider.size = new Vector3(pageWidth - 0.08f, 0.004f, pageHeight - 0.06f);
             leftCollider.center = new Vector3(0f, 0.010f, 0f);
             leftTarget.AddComponent<XRSimpleInteractable>();
             var leftGaze = leftTarget.AddComponent<GrimoireGazeTarget>();
@@ -236,13 +279,12 @@ namespace Fulliron.Alchemy.Editor
             serialized.FindProperty("font").objectReferenceValue = GetFont();
             serialized.FindProperty("pagePivot").objectReferenceValue = pagePivot.transform;
             serialized.FindProperty("pageContentRoot").objectReferenceValue = content.transform;
-            serialized.FindProperty("leftPageRoot").objectReferenceValue = visual.transform;
             serialized.FindProperty("nextPageGrab").objectReferenceValue = nextGrab;
             serialized.FindProperty("previousPageGrab").objectReferenceValue = previousGrab;
             serialized.FindProperty("leftHand").objectReferenceValue = FindHand("Left Controller", "Hand_L");
             serialized.FindProperty("rightHand").objectReferenceValue = FindHand("Right Controller", "Hand_R");
             serialized.FindProperty("iconMaterial").objectReferenceValue =
-                GetOrCreateMaterial(GrimoireIconMaterialPath, Color.white, 0.20f);
+                GetOrCreateSymbolMaterial(GrimoireIconMaterialPath, Color.white);
             serialized.FindProperty("goldMaterial").objectReferenceValue = materials.Symbol;
             serialized.FindProperty("hintMaterial").objectReferenceValue = materials.WoodDark;
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -268,7 +310,7 @@ namespace Fulliron.Alchemy.Editor
             TextAlignmentOptions alignment)
         {
             var tmp = CreateWorldText(parent, name, text, localPosition,
-                Quaternion.LookRotation(Vector3.up, Vector3.forward), 1f, fontSize,
+                Quaternion.LookRotation(Vector3.down, Vector3.forward), 1f, fontSize,
                 new Vector2(width, height), color);
             tmp.alignment = alignment;
             tmp.textWrappingMode = TextWrappingModes.Normal;

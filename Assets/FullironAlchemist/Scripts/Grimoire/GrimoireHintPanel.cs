@@ -6,15 +6,12 @@ namespace Fulliron.Alchemy
     public class GrimoireHintPanel : MonoBehaviour
     {
         [SerializeField] TMP_Text text;
-        [SerializeField] Transform panel;
         [SerializeField] Camera viewCamera;
 
         public void Build(TMP_FontAsset font, Material backgroundMaterial, Color textColor)
         {
             if (text == null)
                 text = GetComponentInChildren<TMP_Text>(true);
-            if (panel == null)
-                panel = transform;
 
             if (text != null)
                 return;
@@ -23,7 +20,7 @@ namespace Fulliron.Alchemy
             background.name = "Fundo";
             Destroy(background.GetComponent<Collider>());
             background.transform.SetParent(transform, false);
-            background.transform.localPosition = new Vector3(0f, 0f, -0.002f);
+            background.transform.localPosition = new Vector3(0f, 0f, 0.002f);
             background.transform.localScale = new Vector3(0.19f, 0.082f, 0.003f);
             var renderer = background.GetComponent<Renderer>();
             renderer.sharedMaterial = backgroundMaterial;
@@ -32,7 +29,7 @@ namespace Fulliron.Alchemy
 
             var textGo = new GameObject("Texto", typeof(RectTransform));
             textGo.transform.SetParent(transform, false);
-            textGo.transform.localPosition = new Vector3(0f, 0f, 0.0015f);
+            textGo.transform.localPosition = new Vector3(0f, 0f, -0.0015f);
             textGo.transform.localRotation = Quaternion.identity;
             textGo.transform.localScale = Vector3.one;
 
@@ -96,7 +93,7 @@ namespace Fulliron.Alchemy
             if (toCamera.sqrMagnitude < 0.0001f)
                 return;
 
-            transform.rotation = Quaternion.LookRotation(toCamera, Vector3.up);
+            transform.rotation = Quaternion.LookRotation(-toCamera, Vector3.up);
         }
     }
 }

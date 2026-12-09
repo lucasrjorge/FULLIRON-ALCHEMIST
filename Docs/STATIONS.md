@@ -88,7 +88,8 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 - As bases das alavancas ficam na estrutura estática; só a haste e a pega giram, evitando que a base tombe com o movimento. As alavancas da Sublimatio partem em repouso (0°) e ligam com um empurrão de 10° para frente, sem exigir o curso completo.
 - A camada de animação está descrita em [`ANIMATIONS.md`](ANIMATIONS.md).
 - A cena `SalaDeAlquimia.unity` é a **cena principal**; a `Laboratorium.unity` fica como versão legada com a sala hexagonal e o protótipo antigo.
-- O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (pads físicos, manivela, fole, botões, alavancas, desenho do símbolo, Grimório, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.
+- O menu **Fulliron > Prototype > Integrar Mecanicas na Sala de Alquimia** adiciona os pontos de interação (pads físicos, manivela, fole, botões, alavancas, desenho do símbolo, Grimório físico, falhas e persistência) sobre as estações de arte. Ele é idempotente: recria o root `Mecanicas_SalaDeAlquimia`.
+- O Grimório é um livro físico (`Grimoire_Fisico`) sobre um apoio (`Grimoire_Suporte`) na área direita da mesa. Ele tem Rigidbody, pega pelas alças da lombada/bordas, páginas viradas por puxão da fita ou olhar de 3 s, sumário clicável/olhável e catálogo de componentes. O menu **Fulliron > Prototype > Reconstruir Grimório Físico** atualiza só o livro e o apoio.
 - Na Calcinatio, a **plataforma saliente do forno** com borda de latão é uma área física de apoio: o componente é colocado/dropado nela e detectado por uma zona de trigger, sem encaixe exato. O soprador recebe um **puxador em T** no topo, limitado a um curso vertical com retorno automático; o medidor de calor fica **na mesa**; o brilho do fogo só aparece com calor/bombeamento.
 - Na Sublimatio, a **plataforma de carga** fica à frente da câmara redonda, na altura da mesa, com borda de latão e zona física; o brilho laranja da janela foi removido para não sugerir um encaixe que não existe.
 - Na Dissolutio, a **plataforma de carga** fica na base do tubo, na altura da mesa, com borda de latão e zona física; a manivela de arte gira no plano da roda (eixo horizontal), acompanhando a manivela física.
@@ -101,7 +102,7 @@ As cinco estações estão na cena `Assets/Scenes/SalaDeAlquimia.unity`, encosta
 A Mesa do Símbolo foi reconstruída em `Blender/build_symbol_table.py`:
 
 - Tampo de 2,4 × 1,02 m inclinado a **19,4°** (borda do jogador a 0,70 m, borda da parede a 1,06 m).
-- Duas prateleiras planas a 0,80 m: bandeja à esquerda, grimório e botão à direita.
+- Duas prateleiras planas a 0,80 m: bandeja à esquerda; grimório sobre um apoio de leitura e botão à direita.
 - Bandeja e pote de giz são posicionados por empties `Anchor_Bandeja` e `Anchor_PoteDeGiz` exportados no FBX.
 - A superfície de desenho, as âncoras, o estilete e os botões acompanham a inclinação (`SymbolSurfaceTilt` em `SalaMechanicsIntegration.cs`).
 - A mesa não tem mais as duas travessas compridas que deixavam a estrutura pesada; ficou uma travessa central.

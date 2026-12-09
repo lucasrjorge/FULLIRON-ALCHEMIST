@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fulliron.Alchemy.AlchemicalComponent
   id: tree
   displayName: "\xC1rvore"
-  description: "Resultado da rea\xE7\xE3o \xC1rvore."
+  description: "Uma \xE1rvore de casca escura e folhas verde-esmeralda, s\xEDmbolo
+    de vida que brota da combina\xE7\xE3o certa."
   primary: 0
   defaultState: 0
   tags: 0

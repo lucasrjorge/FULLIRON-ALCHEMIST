@@ -254,18 +254,22 @@ namespace Fulliron.Alchemy
             if (string.IsNullOrEmpty(construction))
                 construction = BuildConstruction(component);
 
+            string description = !string.IsNullOrWhiteSpace(component.Description)
+                ? component.Description
+                : GetComponentDescription(key);
+
             entries.Add(new GrimoireCatalogEntry
             {
                 Id = key,
                 Name = component.DisplayName,
-                Description = component.Description,
+                Description = description,
                 Construction = DescribeConstruction(construction, component),
                 Tint = component.Tint,
                 Component = component
             });
         }
 
-        static string DescribeConstruction(string construction, AlchemicalComponent component)
+        string DescribeConstruction(string construction, AlchemicalComponent component)
         {
             if (!string.IsNullOrEmpty(construction))
                 return construction;
@@ -276,10 +280,34 @@ namespace Fulliron.Alchemy
             if (component.IsPrimary)
                 return "Primário — encontrado nas estantes.";
 
+            var recipe = FindRecipeFor(component);
+            if (recipe != null)
+                return "Obtido pela " + recipe.displayName + ".";
+
             if (component.ProcessedBy != ProcessType.None)
                 return "Obtido por " + component.ProcessedBy + ".";
 
             return "Sem registro de como confeccionar.";
+        }
+
+        ReactionRecipe FindRecipeFor(AlchemicalComponent component)
+        {
+            if (component == null || database == null || database.reactionRecipes == null)
+                return null;
+
+            for (int i = 0; i < database.reactionRecipes.Count; i++)
+            {
+                var recipe = database.reactionRecipes[i];
+                if (recipe == null)
+                    continue;
+
+                if (recipe.result == component)
+                    return recipe;
+                if (!string.IsNullOrWhiteSpace(recipe.resultComponentId) && recipe.resultComponentId == component.Id)
+                    return recipe;
+            }
+
+            return null;
         }
 
         string FindProcessHint(AlchemicalComponent component)
@@ -316,7 +344,7 @@ namespace Fulliron.Alchemy
 
                     string input = profile.input != null ? profile.input.DisplayName : "outro componente";
                     return "Dica: passa por " + profile.process + " a partir de " + input
-                        + " e chega ao estado " + outcome.outputState + ".";
+                        + " e chega ao estado " + ComponentStateLabel.Of(outcome.outputState) + ".";
                 }
             }
 

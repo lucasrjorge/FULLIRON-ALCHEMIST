@@ -11,23 +11,28 @@ STATION_DIR = os.path.join(ROOT, "Assets", "FullironAlchemist", "Art", "Stations
 
 ROOT_X = -7.0
 TILT = math.radians(19.4)
-WIDTH = 3.5
-DEPTH = 1.15
-BOARD_W = 2.4
-BOARD_D = 1.02
+WIDTH = 2.0
+DEPTH = 0.95
+BOARD_W = 1.2
+BOARD_D = 0.72
 BOARD_THICK = 0.045
 FRONT_Z = 0.70
-BACK_Z = 1.06
+BACK_Z = FRONT_Z + BOARD_D * math.sin(TILT)
 SHELF_Z = 0.80
-SHELF_W = 0.55
-SHELF_D = 0.95
+SHELF_W = 0.40
+SHELF_D = 0.80
 LEG = 0.085
+MEDALLION_X = 0.36
+MEDALLION_Y = 0.22
+PARCHMENT_W = 0.95
+PARCHMENT_D = 0.60
 
 bpy.ops.wm.open_mainfile(filepath=STATION_BLEND)
 for scene in bpy.data.scenes:
     if scene.name != "Stations":
         continue
-    bpy.context.window.scene = scene
+    if bpy.context.window is not None:
+        bpy.context.window.scene = scene
 
 root = bpy.data.objects.get("MesaDoSimbolo")
 if root is None:
@@ -124,10 +129,10 @@ add_box(bm, (0.0, -0.30, 0.20), (WIDTH - 0.30, 0.05, 0.05), 0.0, 1)
 medallion_radius = 0.052
 for sx in (-1, 1):
     for sy in (-1, 1):
-        medallion_y = sy * 0.40
+        medallion_y = sy * MEDALLION_Y
         medallion_z = (board_center_z + medallion_y * math.sin(TILT)
                        + BOARD_THICK * 0.5 * math.cos(TILT) + 0.006)
-        add_box(bm, (sx * 1.0, medallion_y, medallion_z),
+        add_box(bm, (sx * MEDALLION_X, medallion_y, medallion_z),
                 (medallion_radius * 2, medallion_radius * 2, 0.012), TILT, 2)
 
 finish(structure, bm, mats)
@@ -136,7 +141,7 @@ structure.location = (0.0, 0.0, 0.0)
 
 parchment = new_object("Pergaminho")
 bm = bmesh.new()
-add_box(bm, (0.0, 0.0, board_center_z + 0.028), (1.9, 0.82, 0.008), TILT, 0)
+add_box(bm, (0.0, 0.0, board_center_z + 0.028), (PARCHMENT_W, PARCHMENT_D, 0.008), TILT, 0)
 finish(parchment, bm, [MAT_PARCHMENT])
 
 grimoire = new_object("Grimorio")
@@ -147,7 +152,7 @@ finish(grimoire, bm, [MAT_LEATHER, MAT_PARCHMENT])
 
 bandeja = new_object("Bandeja")
 bm = bmesh.new()
-add_box(bm, (-(BOARD_W * 0.5 + SHELF_W * 0.5), -0.05, SHELF_Z + 0.045), (0.6, 0.42, 0.06), 0.0, 0)
+add_box(bm, (-(BOARD_W * 0.5 + SHELF_W * 0.5), -0.05, SHELF_Z + 0.045), (0.34, 0.30, 0.05), 0.0, 0)
 finish(bandeja, bm, [MAT_METAL])
 
 anchor_tray = bpy.data.objects.new("Anchor_Bandeja", None)

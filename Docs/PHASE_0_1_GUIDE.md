@@ -67,8 +67,12 @@ Se os componentes estiverem errados, a reação não acontece e a falha é regis
 ### Grimório
 
 - Passe o cursor sobre um item para descobrir o componente.
-- O Grimório mostra a página da reação “Transmutação de Ouro” com resultado visível e componentes ocultos até a descoberta.
-- Selar uma Calcinatio ou concluir a reação preenche as descobertas.
+- O Grimório é um **livro físico** na área direita da mesa: pegue-o pela lombada/borda, apoie em outro lugar ou arremesse.
+- A primeira página é o **sumário**; cada item abre por clique físico ou olhar de 3 s.
+- Nas páginas de receita, o resultado fica sempre visível; componentes conhecidos ficam claros e desconhecidos escurecidos. Passe o dedo sobre um ícone escurecido para ver lore + dica de processo.
+- Vire a página puxando a fita da borda com a mão livre ou olhando 3 s para o selo inferior; o círculo de progresso aparece na mira.
+- Selar uma Calcinatio ou concluir a reação preenche as descobertas e as posições no diagrama do símbolo.
+- As últimas páginas são o catálogo dos componentes conhecidos, com lore e como confeccionar.
 - O save fica em `PlayerPrefs`; use o menu de contexto `Reset Save` no `GrimoireManager` para limpar.
 
 ### Nomes e sockets
