@@ -1,6 +1,7 @@
 using System.Linq;
 using Fulliron.Alchemy;
 using UnityEditor;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.XR;
@@ -31,6 +32,8 @@ namespace Fulliron.EditorTools
 
             Attach("Left Controller", "Left Controller Visual", "Hand_L");
             Attach("Right Controller", "Right Controller Visual", "Hand_R");
+            ConfigureGrip("Left Controller");
+            ConfigureGrip("Right Controller");
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -196,6 +199,38 @@ namespace Fulliron.EditorTools
                 }
                 renderer.sharedMaterials = current;
             }
+        }
+
+        static void ConfigureGrip(string controllerName)
+        {
+            var controller = GameObject.Find(controllerName);
+            if (controller == null)
+                return;
+
+            var interactor = controller.GetComponentInChildren<NearFarInteractor>(true);
+            if (interactor == null)
+            {
+                Debug.LogWarning($"[Fulliron] NearFarInteractor ausente em {controllerName}.");
+                return;
+            }
+
+            var attach = controller.transform.Find("Palm Attach");
+            if (attach == null)
+            {
+                var go = new GameObject("Palm Attach");
+                attach = go.transform;
+                attach.SetParent(controller.transform, false);
+            }
+
+            attach.localPosition = new Vector3(0f, -0.022f, 0.046f);
+            attach.localRotation = Quaternion.identity;
+            attach.localScale = Vector3.one;
+            interactor.attachTransform = attach;
+
+            var aligner = controller.GetComponent<HandGripAligner>();
+            if (aligner == null)
+                aligner = controller.AddComponent<HandGripAligner>();
+            aligner.Configure(interactor);
         }
 
         static void Attach(string controllerName, string visualName, string handName)

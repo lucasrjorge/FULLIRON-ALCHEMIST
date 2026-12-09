@@ -62,6 +62,14 @@ Assets/FullironAlchemist/Prefabs/VR/
 
 O script recria `Hands.blend` e exporta `Assets/FullironAlchemist/Art/Hands/Models/Hands.fbx` com as mesmas convenções das estações (1 unidade = 1 m, `axis_forward=-Z`, `axis_up=Y`).
 
+## Grip dos objetos
+
+- Cada controlador tem um `Palm Attach` (filho direto, `localPosition (0, -0,022, 0,046)`, rotação identidade) ligado ao `attachTransform` do `NearFarInteractor`.
+- `HandGripAligner` (no controlador) prepara no `Awake` um `AutoGrip` para cada `XRGrabInteractable` da cena: usa os **colliders não-trigger** para achar o centro e os eixos, alinha o maior eixo do objeto com os dedos (+Z do attach) e o menor eixo com o dorso (+Y).
+- O ponto de pega fica no topo do objeto (centro + meio eixo menor), então ele pende **abaixo da palma**, na horizontal, em vez de atravessar a mão.
+- Objetos criados em tempo de execução recebem o grip no primeiro grab; o `LateUpdate` cria o `AutoGrip` e reposiciona o objeto na hora.
+- Grips autorais (um `attachTransform` que não se chame `AutoGrip`) são respeitados.
+
 ## Animação e brilho
 
 - `HandPoseDriver` usa `InputDevices` (`CommonUsages.grip`) da mão esquerda/direita e gira cada falange em torno do eixo local X. Os ângulos máximos vão de 26° no polegar a 72° nas falanges médias.
